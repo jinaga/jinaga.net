@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Jinaga.Authorization;
+using Jinaga.Test.Fakes;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Jinaga.Test;
 
@@ -487,5 +489,54 @@ public class AuthorizationTest
         var content = await j.SingleUse(_ => j.Fact(new Model.Content(site, "/index.html")));
 
         content.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task ARefusedFact_LeavesNoFactQueueEntryOrSaver()
+    {
+        // Built the way Jinaga.UnitTest builds a client, but with a store and an identity source
+        // the test holds, so that a saver would be recorded and a queue entry kept if the save
+        // went through. A persistent store is one that keeps a queue.
+        var store = new PersistentMemoryStore();
+        var identity = new FakeIdentitySource();
+        identity.SetCurrentUser(Stranger);
+        var options = new JinagaClientOptions
+        {
+            HttpAuthenticationProvider = identity,
+            QueueProcessingDelay = 60_000
+        };
+        var engine = new AuthorizationEngine(
+            AuthorizationRules.Build(a => a
+                .Any<User>()
+                .Type<Model.Site>(site => site.creator)
+                .Type<Model.Content>(content => content.site.creator)),
+            store);
+        var j = new JinagaClient(
+            store,
+            new SimulatedNetwork(Stranger.publicKey),
+            ImmutableList<Jinaga.Projections.Specification>.Empty,
+            NullLoggerFactory.Instance,
+            options,
+            engine,
+            Stranger);
+
+        // A fact the rules permit leaves all three records, so their absence below is a refusal.
+        var ownSite = await j.Fact(new Model.Site(Stranger, "own site"));
+        var permitted = j.Graph(ownSite).Last;
+        (await store.ListKnown(ImmutableList.Create(permitted))).Should().Equal(permitted);
+        (await store.GetQueue()).Facts.Select(f => f.Reference).Should().Contain(permitted);
+        (await store.LoadSavers(ImmutableList.Create(permitted), default)).Should().ContainKey(permitted);
+
+        var ownersSite = new Model.Site(Owner, "site");
+        var viaFact = new Model.Content(ownersSite, "/index.html");
+        var viaLocal = new Model.Content(ownersSite, "/about.html");
+
+        await j.Awaiting(c => c.Fact(viaFact)).Should().ThrowAsync<AuthorizationException>();
+        await j.Awaiting(c => c.Local.Fact(viaLocal)).Should().ThrowAsync<AuthorizationException>();
+
+        var refused = ImmutableList.Create(j.Graph(viaFact).Last, j.Graph(viaLocal).Last);
+        (await store.ListKnown(refused)).Should().BeEmpty();
+        (await store.GetQueue()).Facts.Select(f => f.Reference).Should().NotContain(refused);
+        (await store.LoadSavers(refused, default)).Should().BeEmpty();
     }
 }
