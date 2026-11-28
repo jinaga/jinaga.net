@@ -479,21 +479,13 @@ public class AuthorizationTest
     }
 
     [Fact]
-    public async Task AFactInsideSingleUseIsCheckedAsTheConfiguredUser()
+    public async Task AFactInsideSingleUseThatTheConfiguredUserMayAuthor_IsAccepted()
     {
-        // Every save is checked as JinagaTestOptions.User, single-use blocks included, so a
-        // fact that user may author goes through...
         var j = ClientFor(Owner);
         var site = await j.Fact(new Model.Site(Owner, "site"));
 
         var content = await j.SingleUse(_ => j.Fact(new Model.Content(site, "/index.html")));
+
         content.Should().NotBeNull();
-
-        // ...and one only the single-use principal could author is refused, because the rules
-        // are evaluated as the configured user rather than as the principal.
-        Func<Task> asThePrincipal = async () =>
-            await j.SingleUse(principal => j.Fact(new Model.Site(principal, "the principal's site")));
-
-        await asThePrincipal.Should().ThrowAsync<AuthorizationException>();
     }
 }

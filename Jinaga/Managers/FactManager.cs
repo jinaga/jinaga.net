@@ -174,7 +174,9 @@ namespace Jinaga.Managers
         /// entry and no saver behind. Only a client built by <c>Jinaga.UnitTest</c> is given an
         /// engine; every other client has none and leaves authorization to the replicator.
         /// Every save is checked as the one user that client fixed, so a null user refuses
-        /// every rule that names one.
+        /// every rule that names one. The signatures on the graph are not read, so a fact
+        /// a <c>SingleUse</c> principal signed is checked as that user too, where a replicator
+        /// would also accept it on the principal's signature (#402).
         /// </summary>
         private async Task Authorize(FactGraph graph, CancellationToken cancellationToken)
         {
