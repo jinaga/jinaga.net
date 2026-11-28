@@ -199,10 +199,13 @@ namespace Jinaga.Managers
             }
 
             // Nobody logged in has saved nothing, so there is nothing to lose by logging out.
+            // A Jinaga.User is left out for the reason it is never held below: anybody may
+            // upload one, so the next user sends it.
             var savedByUploader = uploader == null
                 ? ImmutableList<QueuedFact>.Empty
                 : queue.Facts
-                    .Where(fact => savers.TryGetValue(fact.Reference, out var saversOfFact) &&
+                    .Where(fact => fact.Reference.Type != UserFactType &&
+                        savers.TryGetValue(fact.Reference, out var saversOfFact) &&
                         saversOfFact.Contains(uploader))
                     .ToImmutableList();
 

@@ -34,14 +34,12 @@
         public int Held { get; }
 
         /// <summary>
-        /// The queued facts the user who is logged in now is recorded as having saved.
+        /// The queued facts the user who is logged in now is recorded as having saved, other
+        /// than <c>Jinaga.User</c> facts.
         ///
-        /// Every one of them stays on this device when that user logs out. Most then become
-        /// held for them once another user logs in, but not a <c>Jinaga.User</c>: anybody may
-        /// upload one, so it is never held and leaves under the next user instead. This count
-        /// includes those, the user's own <c>Jinaga.User</c> fact among them while it is still
-        /// queued, so it is an upper bound on how many become held rather than the exact
-        /// number. <see cref="Held"/>, read after the next user logs in, is that number.
+        /// Every one of them stays on this device when that user logs out, and is held for
+        /// them once another user logs in. A <c>Jinaga.User</c> is not counted, because
+        /// anybody may upload one: it is never held, and leaves under the next user instead.
         ///
         /// Zero when nobody is logged in, and zero for a store that records no savers.
         /// </summary>

@@ -126,11 +126,10 @@ public class UnsentFactsTest
         var project = await j.Fact(new RoutingProject(UserA, Guid.NewGuid()));
         var membership = await j.Fact(new RoutingMembership(project, x));
 
-        // Still A's session. A saved all four, user facts included, so the count of
-        // what A saved is an upper bound on what logging out costs them rather than
-        // the exact figure: two of these four travel under anyone.
+        // Still A's session. A saved all four, but the two user facts travel under
+        // anyone, so only the project and the membership are A's to lose by logging out.
         var whileTheSaverIsLoggedIn = await j.GetUnsentFacts();
-        whileTheSaverIsLoggedIn.SavedByCurrentUser.Should().Be(4);
+        whileTheSaverIsLoggedIn.SavedByCurrentUser.Should().Be(2);
         whileTheSaverIsLoggedIn.Held.Should().Be(0);
 
         identity.SetCurrentUser(UserB);
@@ -139,6 +138,8 @@ public class UnsentFactsTest
 
         unsent.Total.Should().Be(4);
         unsent.Held.Should().Be(2, "the two user facts are not held, so only the project and the membership are");
+        unsent.Held.Should().Be(whileTheSaverIsLoggedIn.SavedByCurrentUser,
+            "what A was warned of before logging out is what is held once B logs in");
 
         await j.Push();
 
