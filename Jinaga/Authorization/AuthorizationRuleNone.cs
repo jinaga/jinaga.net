@@ -1,5 +1,6 @@
 using Jinaga.Facts;
 using Jinaga.Services;
+using System.Collections.Immutable;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -22,7 +23,7 @@ namespace Jinaga
             IStore store,
             FactGraph graph,
             FactReference reference,
-            FactReference? userReference,
+            ImmutableList<FactReference> availableUsers,
             CancellationToken cancellationToken)
         {
             return Task.FromResult(false);

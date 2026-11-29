@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Jinaga.Authorization;
@@ -489,6 +489,35 @@ public class AuthorizationTest
         var content = await j.SingleUse(_ => j.Fact(new Model.Content(site, "/index.html")));
 
         content.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task AFactSignedByASingleUsePrincipalThatOnlyThePrincipalMayAuthor_IsAccepted()
+    {
+        // A replicator authorizes a fact by the keys that signed it as well as by the
+        // uploading user, so a fact only the principal may author is accepted on the
+        // principal's own signature. Inside SingleUse the client signs with the
+        // principal's key pair, so the in-process engine has the same signature to read.
+        var j = ClientFor(Owner);
+
+        var site = await j.SingleUse(principal =>
+            j.Fact(new Model.Site(principal, "principal's site")));
+
+        site.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task AnUnsignedFactThatTheConfiguredUserMayNotAuthor_IsStillRefused()
+    {
+        // Outside SingleUse the client signs nothing, so there is no signature to admit
+        // anyone. Reading signatures gains an unsigned fact nothing.
+        var j = ClientFor(Owner);
+
+        Func<Task> creating = async () =>
+            await j.Fact(new Model.Site(new User("---SOMEONE-ELSE---"), "someone else's site"));
+
+        await creating.Should().ThrowAsync<AuthorizationException>()
+            .Where(e => e.FactType == "Blog.Site");
     }
 
     [Fact]

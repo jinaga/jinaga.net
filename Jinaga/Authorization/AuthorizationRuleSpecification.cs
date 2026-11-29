@@ -92,17 +92,20 @@ namespace Jinaga
         /// one policy and enforce another. The specification is split before its first successor
         /// join: the head walks predecessors within the graph being authorized, which is not yet
         /// in the store, and the tail runs on the store from where the head left off.
+        ///
+        /// Admitting any one of the available users is enough, matching the replicator, which
+        /// decides from the uploading user and from every key that signed the fact.
         /// </summary>
         internal override async Task<bool> IsAuthorized(
             IStore store,
             FactGraph graph,
             FactReference reference,
-            FactReference? userReference,
+            ImmutableList<FactReference> availableUsers,
             CancellationToken cancellationToken)
         {
-            // An unauthenticated client satisfies no specification: every one of them projects
-            // a user, and there is nobody to match.
-            if (userReference is null)
+            // An unauthenticated client holding an unsigned fact satisfies no specification:
+            // every one of them projects a user, and there is nobody to match.
+            if (availableUsers.IsEmpty)
             {
                 return false;
             }
@@ -134,7 +137,7 @@ namespace Jinaga
                 }
             }
 
-            return candidates.Any(candidate => candidate.Equals(userReference));
+            return candidates.Any(candidate => availableUsers.Contains(candidate));
         }
     }
 }

@@ -21,7 +21,7 @@ namespace Jinaga.Managers
         /// <summary>
         /// The fact type of <see cref="User"/>, as the store records it.
         /// </summary>
-        private const string UserFactType = "Jinaga.User";
+        private const string UserFactType = UserFact.Type;
 
         private readonly IStore store;
         private readonly NetworkManager networkManager;
@@ -93,9 +93,9 @@ namespace Jinaga.Managers
             VerifyNotUnloaded();
             var keyPair = KeyPair.Generate();
 
-            // Generate a User fact.
-            var field = new Field("publicKey", new Facts.FieldValueString(keyPair.PublicKey));
-            var user = Fact.Create(UserFactType, ImmutableList.Create(field), ImmutableList<Predecessor>.Empty);
+            // Generate a User fact. Derived through the same helper the authorization engine
+            // uses to name a signer, so the principal the engine admits is this one.
+            var user = UserFact.FromPublicKey(keyPair.PublicKey);
             var signature = keyPair.SignFact(user);
             var graph = FactGraph.Empty.Add(new FactEnvelope(user, ImmutableList.Create(signature)));
             await store.Save(graph, false, default).ConfigureAwait(false);
@@ -173,10 +173,11 @@ namespace Jinaga.Managers
         /// Runs before the store saves anything, so a refused graph leaves no fact, no queue
         /// entry and no saver behind. Only a client built by <c>Jinaga.UnitTest</c> is given an
         /// engine; every other client has none and leaves authorization to the replicator.
-        /// Every save is checked as the one user that client fixed, so a null user refuses
-        /// every rule that names one. The signatures on the graph are not read, so a fact
-        /// a <c>SingleUse</c> principal signed is checked as that user too, where a replicator
-        /// would also accept it on the principal's signature (#402).
+        /// Every save is checked as the one user that client fixed, and as the holder of every
+        /// key that signed a fact the graph is introducing, which is how a replicator decides.
+        /// So a fact a <c>SingleUse</c> principal signed is accepted when a rule admits the
+        /// principal, and a client with no user and an unsigned fact satisfies no rule that
+        /// names a user.
         /// </summary>
         private async Task Authorize(FactGraph graph, CancellationToken cancellationToken)
         {
