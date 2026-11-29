@@ -3,8 +3,8 @@ name: night-shift-setup
 description: Stands up the night-shift protocol for an organization, from nothing to a running nightly sweep. Creates the Night Shift Log application from a committed seed, or upgrades one published from an earlier seed, registers the practice and each tracked repository exactly once, writes the per-repository configuration file the worker refuses to run without, and creates the scheduled job that runs the sweep and the worker sessions it fires. Use when adopting the night-shift protocol for the first time, when adding a repository to an existing practice, when a log lacks the Night period that the coordinator and the morning review need, or when a run stopped because it found no practice or no repository matching the one it was sweeping.
 metadata:
     github-path: skills/night-shift-setup
-    github-pinned: 88b3945549df0d3ee05f057793f6c3613d64db8f
-    github-ref: 88b3945549df0d3ee05f057793f6c3613d64db8f
+    github-pinned: 57278a9b70cfc17df923610d041fa1bf2b64e231
+    github-ref: 57278a9b70cfc17df923610d041fa1bf2b64e231
     github-repo: https://github.com/factoryengineering/skills
     github-tree-sha: ca023713ceb105a27a71c9cc47400378451595a3
 ---
