@@ -32,7 +32,8 @@ namespace Jinaga.Authorization
         /// Facts already known are skipped rather than re-checked, matching the replicator's
         /// behaviour: authorization is evaluated when a fact is first accepted, and a fact that
         /// has already been accepted stays accepted. Re-checking would make a later revocation
-        /// retroactively invalidate history.
+        /// retroactively invalidate history. Skipping them is also why the signatures this
+        /// engine reads are only those on facts the graph is introducing.
         /// </summary>
         public async Task Authorize(
             FactGraph graph,
@@ -52,7 +53,10 @@ namespace Jinaga.Authorization
                 }
 
                 var authorized = await IsAuthorized(
-                    graph, reference, userReference, cancellationToken).ConfigureAwait(false);
+                    graph,
+                    reference,
+                    AvailableUsers(graph, reference, userReference),
+                    cancellationToken).ConfigureAwait(false);
 
                 if (!authorized)
                 {
@@ -61,10 +65,46 @@ namespace Jinaga.Authorization
             }
         }
 
+        /// <summary>
+        /// The users a rule may admit for one fact: the user this client was configured with,
+        /// and the holder of every key that signed the fact in the graph being saved.
+        /// </summary>
+        /// <remarks>
+        /// A replicator authorizes a fact by every key that signed it as well as by the
+        /// uploading user, so a fact signed by a <c>SingleUse</c> principal is accepted when a
+        /// rule admits that principal, whoever is logged in. Reading the signatures here is what
+        /// gives this engine the same inputs the replicator decides from, rather than a narrower
+        /// copy of them. Inside <c>SingleUse</c> the client signs each fact with the principal's
+        /// key pair, so without this the engine would refuse a fact the replicator accepts.
+        ///
+        /// A signature names its signer with no lookup, because a <c>Jinaga.User</c>'s reference
+        /// is derived from its public key.
+        /// </remarks>
+        private static ImmutableList<FactReference> AvailableUsers(
+            FactGraph graph,
+            FactReference reference,
+            FactReference? userReference)
+        {
+            var users = userReference is null
+                ? ImmutableList<FactReference>.Empty
+                : ImmutableList.Create(userReference);
+
+            foreach (var signature in graph.GetSignatures(reference))
+            {
+                var signer = UserFact.FromPublicKey(signature.PublicKey).Reference;
+                if (!users.Contains(signer))
+                {
+                    users = users.Add(signer);
+                }
+            }
+
+            return users;
+        }
+
         private async Task<bool> IsAuthorized(
             FactGraph graph,
             FactReference reference,
-            FactReference? userReference,
+            ImmutableList<FactReference> availableUsers,
             CancellationToken cancellationToken)
         {
             var applicable = rules.RulesForType(reference.Type);
@@ -79,7 +119,7 @@ namespace Jinaga.Authorization
             foreach (var rule in applicable)
             {
                 var permitted = await rule.IsAuthorized(
-                    store, graph, reference, userReference, cancellationToken).ConfigureAwait(false);
+                    store, graph, reference, availableUsers, cancellationToken).ConfigureAwait(false);
 
                 if (permitted)
                 {
