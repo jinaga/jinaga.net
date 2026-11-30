@@ -135,3 +135,70 @@ print(max(versions, key=key) if versions else "")
 major_of() {
     printf '%s\n' "${1%%.*}"
 }
+
+# The packable projects a project references, read from its ProjectReference
+# items. This is the dependency graph the release plan walks: a project is a
+# dependent of A when it references A's project file. Nothing lists the edges.
+project_dependencies() {
+    local dir=$1 csproj
+    csproj=$(project_file "$dir") || return 1
+    # `|| true` because a project with no project references is the documented
+    # empty, and that is what grep reports as a failure.
+    grep -oE '<ProjectReference[^>]*Include="[^"]+"' "$csproj" \
+        | sed 's:.*Include="\([^"]*\)".*:\1:' \
+        | tr '\\' '/' \
+        | sed 's:/[^/]*$::; s:.*/::' \
+        | sort -u \
+        | grep -Fxf <(packable_projects) || true
+}
+
+# The packable projects a project grants its internals to, read from both
+# spellings of the grant: the assembly attribute in its own sources, and the
+# <InternalsVisibleTo> item in its project file. Targets that are not packable
+# projects are dropped, because an unpublished test project has no release.
+#
+# A target names an assembly; every packable project here builds an assembly of
+# its own project name, which is what makes the intersection meaningful.
+internals_targets() {
+    local dir=$1 csproj
+    csproj=$(project_file "$dir") || return 1
+    {
+        grep -rhoE 'InternalsVisibleTo\("[^"]+"\)' "$dir" \
+            --include='*.cs' --exclude-dir=obj --exclude-dir=bin 2>/dev/null \
+            | sed 's:.*("\([^"]*\)").*:\1:' || true
+        grep -oE '<InternalsVisibleTo[^>]*Include="[^"]+"' "$csproj" 2>/dev/null \
+            | sed 's:.*Include="\([^"]*\)".*:\1:' || true
+    } | sort -u | grep -Fxf <(packable_projects) || true
+}
+
+# The path a project's compatibility suppression file would occupy. Its presence
+# is the record of a public API break a pull request declared intended, and the
+# release reads it as the signal to bump that project's major.
+suppression_file() {
+    printf '%s\n' "$1/CompatibilitySuppressions.xml"
+}
+
+# A version bumped at one of the three levels.
+bump_version() {
+    local version=$1 level=$2 major minor patch
+    IFS=. read -r major minor patch _ <<< "$version"
+    : "${major:=0}"
+    : "${minor:=0}"
+    : "${patch:=0}"
+    case $level in
+        major) printf '%s\n' "$((major + 1)).0.0" ;;
+        minor) printf '%s\n' "$major.$((minor + 1)).0" ;;
+        patch) printf '%s\n' "$major.$minor.$((patch + 1))" ;;
+        *)
+            echo "versioning-lib: unknown level $level" >&2
+            return 1
+            ;;
+    esac
+}
+
+# The first version a major bump of the given version would reach. This is the
+# exclusive upper bound a dependent is packed with, so a published package never
+# admits a major of its dependency that it was not built against.
+next_major() {
+    printf '%s\n' "$(($(major_of "$1") + 1)).0.0"
+}

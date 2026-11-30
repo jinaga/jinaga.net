@@ -17,66 +17,114 @@ Each packable project declares its own version as a `<VersionPrefix>` in its
 version is written. Nothing derives a version from git history, so a shallow
 clone builds.
 
+A version is one decision, taken when a release is cut, and `release.yml` takes
+it. **A pull request never writes a version.**
+`.github/scripts/check-declared-versions.sh` refuses a pull request whose diff,
+against its merge base, changes a `<VersionPrefix>` line. It compares with the
+merge base and not with the latest release tag, because `main` carries the
+versions the last release wrote, and the release commit pushed to `main` edits
+every version it plans.
+
 It is a `<VersionPrefix>` and not a `<Version>` so that a suffix can be appended
 on the command line. `nuget.yml` passes `--version-suffix ci.<run number>` to
 every `dotnet pack`, which makes everything it publishes to GitHub Packages a
 prerelease such as `1.1.55-ci.812`, and so unable to take the plain version
 `release.yml` later publishes to nuget.org. `release.yml` passes no suffix.
 
-Two scripts under `.github/scripts/` guard the declared versions. Both read the
-`YYYYMMDD.N` release tags, which a shallow clone lacks, so `build-test.yml` runs
-them and nothing runs them before a push.
-
-`check-declared-versions.sh` refuses a pull request that changes a project's
-directory while leaving its `<VersionPrefix>` at the version that project
-declared at the latest release tag. Bump the patch of the project the failure
-names, and only that project's. A project whose directory has not changed since
-that tag keeps its version.
-
-`validate-package-apis.sh` packs each library against a baseline, so a public
-API removed or changed since the last shipped version fails the build. The
-baseline is derived each time, never declared: it is the `<VersionPrefix>` the
-project declared at the latest release tag, or, until the first release under
-this scheme, the highest stable version of the package on nuget.org. A pull
-request it refuses does one of three things:
+`.github/scripts/validate-package-apis.sh` packs each library against a
+baseline, so a public API removed or changed since the last shipped version
+fails the build. The baseline is derived each time, never declared: it is the
+`<VersionPrefix>` the project declared at the latest release tag, or, until the
+first release under this scheme, the highest stable version of the package on
+nuget.org. A pull request it refuses does one of two things:
 
 - restores the API;
-- bumps the project's major version, which skips the comparison;
 - commits a `CompatibilitySuppressions.xml` beside the project, generated with
   `dotnet pack <project> -c Release -p:ApiCompatGenerateSuppressionFile=true`
   (with `PACKAGE_VALIDATION_BASELINE_PROJECT` and
   `PACKAGE_VALIDATION_BASELINE_VERSION` set, as the script sets them), and says
   in its description why the break is intended.
 
-A suppression file is deleted in the release that ships it, once the baseline
-has moved past the break it records.
+That suppression file is how a pull request declares an intended break. The
+release reads it as the signal to bump the project's major, and deletes it in
+the release that ships it.
+
+Both version scripts read the `YYYYMMDD.N` release tags, which a shallow clone
+lacks, so `build-test.yml` runs them and nothing runs them before a push.
+
+## Releasing to NuGet
+
+A release is cut by dispatching the `Release` workflow, `.github/workflows/release.yml`.
+It takes two inputs:
+
+- **`levels`** — an optional string of `Package=level` pairs, such as
+  `Jinaga=minor Jinaga.Tool=major`. A changed package defaults to **patch**, so
+  a patch release of everything that changed needs no input at all. A name that
+  is not a packable project, a level that is not `patch`, `minor` or `major`,
+  and a level asked for a package that nothing releases are each refused by
+  name.
+- **`dry-run`** — checked by default. A dry run prints the plan and stops,
+  having written, tagged and published nothing. Uncheck it to cut the release.
+
+`.github/scripts/plan-release.sh` builds the plan, and
+`.github/scripts/test-release-planning.sh` drives it against fixture
+repositories on every pull request. Given the repository at `HEAD`, the latest
+release tag and the levels asked for, the planner prints each package that
+releases, the version it releases at, and the range each of its dependencies is
+packed with. The rules:
+
+- A package releases when it is packable and its directory changed since the
+  latest release tag. Its version is the version it declared **at that tag**,
+  bumped at its level, so a project whose declared version already moved past
+  the tag is not bumped a second time.
+- A changed package defaults to **patch**, and releases at **major** when a
+  `CompatibilitySuppressions.xml` sits beside it. A lower level asked for such a
+  package is refused, naming the file.
+- Every release of a package is packed with each of its dependencies capped
+  below that dependency's next major, as in `[2.1.0, 3.0.0)`. A published
+  package then never admits a major of its dependency that it was not built
+  against.
+- When a dependency releases a **major**, every package that references it
+  releases a major, changed or not: it has to move onto the new major to be
+  usable with it, and that move forces the major onto its own consumers.
+- When a dependency releases a **minor**, a changed package that references it
+  releases at least a minor. An unchanged one does not release, because the
+  range it was published with already admits the new minor.
+- A package that a dependency grants its internals to releases with **every**
+  release of that dependency, a patch included, and pins it exactly, as in
+  `[2.0.2]`, in place of the cap. Internal types carry no versioning promise, so
+  any release can break it. Today that is `Jinaga.UnitTest` alone.
+- The levels a package is given by more than one rule combine to the highest.
+
+The packages that reference another are read from the `ProjectReference` items,
+and the packages that may see its internals from its `InternalsVisibleTo`
+declarations, in either spelling: the assembly attribute in its sources, and the
+MSBuild item in its project file. Neither set is listed anywhere.
+
+Every refusal happens in the planner, which writes nothing, so a release that
+would publish an incompatible set stops before a version is written, a tag is
+cut or a package is pushed.
+
+Having planned, the workflow writes each new `<VersionPrefix>`, deletes the
+suppression file of each package releasing at major, commits, and tags the
+commit `YYYYMMDD.N`: the date it runs, with `N` one higher than the highest
+index already on that date. It pushes the commit and the tag to the branch it
+was dispatched on, creates a GitHub release for the tag with generated notes,
+and packs and publishes only the packages in the plan.
+
+The dependency ranges reach each package through
+`.github/scripts/apply-release-plan.sh`, which generates an MSBuild file that
+`Directory.Build.targets` imports when `dotnet pack` is given its path as
+`JinagaPackRangesFile`. Nothing is committed, and the range is visible in the
+`.nuspec` inside the `.nupkg` rather than in any project file.
 
 ### Release Servicing Branches
 
 When preparing a new major or minor release, create a release servicing branch
-named `vx.y`. Set each project's `<VersionPrefix>` on that branch to the version
-it will ship, and raise it on `main` to the next major or minor.
+named `vx.y`.
 
-To produce a new service release, merge your fixes into the servicing branch,
-bumping the patch of each project you changed.
-
-## Releasing to NuGet
-
-GitHub Actions build, test, and release the library to NuGet.
-The workflow `nuget.yml` is triggered on the creation of a release.
-Create a tag with the name containing the date and index and push the tag.
-For example:
-
-```bash
-git tag 20241023.1
-git push --tags
-```
-
-Then on GitHub, create a release for that tag.
-Auto-generate the description of the release so that all of the intervening pull requests are listed.
-
-```bash
-gh release create 20241023.1 --generate-notes
-```
-
-Each package affected by that release will be published using its own version number.
+To produce a new service release, merge your fixes into the servicing branch and
+dispatch `release.yml` on that branch. `latest_release_tag` reads only the tags
+reachable from the branch it runs on, so the plan is built against that line's
+own last release, and the release commit and its tag land on the servicing
+branch.

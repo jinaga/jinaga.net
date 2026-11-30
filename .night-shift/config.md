@@ -52,6 +52,7 @@ Green before every push, in this order. They are the steps `build-test.yml`
 runs.
 
 ```
+bash .github/scripts/test-release-planning.sh
 dotnet restore
 dotnet build Jinaga --no-restore
 dotnet build Jinaga.UnitTest --no-restore
@@ -105,22 +106,20 @@ Attribution is easy to get wrong. When a fix appears to resolve an issue, check
 that the issue's shape was actually broken at the version the reporter ran,
 rather than assuming the nearest merged pull request is the cause.
 
-Each packable project declares its own version as a `<VersionPrefix>` in its
-`.csproj`, and that is the only place a version is written. Do not change one to
-cut a release; releases are cut by the maintainer.
-
-A pull request refused by `.github/scripts/check-declared-versions.sh` changed a
-project's directory while leaving its `<VersionPrefix>` at the version that
-project declared at the latest release tag. Bump the patch of the project the
-failure names, and only that project's.
+Never change a `<VersionPrefix>`. Each packable project declares its own version
+in its `.csproj`, and `release.yml` writes every one of them when a release is
+cut, from the plan `.github/scripts/plan-release.sh` derives. A pull request
+refused by `.github/scripts/check-declared-versions.sh` changed one; restore it
+to the value its base branch declares.
 
 A pull request refused by `.github/scripts/validate-package-apis.sh` removed or
-changed a public API since the baseline the script derived. Restore the API, bump
-that project's major version, or commit a `CompatibilitySuppressions.xml` beside
-the project and say in the pull request why the break is intended. A suppression
-file is deleted in the release that ships it, once the baseline has moved past
-it.
+changed a public API since the baseline the script derived. Restore the API, or
+commit a `CompatibilitySuppressions.xml` beside the project and say in the pull
+request why the break is intended. That file is how a pull request declares an
+intended break: the release reads it as the signal to bump that project's major,
+and deletes it in the release that ships it.
 
-Both scripts read the release tags, which a shallow clone lacks, so
-`build-test.yml` runs them and nothing runs them before a push. The commands
-under `## Verification commands` are unaffected and need no deepened clone.
+Both scripts read history a shallow clone lacks, the merge base for one and the
+release tags for the other, so `build-test.yml` runs them and nothing runs them
+before a push. The commands under `## Verification commands` are unaffected and
+need no deepened clone.

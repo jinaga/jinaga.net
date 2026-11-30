@@ -1,69 +1,87 @@
 #!/usr/bin/env bash
-# Refuses a change to a packable project that would ship under a version that
-# project has already shipped.
+# Refuses a pull request that writes a version.
 #
-# The version a package ships under is declared once, as <VersionPrefix> in its
-# project file. Nothing derives it, so nothing stops a changed project from
-# being published twice under one version. This check is where that invariant
-# lives. It compares a project's declared version only with the version the same
-# project declared at the last release, so there is still exactly one place a
-# version is written.
+# A version is one decision taken when a release is cut, and release.yml takes
+# it: plan-release.sh derives each package's new version from what changed since
+# the latest release tag and the levels the dispatch asked for, and the release
+# commit writes them. A pull request that also writes one is a second place the
+# decision is made, so this check refuses it.
 #
-# Needs the release tags, which a shallow clone lacks, so it runs in CI rather
-# than before a push.
+# It compares against the pull request's merge base, not against the latest
+# release tag, for two reasons. `main` carries the versions the last release
+# wrote, which are not this pull request's edit. And the release commit pushed
+# to `main` edits every <VersionPrefix> it plans, which a comparison with the
+# tag would refuse.
+#
+# Only the MSBuild files MSBuild evaluates are read, and only a <VersionPrefix>
+# element in them. A script or a document that mentions the property by name
+# declares no version, and refusing those would make this check unable to tell a
+# version from a sentence about one.
+#
+# A declared API break is still a pull request's to make: it commits a
+# CompatibilitySuppressions.xml beside the project, and the release reads that
+# file as the signal to bump the project's major.
 
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
-source .github/scripts/versioning-lib.sh
 
-tag=$(latest_release_tag)
+event=${GITHUB_EVENT_NAME-}
+base=${GITHUB_BASE_REF-}
 
-if [ -z "$tag" ]; then
-    echo "No release tag matching ${RELEASE_TAG_PATTERN} is reachable from HEAD."
-    echo "There is no shipped version to compare against. Nothing to check."
+if [ "$event" = push ]; then
+    echo "This is a push. The release commit writes every version it plans, so"
+    echo "there is nothing to check here."
     exit 0
 fi
 
-echo "Comparing against release tag $tag."
+if [ -z "$base" ]; then
+    echo "No base ref is set, so there is no merge base to compare against."
+    echo "This check refuses a version written by a pull request, and nothing else."
+    exit 0
+fi
+
+base_ref=""
+for candidate in "origin/$base" "$base"; do
+    if git rev-parse --verify --quiet "$candidate" >/dev/null; then
+        base_ref=$candidate
+        break
+    fi
+done
+
+if [ -z "$base_ref" ]; then
+    echo "FAIL neither origin/$base nor $base is a ref in this clone, so the merge"
+    echo "     base cannot be found. A full-history checkout is what provides it."
+    exit 1
+fi
+
+merge_base=$(git merge-base "$base_ref" HEAD)
+echo "Comparing against the merge base with $base_ref, $merge_base."
 echo
 
 failed=0
 
-while read -r project; do
-    declared=$(declared_version "$project")
-    at_tag=$(version_at_tag "$tag" "$project")
-    changed=$(git diff --name-only "$tag..HEAD" -- "$project/")
+while read -r file; do
+    [ -n "$file" ] || continue
+    # `[-+][^-+]` keeps the diff's own +++ and --- headers out of the match, and
+    # the closing tag keeps a mention of the property out of it.
+    changes=$(git diff -U0 "$merge_base..HEAD" -- "$file" \
+        | grep -E '^[-+][^-+].*<VersionPrefix>[^<]*</VersionPrefix>' || true)
+    [ -n "$changes" ] || continue
 
-    if [ -z "$declared" ]; then
-        echo "FAIL $project declares no <VersionPrefix>."
-        failed=1
-        continue
-    fi
+    echo "FAIL $file changes a <VersionPrefix>:"
+    printf '%s\n' "$changes" | sed 's/^/     /'
+    failed=1
+done < <(git diff --name-only "$merge_base..HEAD" -- '*.csproj' '*.props' '*.targets')
 
-    if [ -z "$changed" ]; then
-        echo "ok   $project unchanged since $tag (declares $declared)"
-        continue
-    fi
-
-    if [ -z "$at_tag" ]; then
-        echo "ok   $project changed since $tag, which declared no version (declares $declared)"
-        continue
-    fi
-
-    if [ "$declared" = "$at_tag" ]; then
-        echo "FAIL $project changed since $tag but still declares $declared, the version it shipped at that tag."
-        echo "     Bump the patch of <VersionPrefix> in $(project_file "$project"), and only that project's."
-        failed=1
-        continue
-    fi
-
-    echo "ok   $project changed since $tag, declares $declared, shipped $at_tag"
-done < <(packable_projects)
-
-echo
 if [ "$failed" -ne 0 ]; then
-    echo "Declared version check failed."
+    echo
+    echo "Restore the version this pull request found. release.yml sets versions,"
+    echo "from the plan .github/scripts/plan-release.sh derives when a release is"
+    echo "cut. To declare an intended API break, commit a"
+    echo "CompatibilitySuppressions.xml beside the project instead: the release"
+    echo "reads it as the signal to bump that project's major."
     exit 1
 fi
-echo "Declared version check passed."
+
+echo "No <VersionPrefix> is changed by this pull request."

@@ -9,10 +9,14 @@
 # fallback is a one-time bridge; once a release tag declares every library's
 # version, it is never taken again.
 #
-# Past a break, the ways through are a major bump, which skips the comparison,
-# or a CompatibilitySuppressions.xml committed beside the project
+# Past a break, the way through for a pull request is a CompatibilitySuppressions.xml
+# committed beside the project
 # (dotnet pack <project> -c Release -p:ApiCompatGenerateSuppressionFile=true, with
-# the two environment variables below set), which a reviewer sees in the diff.
+# the two environment variables below set), which a reviewer sees in the diff and
+# which release.yml reads as the signal to bump that project's major. A pull
+# request does not bump a version itself; check-declared-versions.sh refuses one
+# that does. The comparison is still skipped when the declared major is above the
+# baseline's, which is what a release leaves behind on `main`.
 #
 # The baseline reaches MSBuild through PACKAGE_VALIDATION_BASELINE_PROJECT and
 # PACKAGE_VALIDATION_BASELINE_VERSION, which Directory.Build.props turns into
@@ -114,8 +118,9 @@ while read -r project; do
     # claim in the log that the output does not support.
     if grep -qE 'error CP[0-9]{4}|API breaking changes found' "$log"; then
         echo "FAIL $project breaks its API against baseline $baseline."
-        echo "     Restore the API, bump the major in $(project_file "$project"), or commit a"
-        echo "     CompatibilitySuppressions.xml beside the project and say why in the description."
+        echo "     Restore the API, or commit a CompatibilitySuppressions.xml beside the"
+        echo "     project and say why in the description. release.yml reads that file as"
+        echo "     the signal to bump this project's major when the release is cut."
     elif grep -q "error NU1102.*$id" "$log"; then
         echo "FAIL $project has no baseline package to compare against: $id $baseline is not on the feed."
         echo "     That is not an API break. A release tag declared $baseline for this project but"
