@@ -19,6 +19,16 @@ on:
         default: true
         type: boolean
 
+# One release at a time per ref. Two dispatches on one branch would plan from
+# the same HEAD, derive the same YYYYMMDD.N tag, and race on the version commit
+# and the tag push, leaving the loser with a branch another run has already
+# moved and nothing safe to retry. Never cancelled part-way, because a run
+# cancelled between the tag push and the publish would leave the release
+# half-cut.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
 
