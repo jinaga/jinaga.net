@@ -27,7 +27,7 @@ namespace Jinaga.Managers
         /// so no authorization rule can tie it to a set of authors other than the user
         /// it names.
         /// </summary>
-        private const string UserFactType = "Jinaga.User";
+        private const string UserFactType = UserFact.Type;
 
         private ImmutableDictionary<string, Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)>> feedsCache =
             ImmutableDictionary<string, Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)>>.Empty;

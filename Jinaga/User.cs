@@ -1,6 +1,8 @@
+﻿using Jinaga.Facts;
+
 namespace Jinaga
 {
-    [FactType("Jinaga.User")]
+    [FactType(UserFact.Type)]
     public partial class User
     {
         public string publicKey { get; }

@@ -28,9 +28,7 @@ namespace Jinaga.UnitTest
             {
                 throw new Exception("No logged in user");
             }
-            var userFact = Fact.Create("Jinaga.User",
-                ImmutableList.Create(new Field("publicKey", new FieldValueString(publicKey))),
-                ImmutableList<Predecessor>.Empty);
+            var userFact = UserFact.FromPublicKey(publicKey);
             var graph = FactGraph.Empty
                 .Add(new FactEnvelope(userFact, ImmutableList<FactSignature>.Empty));
             var profile = new UserProfile("Simulated user");
