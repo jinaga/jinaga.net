@@ -34,6 +34,13 @@ jobs:
           8.0.x
           10.0.x
 
+    # The release planner decides every version this repository publishes, so
+    # its rules are tested on every pull request rather than only on a release.
+    # The last case packs a fixture and reads the dependency ranges out of the
+    # .nuspec, which needs the SDK above.
+    - name: Test release planning
+      run: bash .github/scripts/test-release-planning.sh
+
     - name: Restore dependencies
       run: dotnet restore
 
