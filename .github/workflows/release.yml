@@ -41,12 +41,17 @@ jobs:
     env:
       LEVELS: ${{ inputs.levels }}
       DRY_RUN: ${{ inputs['dry-run'] }}
-      PLAN_FILE: ${{ runner.temp }}/release-plan.txt
-      # Generated from the plan, never committed. Directory.Build.targets
-      # imports it when a pack is given this path.
-      RANGES_FILE: ${{ runner.temp }}/pack-ranges.targets
 
     steps:
+    - name: Name the plan and range files
+      # The runner context is not available in a job's env, so the paths
+      # under the runner's temporary directory are set here. The ranges file
+      # is generated from the plan, never committed. Directory.Build.targets
+      # imports it when a pack is given this path.
+      run: |
+        echo "PLAN_FILE=$RUNNER_TEMP/release-plan.txt" >> "$GITHUB_ENV"
+        echo "RANGES_FILE=$RUNNER_TEMP/pack-ranges.targets" >> "$GITHUB_ENV"
+
     - uses: actions/checkout@v4
       with:
         # The planner reads the release tags and the diff since the latest one,
