@@ -1,23 +1,61 @@
 name: "Release"
 
+# A release is one decision, taken here. plan-release.sh derives each package's
+# new version from what changed since the latest release tag and the levels this
+# dispatch asked for; this workflow writes them, tags the commit, creates the
+# GitHub release, and publishes only the packages in the plan. A pull request
+# writes no version, and check-declared-versions.sh refuses one that does.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
-  
+    inputs:
+      levels:
+        description: 'Optional Package=level pairs, such as "Jinaga=minor Jinaga.Tool=major". A changed package defaults to patch.'
+        required: false
+        default: ''
+        type: string
+      dry-run:
+        description: 'Print the plan and stop. Uncheck to write versions, tag, release and publish.'
+        required: false
+        default: true
+        type: boolean
+
+# One release at a time per ref. Two dispatches on one branch would plan from
+# the same HEAD, derive the same YYYYMMDD.N tag, and race on the version commit
+# and the tag push, leaving the loser with a branch another run has already
+# moved and nothing safe to retry. Never cancelled part-way, because a run
+# cancelled between the tag push and the publish would leave the release
+# half-cut.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  release:
 
     runs-on: ubuntu-latest
 
     permissions:
       id-token: write   # required: OIDC token for NuGet trusted publishing
-      contents: read    # checkout
+      contents: write   # the release commit, its tag, and the GitHub release
+
+    env:
+      LEVELS: ${{ inputs.levels }}
+      DRY_RUN: ${{ inputs['dry-run'] }}
 
     steps:
+    - name: Name the plan and range files
+      # The runner context is not available in a job's env, so the paths
+      # under the runner's temporary directory are set here. The ranges file
+      # is generated from the plan, never committed. Directory.Build.targets
+      # imports it when a pack is given this path.
+      run: |
+        echo "PLAN_FILE=$RUNNER_TEMP/release-plan.txt" >> "$GITHUB_ENV"
+        echo "RANGES_FILE=$RUNNER_TEMP/pack-ranges.targets" >> "$GITHUB_ENV"
+
     - uses: actions/checkout@v4
       with:
+        # The planner reads the release tags and the diff since the latest one,
+        # which a shallow clone lacks.
         fetch-depth: "0"
 
     - name: Setup .NET
@@ -27,32 +65,83 @@ jobs:
           8.0.x
           10.0.x
 
+    # Every refusal lives in the planner, so a plan that breaks a rule stops the
+    # release before anything has been written, tagged or published.
+    - name: Plan the release
+      run: |
+        bash .github/scripts/plan-release.sh "$LEVELS" > "$PLAN_FILE"
+        echo "Release plan:"
+        cat "$PLAN_FILE"
+
+    - name: Dry run, stopping here
+      if: env.DRY_RUN == 'true'
+      run: |
+        echo "This was a dry run. Nothing was written, tagged, released or published."
+        echo "Dispatch again with dry-run unchecked to cut the release above."
+
+    - name: Write the plan
+      if: env.DRY_RUN != 'true'
+      run: bash .github/scripts/apply-release-plan.sh "$PLAN_FILE" "$RANGES_FILE"
+
+    - name: Commit, tag, and create the release
+      if: env.DRY_RUN != 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+        day=$(date -u +%Y%m%d)
+        # N is one higher than the highest index already on this date, or 1.
+        highest=$(git tag --list "$day.*" \
+            | grep -E '^[0-9]{8}\.[0-9]+$' \
+            | sed "s/^$day\.//" \
+            | sort -n \
+            | tail -n 1 || true)
+        tag="$day.$(( ${highest:-0} + 1 ))"
+        echo "Releasing as $tag."
+
+        # --update stages the version edits and the deleted suppression files,
+        # and nothing else.
+        git add --update
+        git commit -m "Release $tag"
+        git tag "$tag"
+        # The branch this was dispatched on, so a servicing release lands on its
+        # own vx.y branch.
+        git push origin "HEAD:$GITHUB_REF_NAME"
+        git push origin "refs/tags/$tag"
+        gh release create "$tag" --generate-notes
+
     - name: Restore dependencies
+      if: env.DRY_RUN != 'true'
       run: dotnet restore
 
-    - name: Clear packages folder
+    - name: Pack the packages in the plan
+      if: env.DRY_RUN != 'true'
       run: |
+        set -euo pipefail
         mkdir -p ./packages
         rm -f ./packages/*
-
-    - name: Pack
-      run: |
-        dotnet pack ./Jinaga/ -c Release -o ./packages /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.UnitTest/ -c Release -o ./packages /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.Notebooks/ -c Release -o ./packages /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.Store.SQLite/ -c Release -o ./packages /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.Maui/ -c Release -o ./packages /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.Tool/ -c Release -o ./packages /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
+        while read -r kind project _; do
+          [ "$kind" = PACKAGE ] || continue
+          dotnet pack "./$project/" -c Release -o ./packages \
+            -p:JinagaPackRangesFile="$RANGES_FILE" \
+            /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
+        done < "$PLAN_FILE"
+        ls -l ./packages
 
     # Trusted publishing: exchange a GitHub OIDC token for an API key that is
     # valid for one hour and usable once. Requires a policy on nuget.org naming
     # this repository and this workflow file. Keep this step next to the push;
     # the key expires an hour after it is issued.
     - name: NuGet login
+      if: env.DRY_RUN != 'true'
       uses: NuGet/login@v1
       id: nuget-login
       with:
         user: michaellperry
 
     - name: Publish NuGet packages
+      if: env.DRY_RUN != 'true'
       run: dotnet nuget push ./packages/*.nupkg ./packages/*.snupkg -k ${{ steps.nuget-login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json --skip-duplicate

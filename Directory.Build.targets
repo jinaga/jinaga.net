@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <!--
+    The release writes the dependency range of every project reference it packs,
+    so a published package cannot admit a major of its dependency that it was
+    never built against. NuGet would otherwise write an unbounded `>=` on the
+    referenced project's own version.
+
+    The ranges come from the release plan, and .github/scripts/apply-release-plan.sh
+    generates this file from it. Nothing is committed: the ranges live in the
+    plan, which is derived at release time, and they reach the package through
+    the .nuspec rather than through any project file.
+
+    `dotnet pack -p:JinagaPackRangesFile=<path>` is what turns the import on, so
+    every other build and pack is unaffected.
+  -->
+  <Import Project="$(JinagaPackRangesFile)"
+          Condition="'$(JinagaPackRangesFile)' != '' AND Exists('$(JinagaPackRangesFile)')" />
+</Project>
