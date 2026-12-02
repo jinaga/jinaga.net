@@ -43,6 +43,14 @@
     -->
     <ProjectReference Include="..\Jinaga.Tool.TestLibrary\Jinaga.Tool.TestLibrary.csproj"
                       ReferenceOutputAssembly="false" />
+
+    <!--
+      The rules assembly whose JinagaConfig declares content-bearing types. Read
+      from its own build directory for the same reason, and with
+      ReferenceOutputAssembly off for the same reason.
+    -->
+    <ProjectReference Include="..\Jinaga.Tool.ContentLibrary\Jinaga.Tool.ContentLibrary.csproj"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <!--
@@ -58,6 +66,10 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>RulesLibraryDirectory</_Parameter1>
       <_Parameter2>$(MSBuildThisFileDirectory)../Jinaga.Tool.TestLibrary/bin/$(Configuration)/net10.0</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ContentLibraryDirectory</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)../Jinaga.Tool.ContentLibrary/bin/$(Configuration)/net10.0</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 

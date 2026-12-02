@@ -72,6 +72,16 @@ namespace Jinaga
         public Func<PurgeConditions, PurgeConditions>? PurgeConditions { get; set; }
 
         /// <summary>
+        /// The fact types that carry an object, and the limits on the objects they carry.
+        ///
+        /// This is the same builder the application's JinagaConfig hands to
+        /// <see cref="ContentRules.Describe"/> for the content section of its policy, so the
+        /// client and the replicator read one declaration rather than two that can disagree.
+        /// It is how the client finds the field that holds an object's content hash.
+        /// </summary>
+        public Func<ContentRules, ContentRules>? Content { get; set; }
+
+        /// <summary>
         /// The delay in milliseconds before processing the outgoing queue.
         /// This allows multiple facts saved in quick succession to be processed in a single network operation.
         /// Default is 100ms. Set to 0 for immediate processing (no batching).

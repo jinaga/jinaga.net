@@ -101,6 +101,10 @@ internal class Program
         {
             PrintRules(arguments, "Purge");
         }
+        else if (arguments.Consume("content"))
+        {
+            PrintRules(arguments, "Content");
+        }
         else if (arguments.Consume("policy"))
         {
             var path = arguments.Next();
@@ -110,7 +114,7 @@ internal class Program
         }
         else
         {
-            throw new ArgumentException("Expected print target authorization, distribution, purge, or policy");
+            throw new ArgumentException("Expected print target authorization, distribution, purge, content, or policy");
         }
     }
 
@@ -223,13 +227,16 @@ internal class Program
         var authorization = GetOptionalRules(type, "Authorization", path);
         var distribution = GetOptionalRules(type, "Distribution", path);
         var purge = GetOptionalRules(type, "Purge", path);
+        // The content section comes last, after the three rule sections, so that the
+        // policy of a config declaring no Content is the text it always was.
+        var content = GetOptionalRules(type, "Content", path);
 
-        return $"{authorization}\n{distribution}\n{purge}".Trim();
+        return $"{authorization}\n{distribution}\n{purge}\n{content}".Trim();
     }
 
     /// <summary>
-    /// Reads one of the three rules for the policy command, where a
-    /// JinagaConfig is allowed to leave a rule out. A type that does not
+    /// Reads one of the policy's sections, where a JinagaConfig is allowed to
+    /// leave a section out. A type that does not
     /// declare the method at all contributes nothing; one that declares it
     /// must satisfy the same contract the rules commands demand, so a policy
     /// never silently omits a rule the author did write.
@@ -249,10 +256,12 @@ internal class Program
         Console.WriteLine("  print authorization <assembly>");
         Console.WriteLine("  print distribution <assembly>");
         Console.WriteLine("  print purge <assembly>");
+        Console.WriteLine("  print content <assembly>");
         Console.WriteLine("  print policy <assembly>");
         Console.WriteLine("");
         Console.WriteLine("The assembly should expose public static methods named");
-        Console.WriteLine("JinagaConfig.Authorization, JinagaConfig.Distribution, and JinagaConfig.Purge.");
+        Console.WriteLine("JinagaConfig.Authorization, JinagaConfig.Distribution, JinagaConfig.Purge,");
+        Console.WriteLine("and JinagaConfig.Content.");
     }
 
     private static void WriteMessage(Exception ex)

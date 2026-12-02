@@ -22,6 +22,73 @@ public class ToolEndToEndTest
         output.Should().NotContain("Could not");
     }
 
+    /// <summary>
+    /// The content section a replicator reads to learn which facts carry objects. The text
+    /// is the contract jinaga.js's RuleSet parser reads, so it is spelled out here rather
+    /// than derived from the builder that produced it.
+    /// </summary>
+    private const string ContentSection =
+        """
+        content {
+            Photos.Photo {
+                hash contentHash
+                maxBytes 10485760
+                mediaTypes "image/jpeg", "image/png", "image/webp"
+                mediaType mediaType
+            }
+        }
+        """;
+
+    [Fact]
+    public void EndsThePolicyWithTheContentSectionOfAConfigThatDeclaresIt()
+    {
+        var output = ToolProcess.Run(null, "print", "policy", BuildOutput.ContentAssemblyPath);
+
+        output.Should().Contain("authorization {");
+        output.Should().Contain("purge {");
+        output.ReplaceLineEndings("\n").Trim().Should().EndWith(ContentSection);
+        output.Should().NotContain("Could not");
+    }
+
+    [Fact]
+    public void PrintsTheContentSectionOnItsOwn()
+    {
+        var output = ToolProcess.Run(null, "print", "content", BuildOutput.ContentAssemblyPath);
+
+        output.ReplaceLineEndings("\n").Trim().Should().Be(ContentSection);
+        output.Should().NotContain("Could not");
+    }
+
+    /// <summary>
+    /// A JinagaConfig that declares no Content describes the policy it always did: the
+    /// three rule sections and nothing after them. Each expected section is what the tool
+    /// prints for that rule on its own, so neither side of the assertion is a snapshot
+    /// kept by hand, and the policy ending at the purge section is what would fail if the
+    /// content read appended anything to a config that declares none.
+    /// </summary>
+    [Fact]
+    public void LeavesThePolicyOfAConfigThatDeclaresNoContentUnchanged()
+    {
+        RequireADependencyOutsideTheBuildOutput();
+
+        var policy = Printed("policy");
+
+        policy.Should().StartWith(Printed("authorization"));
+        policy.Should().Contain(Printed("distribution"));
+        policy.Should().EndWith(Printed("purge"));
+        policy.Should().NotContain("content {");
+    }
+
+    /// <summary>
+    /// What the tool prints for one target against the rules library, with the line
+    /// endings of the machine that ran it normalized and the newline Console.WriteLine
+    /// added taken off.
+    /// </summary>
+    private static string Printed(string target) =>
+        ToolProcess.Run(null, "print", target, BuildOutput.RulesAssemblyPath)
+            .ReplaceLineEndings("\n")
+            .Trim();
+
     [Fact]
     public void ReadsTheRulesBeforeDeployingThem()
     {

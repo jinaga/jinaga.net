@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A rules assembly whose JinagaConfig declares content-bearing fact types,
+    standing beside Jinaga.Tool.TestLibrary, which declares none.
+
+    The pair is what the end-to-end tests compare: the policy of a config that
+    declares Content carries the content section, and the policy of a config
+    that does not is the same text it always was. One library cannot show both,
+    because the tool reads one JinagaConfig per assembly.
+
+    Built with default settings for the same reason Jinaga.Tool.TestLibrary is:
+    the layout the tool has to cope with comes from a real build rather than
+    from a fixture.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Jinaga\Jinaga.csproj" />
+  </ItemGroup>
+
+</Project>
