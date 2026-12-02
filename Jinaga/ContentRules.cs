@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Text.RegularExpressions;
 using Jinaga.Repository;
 
 namespace Jinaga
@@ -183,24 +184,29 @@ namespace Jinaga
         }
 
         /// <summary>
-        /// Whether a media type is written as type/subtype. The description quotes it, so a
-        /// string carrying whitespace or a quotation mark would describe a policy the
-        /// replicator cannot parse.
+        /// The media types the replicator accepts: a type and a subtype that each start with
+        /// a letter or a digit and continue with letters, digits, or one of
+        /// <c>!#$&amp;^_.+-</c>, which is the restricted name of RFC 6838.
+        /// </summary>
+        /// <remarks>
+        /// This is the pattern jinaga.js applies in <c>src/content/contentDeclarations.ts</c>,
+        /// written with <c>\A</c> and <c>\z</c> rather than <c>^</c> and <c>$</c> because
+        /// .NET's <c>$</c> also matches before a trailing newline, which that pattern does not
+        /// admit.
+        /// </remarks>
+        private static readonly Regex MediaTypePattern = new Regex(
+            @"\A[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*\z",
+            RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// Whether a media type is written as type/subtype, by the same rule the replicator
+        /// applies. A declaration the replicator would refuse cannot be built here: were a
+        /// wider media type accepted, <see cref="Describe"/> would write a policy file the
+        /// replicator cannot load.
         /// </summary>
         private static bool IsMediaType(string mediaType)
         {
-            if (string.IsNullOrEmpty(mediaType))
-            {
-                return false;
-            }
-            var separator = mediaType.IndexOf('/');
-            if (separator <= 0 ||
-                separator != mediaType.LastIndexOf('/') ||
-                separator == mediaType.Length - 1)
-            {
-                return false;
-            }
-            return mediaType.IndexOf('"') < 0 && !mediaType.Any(char.IsWhiteSpace);
+            return !string.IsNullOrEmpty(mediaType) && MediaTypePattern.IsMatch(mediaType);
         }
     }
 
