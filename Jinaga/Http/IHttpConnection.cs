@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Jinaga.Content;
 using Jinaga.Facts;
 
 namespace Jinaga.Http
@@ -55,6 +56,25 @@ namespace Jinaga.Http
         /// </remarks>
         Task PutStream(string path, Stream content, string mediaType, CancellationToken cancellationToken)
             => throw new NotSupportedException($"This connection cannot put a stream to {path}.");
+
+        /// <summary>
+        /// Posts the string as the request body, and reads the response's bytes back as a stream
+        /// carrying the media type the response declared.
+        /// </summary>
+        /// <remarks>
+        /// The response body is read as the caller reads the stream rather than buffered whole,
+        /// so an object larger than memory can be read. The stream holds the response open: the
+        /// caller disposes it when it is done.
+        ///
+        /// A status outside the 2xx range throws a <see cref="ContentRefusedException"/> carrying
+        /// the replicator's refusal code, as a content request's refusals are their own
+        /// vocabulary.
+        ///
+        /// The default implementation throws <see cref="NotSupportedException"/>, so that a
+        /// connection written before content read existed keeps satisfying this interface.
+        /// </remarks>
+        Task<ContentResult> PostStringExpectingStream(string path, string request, CancellationToken cancellationToken)
+            => throw new NotSupportedException($"This connection cannot read a stream from {path}.");
 
         Task<FactGraph> PostLoad(string path, LoadRequest request);
         Task<TResponse> PostStringExpectingJson<TResponse>(string path, string request);

@@ -9,6 +9,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Jinaga.Content;
 using Jinaga.Facts;
 using Microsoft.Extensions.Logging;
 
@@ -198,6 +199,33 @@ namespace Jinaga.Http
                 cancellationToken: cancellationToken);
         }
 
+        /// <summary>
+        /// Posts the string as the request body and hands back the response body as a stream,
+        /// which holds the response open until it is disposed.
+        /// </summary>
+        /// <remarks>
+        /// The body is streamed rather than buffered, so the object does not have to fit in
+        /// memory. Nothing here verifies what arrives: the caller that knows which hash the
+        /// bytes should have is the one that checks them.
+        /// </remarks>
+        public Task<ContentResult> PostStringExpectingStream(string path, string request, CancellationToken cancellationToken)
+        {
+            return WithHttpClientStreaming(() =>
+            {
+                var httpRequest = new HttpRequestMessage(HttpMethod.Post, path);
+                httpRequest.Content = new StringContent(request);
+                return httpRequest;
+            },
+            async httpResponse =>
+            {
+                var body = await httpResponse.Content.ReadAsStreamAsync().ConfigureAwait(false);
+                string mediaType = httpResponse.Content.Headers.ContentType?.MediaType ?? ContentResult.UnknownMediaType;
+                return new ContentResult(new ResponseStream(httpResponse, body), mediaType);
+            },
+            classifyError: (statusCode, responseBody, _) => ContentRefusedException.ForResponse(statusCode, responseBody),
+            cancellationToken: cancellationToken);
+        }
+
         public Task<FactGraph> PostLoad(string path, LoadRequest request)
         {
             return WithHttpClient(() =>
@@ -372,9 +400,16 @@ namespace Jinaga.Http
             }, cancellationToken).ConfigureAwait(false);
         }
 
+        /// <param name="classifyError">
+        /// Chooses the exception a status outside the 2xx range throws, as in
+        /// <see cref="WithHttpClient{T}"/>. By default that is
+        /// <see cref="JinagaHttpException.ForResponse"/>.
+        /// </param>
         private async Task<T> WithHttpClientStreaming<T>(
             Func<HttpRequestMessage> createRequest,
-            Func<HttpResponseMessage, Task<T>> processResponse)
+            Func<HttpResponseMessage, Task<T>> processResponse,
+            Func<HttpStatusCode, string, Uri?, JinagaHttpException>? classifyError = null,
+            CancellationToken cancellationToken = default)
         {
             return await ExecuteWithRetry(async () =>
             {
@@ -385,7 +420,7 @@ namespace Jinaga.Http
                 HttpResponseMessage? response = null;
                 try
                 {
-                    response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+                    response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
                     if (CredentialIsStale(response.StatusCode))
                     {
                         logger.LogTrace("HTTP response {statusCode}: Re-authenticating", response.StatusCode);
@@ -396,10 +431,10 @@ namespace Jinaga.Http
                             using var retryRequest = createRequest();
                             setRequestHeaders(retryRequest.Headers);
                             response.Dispose();
-                            response = await httpClient.SendAsync(retryRequest, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
-                            await CheckForError(response, stopwatch, retryRequest.RequestUri).ConfigureAwait(false);
+                            response = await httpClient.SendAsync(retryRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                            await CheckForError(response, stopwatch, retryRequest.RequestUri, classifyError).ConfigureAwait(false);
                             var retryResult = await processResponse(response).ConfigureAwait(false);
-                            // We've transferred ownership of the response to the ObservableStream.
+                            // We've transferred ownership of the response to the stream we return.
                             response = null;
                             return retryResult;
                         }
@@ -410,9 +445,9 @@ namespace Jinaga.Http
                     }
                     else
                     {
-                        await CheckForError(response, stopwatch, request.RequestUri).ConfigureAwait(false);
+                        await CheckForError(response, stopwatch, request.RequestUri, classifyError).ConfigureAwait(false);
                         var result = await processResponse(response).ConfigureAwait(false);
-                        // We've transferred ownership of the response to the ObservableStream.
+                        // We've transferred ownership of the response to the stream we return.
                         response = null;
                         return result;
                     }
@@ -424,7 +459,7 @@ namespace Jinaga.Http
                         response.Dispose();
                     }
                 }
-            }).ConfigureAwait(false);
+            }, cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
