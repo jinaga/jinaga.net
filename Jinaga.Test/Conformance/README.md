@@ -1,8 +1,14 @@
 # Conformance vectors
 
-There are two independent pins here: `Vectors/`, from jinaga-spec, and
-`Reference/`, from jinaga.js. Each has its own commit and its own update
-procedure.
+There are three independent pins here: `Vectors/`, from jinaga-spec,
+`Reference/`, from jinaga.js, and `ContentHash/`, from jinaga-spec at a commit
+of its own. Each has its own commit and its own update procedure.
+
+`ContentHash/` is a second pin against jinaga-spec rather than part of the
+first because the two answer to different commits. `Vectors/` holds what
+jinaga-spec generates from its Lean definitions; `ContentHash/` holds vectors
+written by hand, because the Lean model's hash is abstract and has no concrete
+value to generate. Re-pinning either is its own decision with its own triage.
 
 `Vectors/` is a pinned copy of the conformance vectors in
 [jinaga/jinaga-spec](https://github.com/jinaga/jinaga-spec), which states the
@@ -240,9 +246,52 @@ the replicator disagree about a rule's identity, which is a defect here. A feed
 vector that newly fails is a divergence to report against jinaga-spec or
 jinaga.js, as above.
 
+## `ContentHash/`
+
+`ContentHash/` is a pinned copy of the content-hash vectors in
+[jinaga/jinaga-spec](https://github.com/jinaga/jinaga-spec). It is a separate
+pin from `Vectors/`, against the same repository at a different commit, and the
+procedure below is its own.
+
+**Pinned at** jinaga-spec `c71a0686555e49437b8e2fab110070e16574b52e`.
+
+| Directory | Test | What a vector holds |
+|---|---|---|
+| `ContentHash/` | `ContentHashVectorTest` | An object's bytes, stated as hex or as a ramp, and the content hash of those bytes. |
+
+A content-bearing fact names its object by a content hash, and the replicator
+recomputes it while it streams an upload in and refuses bytes whose hash does
+not match the field. So the function belongs to neither end: both compute the
+same string or neither can name an object. jinaga-spec's `Policy.hash` is
+abstract and its theorems hold for every hash, so these vectors are the one
+place the concrete one is stated:
+
+> the content hash of an object is the standard base64 encoding (RFC 4648 §4,
+> with `=` padding) of the SHA-512 digest of its raw bytes.
+
+That is the fact hash's own digest and encoding
+(`Jinaga.Identity.IdentityUtilities`), applied to the bytes as they are: no
+serialization, no UTF-8 decoding or encoding, no prefix. `Jinaga.Content.ContentHash`
+computes it, and `ContentHashVectorTest` reads every expectation from these
+vectors, so no hash is written into the test source.
+
+A vector states its object in exactly one of two ways, as jinaga-spec's
+`vectors/README.md` describes: `bytes` is the object in hex, and `ramp` is the
+length of an object too large to inline, whose byte `i` is `i mod 256`.
+`ContentHashVector` reads both, and refuses a vector that states neither or
+both, or that carries a field it does not read. The vectors were written by
+hand rather than generated, because the Lean model has no concrete hash.
+
+`ContentHashVectorTest` reads each vector twice: once from a stream that hands
+over as much as it is asked for, and once from a stream that returns fewer
+bytes per `Read` than the digest's chunk size. jinaga-spec requires the chunked
+result to equal the one-shot result, and `larger-than-chunk` is the vector long
+enough to need more than one read, so it is what an implementation that hashed
+only the first read, or reset the digest per read, fails.
+
 ## `Fixtures/`
 
-`Fixtures/` is part of neither pin, and neither update procedure touches it.
+`Fixtures/` is part of none of the pins, and no update procedure touches it.
 
 | File | Test | Where it came from |
 |---|---|---|
@@ -271,3 +320,15 @@ and replaces it wholesale.
 Never edit a vector by hand. A vector that fails means this library and the
 specification disagree: change the library, or report the disagreement against
 jinaga-spec.
+
+## Updating the `ContentHash/` pin
+
+1. In a checkout of jinaga-spec at the new commit, copy `vectors/content-hash/`
+   over `ContentHash/` here, deleting files that no longer exist there.
+2. Replace the commit above.
+3. Run `dotnet test Jinaga.Test`.
+
+Never edit a vector by hand. A vector that fails means this library computes a
+content hash the specification does not state, and so a different one from the
+replicator that checks it: change the library, or report the disagreement
+against jinaga-spec.

@@ -9,6 +9,10 @@ using Xunit.Abstractions;
 
 namespace Jinaga.Test
 {
+    // Jinaga declares a Jinaga.Content namespace, and a member of an enclosing namespace
+    // wins over a using directive, so name this one deliberately.
+    using Content = Jinaga.Test.Model.Content;
+
     public class QueueProcessorTest
     {
         private readonly ITestOutputHelper output;
