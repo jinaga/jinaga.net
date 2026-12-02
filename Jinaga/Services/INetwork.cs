@@ -2,6 +2,7 @@
 using Jinaga.Projections;
 using System;
 using System.Collections.Immutable;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -47,5 +48,26 @@ namespace Jinaga.Services
         /// <param name="cancellationToken">To cancel the operation</param>
         Task Save(FactGraph graph, string? uploader, CancellationToken cancellationToken)
             => Save(graph, cancellationToken);
+
+        /// <summary>
+        /// Puts the object of a content-bearing fact, which the replicator stores under the
+        /// fact's type and hash.
+        /// </summary>
+        /// <remarks>
+        /// The caller has already sent the fact, because a replicator stores an object only
+        /// beside the fact that names it.
+        ///
+        /// The default implementation throws <see cref="NotSupportedException"/>. A network that
+        /// answers from its own store has nowhere to put an object, and so does a client
+        /// configured with no replicator endpoint.
+        /// </remarks>
+        /// <param name="factType">The type of the fact the object belongs to</param>
+        /// <param name="hash">The hash of that fact, unencoded</param>
+        /// <param name="content">The object's bytes, read as they are sent</param>
+        /// <param name="mediaType">The media type to send the object as</param>
+        /// <param name="cancellationToken">To cancel the operation</param>
+        Task UploadContent(string factType, string hash, Stream content, string mediaType, CancellationToken cancellationToken)
+            => throw new NotSupportedException(
+                $"This client has no replicator to store the object of a {factType} fact. Set JinagaClientOptions.HttpEndpoint to upload content.");
     }
 }

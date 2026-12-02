@@ -4,6 +4,7 @@ using Jinaga.Services;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Immutable;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -75,6 +76,11 @@ namespace Jinaga.Http
         public Task Save(FactGraph graph, string? uploader, CancellationToken cancellationToken)
         {
             return webClient.Save(graph, () => UploaderChangedException.ThrowIfChanged(identitySource, uploader));
+        }
+
+        public Task UploadContent(string factType, string hash, Stream content, string mediaType, CancellationToken cancellationToken)
+        {
+            return webClient.UploadContent(factType, hash, content, mediaType, cancellationToken);
         }
 
         public async Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> Feeds(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)

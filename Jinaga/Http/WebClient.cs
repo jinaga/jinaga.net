@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Immutable;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -55,6 +56,23 @@ namespace Jinaga.Http
                 };
                 await httpConnection.PostJson("save", saveRequest, beforeEachAttempt);
             }
+        }
+
+        /// <summary>
+        /// Puts the object of a content-bearing fact, which the replicator stores under the
+        /// fact's type and hash.
+        /// </summary>
+        /// <remarks>
+        /// The hash is percent-encoded, because a base-64 hash carries <c>/</c> and <c>+</c>,
+        /// and an unencoded <c>/</c> would address a different endpoint.
+        /// </remarks>
+        public Task UploadContent(string factType, string hash, Stream content, string mediaType, CancellationToken cancellationToken)
+        {
+            return httpConnection.PutStream(
+                $"content/{factType}/{Uri.EscapeDataString(hash)}",
+                content,
+                mediaType,
+                cancellationToken);
         }
 
         public Task<FeedsResponse> Feeds(string request)
