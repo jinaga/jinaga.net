@@ -70,9 +70,18 @@ namespace Jinaga.Http
         /// </summary>
         private static string ReasonFromBody(string body)
         {
+            return StringFromBody(body, "reason", "message") ?? body;
+        }
+
+        /// <summary>
+        /// Reads the first of the named properties that a JSON object body carries as a string.
+        /// Null when the body is not a JSON object, or carries none of them as a string.
+        /// </summary>
+        internal static string? StringFromBody(string body, params string[] properties)
+        {
             if (string.IsNullOrWhiteSpace(body))
             {
-                return body;
+                return null;
             }
 
             try
@@ -80,22 +89,22 @@ namespace Jinaga.Http
                 using var document = JsonDocument.Parse(body);
                 if (document.RootElement.ValueKind == JsonValueKind.Object)
                 {
-                    foreach (string property in new[] { "reason", "message" })
+                    foreach (string property in properties)
                     {
                         if (document.RootElement.TryGetProperty(property, out var value) &&
                             value.ValueKind == JsonValueKind.String)
                         {
-                            return value.GetString() ?? body;
+                            return value.GetString();
                         }
                     }
                 }
             }
             catch (JsonException)
             {
-                // The body is not JSON, so it is the reason as it stands.
+                // The body is not JSON, so it carries no such property.
             }
 
-            return body;
+            return null;
         }
 
         /// <summary>
@@ -160,5 +169,39 @@ namespace Jinaga.Http
         /// The hash of the feed that is no longer registered.
         /// </summary>
         public string Feed { get; }
+    }
+
+    /// <summary>
+    /// A replicator refused the object of a content-bearing fact, answering a status outside
+    /// the 2xx range with jinaga-spec's refusal code in the body.
+    /// </summary>
+    /// <remarks>
+    /// One type carries every refusal, and <see cref="Code"/> says which it was. The codes are
+    /// jinaga-spec's vocabulary, so a class for each one would be a second copy of that list,
+    /// which would then have to be kept in step with it.
+    /// </remarks>
+    public class ContentRefusedException : JinagaHttpException
+    {
+        public ContentRefusedException(HttpStatusCode statusCode, string code, string body)
+            : base(statusCode, body)
+        {
+            Code = code;
+        }
+
+        /// <summary>
+        /// The code the replicator sent in the body's <c>code</c> property, verbatim. Empty when
+        /// the body carried none, which the status still classifies.
+        /// </summary>
+        public string Code { get; }
+
+        /// <summary>
+        /// The exception that represents a refused content request. Every status outside the
+        /// 2xx range yields this type, whatever the code, because the code is the replicator's
+        /// to extend.
+        /// </summary>
+        internal static ContentRefusedException ForResponse(HttpStatusCode statusCode, string body)
+        {
+            return new ContentRefusedException(statusCode, StringFromBody(body, "code") ?? string.Empty, body);
+        }
     }
 }

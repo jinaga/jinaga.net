@@ -97,6 +97,20 @@ namespace Jinaga
         }
 
         /// <summary>
+        /// The declaration of a content-bearing fact type, or null when the type was not
+        /// declared to carry an object.
+        /// </summary>
+        /// <remarks>
+        /// Declarations are keyed by fact type name, which is the name the policy's content
+        /// section states and the replicator addresses an object by, so a client looking up the
+        /// type of a fact it holds and a replicator reading the policy resolve the same key.
+        /// </remarks>
+        internal ContentDeclaration? DeclarationFor(string factType)
+        {
+            return declarations.FirstOrDefault(declaration => declaration.FactType == factType);
+        }
+
+        /// <summary>
         /// Compose sets of content rules.
         /// </summary>
         /// <param name="builder">A function that declares content-bearing types</param>

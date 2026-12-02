@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Immutable;
+using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Jinaga.Facts;
 
@@ -33,6 +35,27 @@ namespace Jinaga.Http
             beforeEachAttempt();
             return PostJson(path, request);
         }
+
+        /// <summary>
+        /// Puts the stream's bytes as the request body, as the given media type.
+        /// </summary>
+        /// <remarks>
+        /// The stream is read as it is sent rather than buffered whole, so an object larger than
+        /// memory can be stored. A re-authentication or a retry sends it again from the position
+        /// it held when the call began, which a stream that cannot seek cannot do; such a stream
+        /// stops the second attempt with an <see cref="InvalidOperationException"/> rather than
+        /// sending a truncated body.
+        ///
+        /// A status outside the 2xx range throws a <see cref="ContentRefusedException"/> carrying
+        /// the replicator's refusal code, rather than the exception a request for facts would
+        /// yield: the codes a content request is refused with are their own vocabulary.
+        ///
+        /// The default implementation throws <see cref="NotSupportedException"/>, so that a
+        /// connection written before content upload existed keeps satisfying this interface.
+        /// </remarks>
+        Task PutStream(string path, Stream content, string mediaType, CancellationToken cancellationToken)
+            => throw new NotSupportedException($"This connection cannot put a stream to {path}.");
+
         Task<FactGraph> PostLoad(string path, LoadRequest request);
         Task<TResponse> PostStringExpectingJson<TResponse>(string path, string request);
         Task<ImmutableList<string>> GetAcceptedContentTypes(string path);

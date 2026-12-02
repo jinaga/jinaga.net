@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -158,6 +159,45 @@ namespace Jinaga.Http
             beforeEachAttempt);
         }
 
+        /// <summary>
+        /// Puts the stream's bytes as the request body, through the same retry and
+        /// re-authentication path every other request takes.
+        /// </summary>
+        /// <remarks>
+        /// Each attempt wraps the stream in fresh content and rewinds it to the position it held
+        /// when the call began, because the first attempt has read it to the end. A stream that
+        /// cannot seek has nothing to rewind, so a second attempt stops rather than putting a
+        /// truncated body under the hash of the whole object.
+        /// </remarks>
+        public Task PutStream(string path, Stream content, string mediaType, CancellationToken cancellationToken)
+        {
+            long? start = content.CanSeek ? content.Position : (long?)null;
+            int attempts = 0;
+            return WithHttpClient(() =>
+                {
+                    if (attempts++ > 0)
+                    {
+                        if (start == null)
+                        {
+                            throw new InvalidOperationException(
+                                $"The object at {path} has to be sent again, and the stream cannot seek back to where it started.");
+                        }
+                        content.Position = start.Value;
+                    }
+
+                    var httpRequest = new HttpRequestMessage(HttpMethod.Put, path);
+                    // The framework's stream content reads the stream as it sends it, so an
+                    // object larger than memory is never buffered whole.
+                    var body = new System.Net.Http.StreamContent(content);
+                    body.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
+                    httpRequest.Content = body;
+                    return httpRequest;
+                },
+                httpResponse => Task.FromResult(true),
+                classifyError: (statusCode, responseBody, _) => ContentRefusedException.ForResponse(statusCode, responseBody),
+                cancellationToken: cancellationToken);
+        }
+
         public Task<FactGraph> PostLoad(string path, LoadRequest request)
         {
             return WithHttpClient(() =>
@@ -282,10 +322,18 @@ namespace Jinaga.Http
         /// Called before every request is sent, including each retry and the request after
         /// re-authenticating. It stops the operation by throwing, before anything is sent.
         /// </param>
+        /// <param name="classifyError">
+        /// Chooses the exception a status outside the 2xx range throws. By default that is
+        /// <see cref="JinagaHttpException.ForResponse"/>, which classifies the responses to a
+        /// request for facts. An endpoint whose refusals carry their own vocabulary passes its
+        /// own, so one classification governs each endpoint and no caller matches on a status.
+        /// </param>
         private async Task<T> WithHttpClient<T>(
             Func<HttpRequestMessage> createRequest,
             Func<HttpResponseMessage, Task<T>> processResponse,
-            Action? beforeEachAttempt = null)
+            Action? beforeEachAttempt = null,
+            Func<HttpStatusCode, string, Uri?, JinagaHttpException>? classifyError = null,
+            CancellationToken cancellationToken = default)
         {
             return await ExecuteWithRetry(async () =>
             {
@@ -294,7 +342,7 @@ namespace Jinaga.Http
                 logger.LogTrace("HTTP {method} {baseAddress}{path}", request.Method, httpClient.BaseAddress, request.RequestUri);
                 beforeEachAttempt?.Invoke();
                 setRequestHeaders(request.Headers);
-                using var response = await httpClient.SendAsync(request).ConfigureAwait(false);
+                using var response = await httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
                 if (CredentialIsStale(response.StatusCode))
                 {
                     logger.LogTrace("HTTP response {statusCode}: Re-authenticating", response.StatusCode);
@@ -305,8 +353,8 @@ namespace Jinaga.Http
                         using var retryRequest = createRequest();
                         beforeEachAttempt?.Invoke();
                         setRequestHeaders(retryRequest.Headers);
-                        using var retryResponse = await httpClient.SendAsync(retryRequest).ConfigureAwait(false);
-                        await CheckForError(retryResponse, stopwatch, retryRequest.RequestUri).ConfigureAwait(false);
+                        using var retryResponse = await httpClient.SendAsync(retryRequest, cancellationToken).ConfigureAwait(false);
+                        await CheckForError(retryResponse, stopwatch, retryRequest.RequestUri, classifyError).ConfigureAwait(false);
                         var retryResult = await processResponse(retryResponse).ConfigureAwait(false);
                         return retryResult;
                     }
@@ -317,11 +365,11 @@ namespace Jinaga.Http
                 }
                 else
                 {
-                    await CheckForError(response, stopwatch, request.RequestUri).ConfigureAwait(false);
+                    await CheckForError(response, stopwatch, request.RequestUri, classifyError).ConfigureAwait(false);
                     var result = await processResponse(response).ConfigureAwait(false);
                     return result;
                 }
-            }).ConfigureAwait(false);
+            }, cancellationToken).ConfigureAwait(false);
         }
 
         private async Task<T> WithHttpClientStreaming<T>(
@@ -390,7 +438,11 @@ namespace Jinaga.Http
                 statusCode == PageExpired;
         }
 
-        private async Task CheckForError(HttpResponseMessage response, Stopwatch stopwatch, Uri? requestUri)
+        private async Task CheckForError(
+            HttpResponseMessage response,
+            Stopwatch stopwatch,
+            Uri? requestUri,
+            Func<HttpStatusCode, string, Uri?, JinagaHttpException>? classifyError = null)
         {
             if (!response.IsSuccessStatusCode)
             {
@@ -406,7 +458,7 @@ namespace Jinaga.Http
                     // The status still classifies the failure, so report it with an empty body.
                     logger.LogError("HTTP error {statusCode} after {elapsedMilliseconds} ms", response.StatusCode, stopwatch.ElapsedMilliseconds);
                 }
-                throw JinagaHttpException.ForResponse(response.StatusCode, body, requestUri);
+                throw (classifyError ?? JinagaHttpException.ForResponse)(response.StatusCode, body, requestUri);
             }
             else
             {
