@@ -406,6 +406,32 @@ public class AuthorizationTest
     }
 
     [Fact]
+    public void ARuleThatProjectsAUserIsAccepted()
+    {
+        // The shape every rule has: the projected label is a Jinaga.User, so the reference the
+        // rule produces can match one of the users available at save time.
+        Jinaga.Projections.Specification specification = Given<Model.Content>.Match(content => content.site.creator);
+
+        Action building = () => new AuthorizationRuleSpecification(specification);
+
+        building.Should().NotThrow();
+    }
+
+    [Fact]
+    public void ARuleThatProjectsAFactOtherThanAUserIsRefusedWhereItIsWritten()
+    {
+        // IsAuthorized compares the projected reference with the references of the available
+        // users, so a rule projecting any other type matches nobody and refuses every write it
+        // governs. The builder methods are typed to User; the way in is this constructor.
+        Jinaga.Projections.Specification specification = Given<Model.Content>.Match(content => content.site);
+
+        Action building = () => new AuthorizationRuleSpecification(specification);
+
+        building.Should().Throw<InvalidOperationException>()
+            .WithMessage("*authorization rule for Blog.Content*which is a Blog.Site*");
+    }
+
+    [Fact]
     public async Task SeveralPredecessorConditionsOnOneMatchMustAllHold()
     {
         // Only the site owner may comment, and only in their own name. Both paths lead to the
