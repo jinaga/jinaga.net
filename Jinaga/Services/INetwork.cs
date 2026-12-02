@@ -1,4 +1,5 @@
-﻿using Jinaga.Facts;
+﻿using Jinaga.Content;
+using Jinaga.Facts;
 using Jinaga.Projections;
 using System;
 using System.Collections.Immutable;
@@ -69,5 +70,33 @@ namespace Jinaga.Services
         Task UploadContent(string factType, string hash, Stream content, string mediaType, CancellationToken cancellationToken)
             => throw new NotSupportedException(
                 $"This client has no replicator to store the object of a {factType} fact. Set JinagaClientOptions.HttpEndpoint to upload content.");
+
+        /// <summary>
+        /// Reads the object of a content-bearing fact, proving access to it with a
+        /// specification.
+        /// </summary>
+        /// <remarks>
+        /// The replicator serves the object only when the distribution rules share that
+        /// specification's results with the caller and those results include the fact. The
+        /// specification is therefore passed as it is, rather than already rendered: an
+        /// implementation renders it the one way it declares a feed, so a read proves access
+        /// in the same text a feed is registered with.
+        ///
+        /// Nothing here checks that the bytes are the object the fact names. The caller holds
+        /// the fact, and so holds the hash the bytes are checked against.
+        ///
+        /// The default implementation throws <see cref="NotSupportedException"/>. A network
+        /// that answers from its own store has no object to serve, and so does a client
+        /// configured with no replicator endpoint.
+        /// </remarks>
+        /// <param name="factType">The type of the fact the object belongs to</param>
+        /// <param name="hash">The hash of that fact, unencoded</param>
+        /// <param name="givenTuple">The starting points of the proof</param>
+        /// <param name="proof">The specification whose results have to include the fact</param>
+        /// <param name="cancellationToken">To cancel the operation</param>
+        /// <returns>The object's bytes, as they arrive, and the media type they were served as</returns>
+        Task<ContentResult> ReadContent(string factType, string hash, FactReferenceTuple givenTuple, Specification proof, CancellationToken cancellationToken)
+            => throw new NotSupportedException(
+                $"This client has no replicator to read the object of a {factType} fact. Set JinagaClientOptions.HttpEndpoint to read content.");
     }
 }

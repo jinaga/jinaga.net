@@ -53,13 +53,35 @@ namespace Jinaga.Content
                 throw new ArgumentNullException(nameof(content));
             }
 
-            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA512);
+            using var hash = Begin();
             var buffer = new byte[ChunkSize];
             int count;
             while ((count = await content.ReadAsync(buffer, 0, buffer.Length, cancellationToken).ConfigureAwait(false)) > 0)
             {
                 hash.AppendData(buffer, 0, count);
             }
+            return Complete(hash);
+        }
+
+        /// <summary>
+        /// Starts accumulating a content hash, for bytes that arrive a chunk at a time rather
+        /// than from a stream this class reads itself.
+        /// </summary>
+        /// <remarks>
+        /// This and <see cref="Complete"/> are where the digest and the encoding are named, so
+        /// that a caller which interleaves hashing with its own reads computes the same string
+        /// <see cref="ComputeAsync"/> does rather than restating the algorithm.
+        /// </remarks>
+        internal static IncrementalHash Begin()
+        {
+            return IncrementalHash.CreateHash(HashAlgorithmName.SHA512);
+        }
+
+        /// <summary>
+        /// The content hash of everything appended to the accumulator, which it resets.
+        /// </summary>
+        internal static string Complete(IncrementalHash hash)
+        {
             return Convert.ToBase64String(hash.GetHashAndReset());
         }
     }
