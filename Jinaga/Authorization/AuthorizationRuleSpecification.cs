@@ -72,6 +72,22 @@ namespace Jinaga
                     $"Reach what the rule needs by walking predecessors of '{name}' outside any negative existential condition.");
             }
 
+            // IsAuthorized matches the fact the rule projects against the users available when
+            // the fact is saved, so a rule projecting any other type matches nobody and refuses
+            // every write it governs. Refusing it here makes such a rule impossible to write,
+            // rather than one that denies everyone with nothing pointing at the rule. This check
+            // runs last: a rule whose tail reads the given is refused for that reason whatever it
+            // projects.
+            var projectedType = ProjectedLabelType(specification, simpleProjection.Tag);
+            if (projectedType != null && projectedType != UserFact.Type)
+            {
+                throw new InvalidOperationException(
+                    $"The specification of an authorization rule for {given.Label.Type} projects '{simpleProjection.Tag}', " +
+                    $"which is a {projectedType}. A rule must project a {UserFact.Type}: the fact it projects is compared " +
+                    $"with the users available when the fact is saved, so a rule that projects a {projectedType} " +
+                    $"could never admit anyone.");
+            }
+
             this.specification = specification;
             this.givenName = name;
             this.label = simpleProjection.Tag;
@@ -138,6 +154,51 @@ namespace Jinaga
             }
 
             return candidates.Any(candidate => availableUsers.Contains(candidate));
+        }
+
+        /// <summary>
+        /// The fact type of the label the projection names, or null where the specification does
+        /// not declare it. A well-formed specification always does, as its given or as one of its
+        /// matches, so the null belongs to <see cref="WellFormedSpecification.Check"/>, which has
+        /// already refused that rule, and not to the check above.
+        /// </summary>
+        private static string? ProjectedLabelType(Specification specification, string label)
+        {
+            foreach (var given in specification.Givens)
+            {
+                if (given.Label.Name == label)
+                {
+                    return given.Label.Type;
+                }
+            }
+            return LabelType(specification.Matches, label);
+        }
+
+        // A match declares its unknown, and so does a match inside an existential condition, at
+        // any depth. Scope is lexical, so a name declared inside a condition belongs to that
+        // condition alone and may be reused outside it: every match at this level is searched
+        // before descending into any of their conditions.
+        private static string? LabelType(ImmutableList<Match> matches, string label)
+        {
+            foreach (var match in matches)
+            {
+                if (match.Unknown.Name == label)
+                {
+                    return match.Unknown.Type;
+                }
+            }
+            foreach (var match in matches)
+            {
+                foreach (var condition in match.ExistentialConditions)
+                {
+                    var type = LabelType(condition.Matches, label);
+                    if (type != null)
+                    {
+                        return type;
+                    }
+                }
+            }
+            return null;
         }
     }
 }
