@@ -256,7 +256,14 @@ namespace Jinaga
 
         private readonly FactManager factManager;
         private readonly NetworkManager networkManager;
+        private readonly INetwork network;
+        private readonly ContentRules contentRules;
         private readonly ILogger<JinagaClient> logger;
+
+        /// <summary>
+        /// The media type an object is sent as when its declaration names no field holding one.
+        /// </summary>
+        private const string DefaultMediaType = "application/octet-stream";
 
         private bool disposed = false;
 
@@ -331,6 +338,12 @@ namespace Jinaga
                 }
             }, options.MaxBatchSize, identitySource);
             factManager = new FactManager(store, networkManager, purgeConditions, loggerFactory, options.QueueProcessingDelay, authorizationEngine, authorizingUser, identitySource);
+            this.network = network;
+            // The builder is run once, here, so that an invalid declaration is refused when the
+            // client is created rather than on the first upload.
+            contentRules = options.Content == null
+                ? ContentRules.Empty
+                : options.Content(ContentRules.Empty);
             logger = loggerFactory.CreateLogger<JinagaClient>();
 
             Local = new LocalJinagaClient(factManager, loggerFactory);
@@ -525,6 +538,79 @@ namespace Jinaga
 
             var graph = factManager.Serialize(fact);
             return graph;
+        }
+
+        /// <summary>
+        /// Store the object of a content-bearing fact in the replicator, under the fact's type
+        /// and hash.
+        /// </summary>
+        /// <remarks>
+        /// The fact itself goes first. This pushes the outgoing queue before sending the object,
+        /// because a replicator stores an object only beside the fact that names it, and would
+        /// otherwise answer <c>fact_missing</c> for a fact still waiting in the queue.
+        ///
+        /// The object is sent as the media type the fact's declared media type field holds, or as
+        /// <c>application/octet-stream</c> where the declaration names no such field or the field
+        /// holds nothing. A replicator that was not told to accept that media type refuses the
+        /// object, which is the report an application needs.
+        ///
+        /// The hash is not computed or checked here. The replicator checks that the object hashes
+        /// to what the fact says, and an application fills that field in before it saves the fact.
+        /// </remarks>
+        /// <typeparam name="TFact">The type of the fact that names the object</typeparam>
+        /// <param name="fact">The fact that names the object</param>
+        /// <param name="content">The object's bytes, read as they are sent rather than buffered whole</param>
+        /// <param name="cancellationToken">To cancel the operation</param>
+        /// <exception cref="InvalidOperationException">
+        /// If the fact's type was not declared to carry an object in
+        /// <see cref="JinagaClientOptions.Content"/>. Nothing is sent, because the replicator has
+        /// not been told about the type either and would refuse the object.
+        /// </exception>
+        /// <exception cref="ContentRefusedException">
+        /// If the replicator refused the object, carrying the refusal code it sent.
+        /// </exception>
+        public async Task UploadContent<TFact>(TFact fact, Stream content, CancellationToken cancellationToken = default)
+            where TFact : class
+        {
+            if (content == null)
+            {
+                throw new ArgumentNullException(nameof(content));
+            }
+
+            // Serializing the fact names it the way the replicator addresses it, so the type the
+            // declaration is looked up by and the type the object is stored under are one value.
+            var graph = Graph(fact);
+            var reference = graph.Last;
+            var declaration = contentRules.DeclarationFor(reference.Type);
+            if (declaration == null)
+            {
+                throw new InvalidOperationException(
+                    $"The fact type {reference.Type} was not declared to carry content. " +
+                    "Declare it in JinagaClientOptions.Content, as the application's JinagaConfig declares it for the replicator's policy.");
+            }
+
+            await Push(cancellationToken).ConfigureAwait(false);
+
+            string mediaType = MediaTypeOf(graph, reference, declaration);
+            logger.LogTrace("Uploading the object of {factType} {hash} as {mediaType}", reference.Type, reference.Hash, mediaType);
+            await network.UploadContent(reference.Type, reference.Hash, content, mediaType, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// The media type to send an object as: what the declared field holds, else
+        /// <see cref="DefaultMediaType"/>.
+        /// </summary>
+        private static string MediaTypeOf(FactGraph graph, Facts.FactReference reference, ContentDeclaration declaration)
+        {
+            if (declaration.MediaTypeField == null)
+            {
+                return DefaultMediaType;
+            }
+
+            var value = graph.GetFact(reference).GetFieldValue(declaration.MediaTypeField);
+            return value is Facts.FieldValueString text && !string.IsNullOrEmpty(text.StringValue)
+                ? text.StringValue
+                : DefaultMediaType;
         }
 
         /// <summary>
