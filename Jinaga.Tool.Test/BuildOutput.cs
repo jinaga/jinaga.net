@@ -14,10 +14,19 @@ internal static class BuildOutput
 
     public static string RulesLibraryDirectory => Read("RulesLibraryDirectory");
 
+    public static string ContentLibraryDirectory => Read("ContentLibraryDirectory");
+
     public static string ToolPath => Path.Combine(ToolDirectory, "Jinaga.Tool.dll");
 
     public static string RulesAssemblyPath =>
         Path.Combine(RulesLibraryDirectory, "Jinaga.Tool.TestLibrary.dll");
+
+    /// <summary>
+    /// The rules assembly whose JinagaConfig declares content-bearing fact
+    /// types, as against <see cref="RulesAssemblyPath"/>, whose does not.
+    /// </summary>
+    public static string ContentAssemblyPath =>
+        Path.Combine(ContentLibraryDirectory, "Jinaga.Tool.ContentLibrary.dll");
 
     /// <summary>
     /// Copies the rules library's build output into a directory of its own, so
