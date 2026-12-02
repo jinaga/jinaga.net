@@ -20,6 +20,7 @@
     <None Include="Conformance\Vectors\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Conformance\Reference\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Conformance\Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Conformance\ContentHash\**\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Jinaga.Store.SQLite\Jinaga.Store.SQLite.csproj" />
