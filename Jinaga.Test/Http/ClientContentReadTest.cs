@@ -131,6 +131,52 @@ public class ClientContentReadTest
     }
 
     /// <summary>
+    /// A read that asks for no bytes gets none back, and that is not the end of the stream. A
+    /// caller that probes with an empty buffer partway through still reads the rest of the object
+    /// and has it verified at the real end.
+    /// </summary>
+    [Fact]
+    public async Task ReadContent_ReadsOnPastAZeroLengthRead_WhenItHashesToWhatTheFactNames()
+    {
+        var harness = await GivenHarness(DeclarePhoto);
+
+        var result = await harness.Client.ReadContent(
+            PhotosInAlbum, harness.Album, harness.Photo, CancellationToken.None);
+
+        var buffer = new byte[ObjectBytes.Length];
+        int first = result.Content.Read(buffer, 0, 5);
+        result.Content.Read(buffer, first, 0).Should().Be(0);
+        using var served = new MemoryStream();
+        served.Write(buffer, 0, first);
+        result.Content.CopyTo(served);
+        served.ToArray().Should().Equal(ObjectBytes);
+        result.Content.Dispose();
+    }
+
+    /// <summary>
+    /// The same probe through both asynchronous overloads: an empty <see cref="Memory{T}"/> and
+    /// an array with a count of zero.
+    /// </summary>
+    [Fact]
+    public async Task ReadContent_ReadsOnPastAZeroLengthAsyncRead_WhenItHashesToWhatTheFactNames()
+    {
+        var harness = await GivenHarness(DeclarePhoto);
+
+        var result = await harness.Client.ReadContent(
+            PhotosInAlbum, harness.Album, harness.Photo, CancellationToken.None);
+
+        var buffer = new byte[ObjectBytes.Length];
+        int first = await result.Content.ReadAsync(buffer, 0, 5, CancellationToken.None);
+        (await result.Content.ReadAsync(Memory<byte>.Empty, CancellationToken.None)).Should().Be(0);
+        (await result.Content.ReadAsync(buffer, first, 0, CancellationToken.None)).Should().Be(0);
+        using var served = new MemoryStream();
+        served.Write(buffer, 0, first);
+        await result.Content.CopyToAsync(served);
+        served.ToArray().Should().Equal(ObjectBytes);
+        result.Content.Dispose();
+    }
+
+    /// <summary>
     /// The bytes are refused at the end of the stream, after every one of them has been handed
     /// over, because nothing is buffered whole and the digest is not known until the last byte
     /// has been read.

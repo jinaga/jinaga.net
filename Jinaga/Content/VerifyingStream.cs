@@ -53,26 +53,33 @@ namespace Jinaga.Content
         public override int Read(byte[] buffer, int offset, int count)
         {
             int read = inner.Read(buffer, offset, count);
-            return Accumulate(buffer.AsSpan(offset, read), read);
+            return Accumulate(buffer.AsSpan(offset, read), count, read);
         }
 
         public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
         {
             int read = await inner.ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
-            return Accumulate(buffer.AsSpan(offset, read), read);
+            return Accumulate(buffer.AsSpan(offset, read), count, read);
         }
 
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             int read = await inner.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
-            return Accumulate(buffer.Span.Slice(0, read), read);
+            return Accumulate(buffer.Span.Slice(0, read), buffer.Length, read);
         }
 
         /// <summary>
         /// Appends what was read to the digest, or checks the digest once the stream has ended.
+        /// A read that asked for no bytes returns none without reaching the end, so only a read
+        /// that asked for some and got none is the end of the stream.
         /// </summary>
-        private int Accumulate(ReadOnlySpan<byte> read, int count)
+        private int Accumulate(ReadOnlySpan<byte> read, int requested, int count)
         {
+            if (requested == 0)
+            {
+                return 0;
+            }
+
             if (count > 0)
             {
                 hash.AppendData(read);
