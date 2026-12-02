@@ -6,8 +6,8 @@
     never built against. NuGet would otherwise write an unbounded `>=` on the
     referenced project's own version.
 
-    The ranges come from the release plan, and .github/scripts/apply-release-plan.sh
-    generates this file from it. Nothing is committed: the ranges live in the
+    The ranges come from the release plan, and .github/scripts/pack-planned-packages.sh
+    generates the imported file from it. Nothing is committed: the ranges live in the
     plan, which is derived at release time, and they reach the package through
     the .nuspec rather than through any project file.
 

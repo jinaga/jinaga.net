@@ -1,16 +1,41 @@
 name: "NuGet Package"
 
+# The prerelease feed publishes a preview of the release that release.yml would
+# cut from the same commit: the same packages, at the same planned versions,
+# with the same dependency ranges, each carrying a -ci.<run number> suffix. The
+# plan is derived by the same planner and the packages are built by the same
+# packing step, so nothing here names a package, and a preview can never admit
+# a major of its dependency it was not built against or sort below the release
+# it follows.
+#
+# Nothing leaves the runner's checkout: no commit, no tag, no GitHub release.
 on:
   workflow_dispatch:
+    inputs:
+      levels:
+        description: 'Optional Package=level pairs, such as "Jinaga=minor Jinaga.Tool=major". A changed package defaults to patch.'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   build:
 
     runs-on: ubuntu-latest
 
+    env:
+      LEVELS: ${{ inputs.levels }}
+
     steps:
+    - name: Name the plan file
+      # The runner context is not available in a job's env, so the path under
+      # the runner's temporary directory is set here.
+      run: echo "PLAN_FILE=$RUNNER_TEMP/release-plan.txt" >> "$GITHUB_ENV"
+
     - uses: actions/checkout@v4
       with:
+        # The planner reads the release tags and the diff since the latest one,
+        # which a shallow clone lacks.
         fetch-depth: "0"
 
     - name: Setup .NET
@@ -20,24 +45,29 @@ jobs:
           8.0.x
           10.0.x
 
+    # Every refusal lives in the planner, including the one for a commit that
+    # changed nothing since the latest release tag, so this run fails with the
+    # planner's message and publishes nothing rather than previewing a set that
+    # could not be released.
+    - name: Plan the preview
+      run: |
+        bash .github/scripts/plan-release.sh "$LEVELS" > "$PLAN_FILE"
+        echo "Preview plan:"
+        cat "$PLAN_FILE"
+
+    # The planned versions, written in this checkout alone. Nothing is
+    # committed, tagged or released: the suffix below is what keeps these
+    # packages from taking a plain version release.yml later publishes.
+    - name: Write the plan
+      run: bash .github/scripts/apply-release-plan.sh "$PLAN_FILE"
+
     - name: Restore dependencies
       run: dotnet restore
 
-    - name: Clear packages folder
-      run: |
-        mkdir -p ./packages
-        rm -f ./packages/*
-
-    # Packages from this workflow are previews published from any branch. The
-    # suffix keeps them from taking a plain version that release.yml publishes.
-    - name: Pack
-      run: |
-        dotnet pack ./Jinaga/ -c Release -o ./packages --version-suffix ci.${{ github.run_number }} /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.UnitTest/ -c Release -o ./packages --version-suffix ci.${{ github.run_number }} /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.Notebooks/ -c Release -o ./packages --version-suffix ci.${{ github.run_number }} /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.Store.SQLite/ -c Release -o ./packages --version-suffix ci.${{ github.run_number }} /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.Maui/ -c Release -o ./packages --version-suffix ci.${{ github.run_number }} /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        dotnet pack ./Jinaga.Tool/ -c Release -o ./packages --version-suffix ci.${{ github.run_number }} /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
+    # The same packing step release.yml calls. The suffix is the only thing
+    # this feed passes that the release does not.
+    - name: Pack the packages in the plan
+      run: bash .github/scripts/pack-planned-packages.sh "$PLAN_FILE" ./packages "ci.${{ github.run_number }}"
 
     - name: Publish NuGet to GitHub Packages registry
       run: dotnet nuget push ./packages/*.nupkg ./packages/*.snupkg --api-key ${{ secrets.GITHUB_TOKEN }} --source https://nuget.pkg.github.com/Jinaga/index.json --skip-duplicate
