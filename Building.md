@@ -26,10 +26,19 @@ versions the last release wrote, and the release commit pushed to `main` edits
 every version it plans.
 
 It is a `<VersionPrefix>` and not a `<Version>` so that a suffix can be appended
-on the command line. `nuget.yml` passes `--version-suffix ci.<run number>` to
-every `dotnet pack`, which makes everything it publishes to GitHub Packages a
-prerelease such as `1.1.55-ci.812`, and so unable to take the plain version
-`release.yml` later publishes to nuget.org. `release.yml` passes no suffix.
+on the command line. `nuget.yml` publishes to GitHub Packages a preview of the
+release `release.yml` would cut from the same commit: it runs the same planner,
+writes the planned versions in the runner's checkout alone, and packs the
+planned packages with `--version-suffix ci.<run number>`. Each one is therefore
+a prerelease such as `2.0.1-ci.812`, which cannot take the plain version
+`release.yml` later publishes to nuget.org, and which sorts above the release it
+follows rather than below it. Nothing is committed, tagged or released.
+
+It takes the same optional `levels` input as `release.yml`, with the same
+meaning, so a preview of a minor can be published. Every refusal is the
+planner's, including the one for a commit that changed nothing since the latest
+release tag: the run fails with that message and publishes nothing. Nothing in
+`nuget.yml` names a package. `release.yml` passes no suffix.
 
 `.github/scripts/validate-package-apis.sh` packs each library against a
 baseline, so a public API removed or changed since the last shipped version
@@ -113,10 +122,13 @@ was dispatched on, creates a GitHub release for the tag with generated notes,
 and packs and publishes only the packages in the plan.
 
 The dependency ranges reach each package through
-`.github/scripts/apply-release-plan.sh`, which generates an MSBuild file that
-`Directory.Build.targets` imports when `dotnet pack` is given its path as
-`JinagaPackRangesFile`. Nothing is committed, and the range is visible in the
-`.nuspec` inside the `.nupkg` rather than in any project file.
+`.github/scripts/pack-planned-packages.sh`, the one step both feeds pack with:
+it generates an MSBuild file that `Directory.Build.targets` imports when
+`dotnet pack` is given its path as `JinagaPackRangesFile`. Nothing is committed,
+and the range is visible in the `.nuspec` inside the `.nupkg` rather than in any
+project file. A preview's bound on a package the same run publishes carries that
+run's suffix, so the preview depends on previews; a bound on a package the plan
+leaves alone stays at the released version the plan gives it.
 
 ### Release Servicing Branches
 

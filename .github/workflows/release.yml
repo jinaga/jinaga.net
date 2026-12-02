@@ -43,14 +43,10 @@ jobs:
       DRY_RUN: ${{ inputs['dry-run'] }}
 
     steps:
-    - name: Name the plan and range files
-      # The runner context is not available in a job's env, so the paths
-      # under the runner's temporary directory are set here. The ranges file
-      # is generated from the plan, never committed. Directory.Build.targets
-      # imports it when a pack is given this path.
-      run: |
-        echo "PLAN_FILE=$RUNNER_TEMP/release-plan.txt" >> "$GITHUB_ENV"
-        echo "RANGES_FILE=$RUNNER_TEMP/pack-ranges.targets" >> "$GITHUB_ENV"
+    - name: Name the plan file
+      # The runner context is not available in a job's env, so the path under
+      # the runner's temporary directory is set here.
+      run: echo "PLAN_FILE=$RUNNER_TEMP/release-plan.txt" >> "$GITHUB_ENV"
 
     - uses: actions/checkout@v4
       with:
@@ -81,7 +77,7 @@ jobs:
 
     - name: Write the plan
       if: env.DRY_RUN != 'true'
-      run: bash .github/scripts/apply-release-plan.sh "$PLAN_FILE" "$RANGES_FILE"
+      run: bash .github/scripts/apply-release-plan.sh "$PLAN_FILE"
 
     - name: Commit, tag, and create the release
       if: env.DRY_RUN != 'true'
@@ -117,19 +113,11 @@ jobs:
       if: env.DRY_RUN != 'true'
       run: dotnet restore
 
+    # The same packing step nuget.yml calls to publish a preview of this
+    # release. It passes a version suffix; this one does not.
     - name: Pack the packages in the plan
       if: env.DRY_RUN != 'true'
-      run: |
-        set -euo pipefail
-        mkdir -p ./packages
-        rm -f ./packages/*
-        while read -r kind project _; do
-          [ "$kind" = PACKAGE ] || continue
-          dotnet pack "./$project/" -c Release -o ./packages \
-            -p:JinagaPackRangesFile="$RANGES_FILE" \
-            /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-        done < "$PLAN_FILE"
-        ls -l ./packages
+      run: bash .github/scripts/pack-planned-packages.sh "$PLAN_FILE" ./packages
 
     # Trusted publishing: exchange a GitHub OIDC token for an API key that is
     # valid for one hour and usable once. Requires a policy on nuget.org naming

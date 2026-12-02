@@ -7,10 +7,12 @@
 # The scripts under test are copied into the fixture's own .github/scripts, so
 # every case runs the files this repository ships rather than a copy of them.
 #
-# The last two cases read real artifacts instead of the plan: one drives
-# check-declared-versions.sh against a pull request, and one packs a fixture and
-# reads the dependency ranges out of the .nuspec inside the .nupkg, which is
-# what fails if a range never reaches the package.
+# Some cases read real artifacts instead of the plan: one drives
+# check-declared-versions.sh against a pull request, and the packing cases pack
+# a fixture and read the dependency ranges out of the .nuspec inside the
+# .nupkg, which is what fails if a range never reaches the package. Those cases
+# call pack-planned-packages.sh, the step both workflows pack with, so a
+# workflow that packed any other way would not be the thing under test.
 #
 # Usage: test-release-planning.sh [case name ...]
 
@@ -86,7 +88,8 @@ new_fixture() {
     mkdir -p "$dir/.github/scripts"
 
     cp "$scripts/versioning-lib.sh" "$scripts/plan-release.sh" \
-        "$scripts/apply-release-plan.sh" "$scripts/check-declared-versions.sh" \
+        "$scripts/apply-release-plan.sh" "$scripts/pack-planned-packages.sh" \
+        "$scripts/check-declared-versions.sh" \
         "$dir/.github/scripts/"
     cp "$repo_root/Directory.Build.targets" "$dir/Directory.Build.targets"
     printf '<Project>\n</Project>\n' > "$dir/Directory.Build.props"
@@ -144,6 +147,80 @@ suppress() {
 XML
     git -C "$dir" add -A
     git -C "$dir" commit -q -m "Declare the break in $project"
+}
+
+# The version the plan gives a package, so a test asserting what was packed
+# compares the package with the plan rather than with a literal.
+planned_version() {
+    printf '%s\n' "$plan_out" \
+        | sed -n "s/^PACKAGE $1 [^ ]* \([^ ]*\) .*/\1/p"
+}
+
+# Writes the plan's versions into the fixture's checkout and runs the packing
+# step both workflows call, with the suffix nuget.yml would pass or with none.
+# Every packing assertion goes through this, so a workflow that packed any other
+# way would not be the thing under test.
+pack_plan() {
+    local dir=$1 out=$2 suffix=${3-} plan=$workdir/pack-plan.txt
+    printf '%s\n' "$plan_out" > "$plan"
+    if ! (cd "$dir" && bash .github/scripts/apply-release-plan.sh "$plan") \
+            > "$workdir/apply.log" 2>&1; then
+        fail "applying the plan failed: $(cat "$workdir/apply.log")"
+        return 1
+    fi
+    rm -rf "$out"
+    if ! (cd "$dir" && bash .github/scripts/pack-planned-packages.sh \
+            "$plan" "$out" "$suffix") > "$workdir/pack.log" 2>&1; then
+        fail "packing the plan failed: $(tail -n 20 "$workdir/pack.log")"
+        return 1
+    fi
+}
+
+packed_names() {
+    ls -1 "$1" 2>/dev/null | tr '\n' ' '
+}
+
+expect_packed() {
+    local dir=$1 project=$2 version=$3
+    if [ ! -f "$dir/$project.$version.nupkg" ]; then
+        fail "expected $project.$version.nupkg, found: $(packed_names "$dir")"
+    fi
+}
+
+expect_not_packed() {
+    local dir=$1 project=$2 found
+    found=$(ls -1 "$dir" 2>/dev/null | grep -E "^$project\.[0-9]" || true)
+    if [ -n "$found" ]; then
+        fail "expected nothing packed for $project, found: $(printf '%s' "$found" | tr '\n' ' ')"
+    fi
+}
+
+# The version range a package declares for a dependency, read out of the
+# .nuspec inside the .nupkg, which is what fails if a range never reaches the
+# package. Every dependency group of the package carries it, so one value here
+# is both "the range arrived" and "it arrived for every framework the package
+# targets".
+nuspec_dependency() {
+    python3 -I - "$1" "$2" <<'PY'
+import re, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    name = next(n for n in archive.namelist() if n.endswith(".nuspec"))
+    text = archive.read(name).decode("utf-8-sig")
+pattern = '<dependency id="%s" version="([^"]*)"' % re.escape(sys.argv[2])
+print(";".join(sorted(set(re.findall(pattern, text)))))
+PY
+}
+
+expect_dependency() {
+    local nupkg=$1 dependency=$2 expected=$3 found
+    if [ ! -f "$nupkg" ]; then
+        fail "expected $(basename "$nupkg"), found: $(packed_names "$(dirname "$nupkg")")"
+        return
+    fi
+    found=$(nuspec_dependency "$nupkg" "$dependency")
+    if [ "$found" != "$expected" ]; then
+        fail "$(basename "$nupkg") packs its dependency on $dependency as \"$found\", and \"$expected\" was expected"
+    fi
 }
 
 # -------------------------------------------------------------- the assertions
@@ -418,50 +495,85 @@ if begin "the-planned-ranges-reach-the-packed-nuspec"; then
         fail "the plan gave no range to compare the packages against"
     fi
 
-    printf '%s\n' "$plan_out" > "$workdir/nuspec-plan.txt"
-    ranges=$workdir/nuspec-ranges.targets
-    (cd "$fixture" && bash .github/scripts/apply-release-plan.sh \
-        "$workdir/nuspec-plan.txt" "$ranges") > "$workdir/apply.log" 2>&1 \
-        || fail "applying the plan failed: $(cat "$workdir/apply.log")"
-
     packed=$workdir/packed
-    rm -rf "$packed"
-    for project in Jinaga.Notebooks Jinaga.UnitTest; do
-        if ! (cd "$fixture" && dotnet pack "$project" -c Release -o "$packed" \
-                --nologo -p:JinagaPackRangesFile="$ranges") > "$workdir/pack.log" 2>&1; then
-            fail "packing $project failed: $(tail -n 20 "$workdir/pack.log")"
-        fi
-    done
+    if pack_plan "$fixture" "$packed"; then
+        expect_dependency "$packed/Jinaga.Notebooks.$(planned_version Jinaga.Notebooks).nupkg" \
+            Jinaga "$notebooks_range"
+        expect_dependency "$packed/Jinaga.UnitTest.$(planned_version Jinaga.UnitTest).nupkg" \
+            Jinaga "$unittest_range"
+        # Nothing the plan leaves alone is packed, on either feed.
+        expect_not_packed "$packed" Jinaga.Tool
+    fi
+fi
 
-    nuspec_dependency() {
-        python3 -I - "$1" "$2" <<'PY'
-import re, sys, zipfile
-with zipfile.ZipFile(sys.argv[1]) as archive:
-    name = next(n for n in archive.namelist() if n.endswith(".nuspec"))
-    text = archive.read(name).decode("utf-8-sig")
-pattern = '<dependency id="%s" version="([^"]*)"' % re.escape(sys.argv[2])
-print(";".join(sorted(set(re.findall(pattern, text)))))
-PY
-    }
+if begin "a-preview-packs-the-planned-release"; then
+    # The before is what nuget.yml did: it packed every packable project at the
+    # version the project declared, with a suffix and no ranges file, so an
+    # unchanged project went out as a preview of a version that had already
+    # shipped, a changed one sorted below the release it followed, and each
+    # dependency was an unbounded `>=`.
+    fixture=$(new_fixture preview)
+    touch_project "$fixture" Jinaga
+    touch_project "$fixture" Jinaga.Notebooks
 
-    # Every dependency group of the package carries the planned range, so one
-    # value here is both "the range arrived" and "it arrived for every
-    # framework the package targets".
-    for pair in "Jinaga.Notebooks:2.1.0:$notebooks_range" "Jinaga.UnitTest:2.0.1:$unittest_range"; do
-        project=${pair%%:*}
-        rest=${pair#*:}
-        version=${rest%%:*}
-        expected=${rest#*:}
-        nupkg=$packed/$project.$version.nupkg
-        if [ ! -f "$nupkg" ]; then
-            fail "expected $nupkg, found: $(ls "$packed" 2>/dev/null)"
-            continue
-        fi
-        found=$(nuspec_dependency "$nupkg" Jinaga)
-        if [ "$found" != "$expected" ]; then
-            fail "$project packs its dependency on Jinaga as \"$found\", and the plan says \"$expected\""
-        fi
-    done
+    run_plan "$fixture" "Jinaga=minor"
+    expect_plan
+
+    notebooks_range=$(planned_range Jinaga.Notebooks Jinaga)
+    unittest_range=$(planned_range Jinaga.UnitTest Jinaga)
+    if [ -z "$notebooks_range" ] || [ -z "$unittest_range" ]; then
+        fail "the plan gave no range to compare the packages against"
+    fi
+    jinaga_preview=$(planned_version Jinaga)-ci.7
+
+    packed=$workdir/preview-packed
+    if pack_plan "$fixture" "$packed" ci.7; then
+        # Only the packages in the plan, each at its planned version with the
+        # suffix.
+        for project in Jinaga Jinaga.Notebooks Jinaga.UnitTest; do
+            expect_packed "$packed" "$project" "$(planned_version "$project")-ci.7"
+        done
+        for project in Jinaga.Store.SQLite Jinaga.Maui Jinaga.Tool; do
+            expect_not_packed "$packed" "$project"
+        done
+
+        # A bound that names a package this run publishes carries the same
+        # suffix, so the pin a package that sees internals is given resolves to
+        # the preview rather than to a version that is not on the feed. The
+        # upper bound of a cap is the dependency's next major, which nothing
+        # publishes, so it is left as the plan gives it.
+        expect_dependency "$packed/Jinaga.UnitTest.$(planned_version Jinaga.UnitTest)-ci.7.nupkg" \
+            Jinaga "[$jinaga_preview]"
+        expect_dependency "$packed/Jinaga.Notebooks.$(planned_version Jinaga.Notebooks)-ci.7.nupkg" \
+            Jinaga "[$jinaga_preview, ${notebooks_range#*, }"
+    fi
+
+    # A bound naming a package this run does not publish stays at the released
+    # version the plan gives it, because that is the version on the feed.
+    fixture=$(new_fixture preview-dependent-alone)
+    touch_project "$fixture" Jinaga.Notebooks
+
+    run_plan "$fixture"
+    expect_plan
+    expect_not_planned Jinaga
+    notebooks_range=$(planned_range Jinaga.Notebooks Jinaga)
+
+    packed=$workdir/preview-alone-packed
+    if pack_plan "$fixture" "$packed" ci.7; then
+        expect_packed "$packed" Jinaga.Notebooks "$(planned_version Jinaga.Notebooks)-ci.7"
+        expect_not_packed "$packed" Jinaga
+        expect_dependency "$packed/Jinaga.Notebooks.$(planned_version Jinaga.Notebooks)-ci.7.nupkg" \
+            Jinaga "$notebooks_range"
+    fi
+fi
+
+if begin "a-preview-has-nothing-to-publish-when-nothing-changed"; then
+    # Nothing changed since the latest release tag, so there is no release to
+    # preview. The planner refuses, and the preview publishes nothing.
+    fixture=$(new_fixture preview-nothing)
+
+    run_plan "$fixture"
+    expect_refusal_naming "nothing to release" "$TAG"
 fi
 
 echo
