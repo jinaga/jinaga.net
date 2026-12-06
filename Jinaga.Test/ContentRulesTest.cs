@@ -125,6 +125,12 @@ public class ContentRulesTest
     [InlineData("image/vnd/jpeg")]
     [InlineData("image jpeg")]
     [InlineData("image/\"jpeg")]
+    [InlineData("image/*")]
+    [InlineData("text/plain;charset=utf-8")]
+    [InlineData("image/a\\b")]
+    [InlineData("image/(jpeg)")]
+    [InlineData("-image/jpeg")]
+    [InlineData("image/-jpeg")]
     public void RefusesAMediaTypeThatIsNotTypeSubtype(string mediaType)
     {
         var declaring = () => ContentRules.Describe(c => c
@@ -132,6 +138,20 @@ public class ContentRulesTest
 
         declaring.Should().Throw<ArgumentException>()
             .WithMessage($"*{mediaType}*");
+    }
+
+    [Theory]
+    [InlineData("image/jpeg")]
+    [InlineData("image/svg+xml")]
+    [InlineData("application/vnd.api+json")]
+    [InlineData("application/x-www-form-urlencoded")]
+    [InlineData("application/x.foo!bar#baz$qux&quux^corge_grault")]
+    public void DescribesAMediaTypeTheReplicatorAccepts(string mediaType)
+    {
+        var description = ContentRules.Describe(c => c
+            .Type<Photo>(photo => photo.contentHash, 10485760, new[] { mediaType }));
+
+        description.Should().Contain($"mediaTypes \"{mediaType}\"");
     }
 
     [Fact]
