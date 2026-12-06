@@ -1,5 +1,6 @@
 ﻿using Jinaga.DefaultImplementations;
 using Jinaga.Authorization;
+using Jinaga.Content;
 using Jinaga.Facts;
 using Jinaga.Http;
 using Jinaga.Managers;
@@ -259,11 +260,6 @@ namespace Jinaga
         private readonly INetwork network;
         private readonly ContentRules contentRules;
         private readonly ILogger<JinagaClient> logger;
-
-        /// <summary>
-        /// The media type an object is sent as when its declaration names no field holding one.
-        /// </summary>
-        private const string DefaultMediaType = "application/octet-stream";
 
         private bool disposed = false;
 
@@ -581,13 +577,7 @@ namespace Jinaga
             // declaration is looked up by and the type the object is stored under are one value.
             var graph = Graph(fact);
             var reference = graph.Last;
-            var declaration = contentRules.DeclarationFor(reference.Type);
-            if (declaration == null)
-            {
-                throw new InvalidOperationException(
-                    $"The fact type {reference.Type} was not declared to carry content. " +
-                    "Declare it in JinagaClientOptions.Content, as the application's JinagaConfig declares it for the replicator's policy.");
-            }
+            var declaration = DeclarationOf(reference);
 
             await Push(cancellationToken).ConfigureAwait(false);
 
@@ -598,19 +588,196 @@ namespace Jinaga
 
         /// <summary>
         /// The media type to send an object as: what the declared field holds, else
-        /// <see cref="DefaultMediaType"/>.
+        /// <see cref="ContentResult.UnknownMediaType"/>.
         /// </summary>
         private static string MediaTypeOf(FactGraph graph, Facts.FactReference reference, ContentDeclaration declaration)
         {
             if (declaration.MediaTypeField == null)
             {
-                return DefaultMediaType;
+                return ContentResult.UnknownMediaType;
             }
 
             var value = graph.GetFact(reference).GetFieldValue(declaration.MediaTypeField);
             return value is Facts.FieldValueString text && !string.IsNullOrEmpty(text.StringValue)
                 ? text.StringValue
-                : DefaultMediaType;
+                : ContentResult.UnknownMediaType;
+        }
+
+        /// <summary>
+        /// Read the object of a content-bearing fact from the replicator, proving access to it
+        /// with a specification.
+        /// </summary>
+        /// <remarks>
+        /// The replicator serves the object only when the distribution rules share
+        /// <paramref name="proof"/>'s results with this client and those results include
+        /// <paramref name="fact"/>. The proof is sent as the text a feed registration sends, so
+        /// a specification that reads the fact is also the specification that proves access to
+        /// its object.
+        ///
+        /// <para>
+        /// The bytes are hashed as they are read, and the read that reaches the end of
+        /// <see cref="ContentResult.Content"/> throws a
+        /// <see cref="ContentHashMismatchException"/> if the digest is not the hash the fact
+        /// names. Nothing is buffered whole, so an object larger than memory can be read, and a
+        /// caller that stops before the end has verified nothing.
+        /// </para>
+        /// </remarks>
+        /// <typeparam name="TGiven">The type of the starting point of the proof</typeparam>
+        /// <typeparam name="TFact">The type of the fact that names the object</typeparam>
+        /// <param name="proof">A specification whose results include the fact</param>
+        /// <param name="given">The starting point of the proof</param>
+        /// <param name="fact">The fact that names the object</param>
+        /// <param name="cancellationToken">To cancel the operation</param>
+        /// <returns>The object's bytes, as they arrive, and the media type they were served as</returns>
+        /// <exception cref="ArgumentNullException">If the proof, the given, or the fact is null</exception>
+        /// <exception cref="InvalidOperationException">
+        /// If the fact's type was not declared to carry an object in
+        /// <see cref="JinagaClientOptions.Content"/>. Nothing is sent, because the replicator has
+        /// not been told about the type either.
+        /// </exception>
+        /// <exception cref="ContentRefusedException">
+        /// If the replicator refused the request, carrying the refusal code it sent. A proof the
+        /// distribution rules do not share is <c>forbidden</c>, which is also the answer when
+        /// nothing is stored.
+        /// </exception>
+        public async Task<ContentResult> ReadContent<TGiven, TFact>(
+            Specification<TGiven, TFact> proof,
+            TGiven given,
+            TFact fact,
+            CancellationToken cancellationToken = default)
+            where TGiven : class
+            where TFact : class
+        {
+            if (proof == null)
+            {
+                throw new ArgumentNullException(nameof(proof));
+            }
+            if (given == null)
+            {
+                throw new ArgumentNullException(nameof(given));
+            }
+
+            var givenTuple = FactReferenceTuple.Empty
+                .Add(proof.Givens[0].Label.Name, factManager.Serialize(given).Last);
+            return await ReadDeclaredContent(fact, givenTuple, proof, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Read the object of a content-bearing fact from the replicator, proving access to it
+        /// with a specification that takes two starting points.
+        /// </summary>
+        /// <remarks>
+        /// This behaves exactly as
+        /// <see cref="ReadContent{TGiven, TFact}(Specification{TGiven, TFact}, TGiven, TFact, CancellationToken)"/>,
+        /// with both givens declared in the proof.
+        /// </remarks>
+        /// <typeparam name="TGiven1">The type of the first starting point of the proof</typeparam>
+        /// <typeparam name="TGiven2">The type of the second starting point of the proof</typeparam>
+        /// <typeparam name="TFact">The type of the fact that names the object</typeparam>
+        /// <param name="proof">A specification whose results include the fact</param>
+        /// <param name="given1">The first starting point of the proof</param>
+        /// <param name="given2">The second starting point of the proof</param>
+        /// <param name="fact">The fact that names the object</param>
+        /// <param name="cancellationToken">To cancel the operation</param>
+        /// <returns>The object's bytes, as they arrive, and the media type they were served as</returns>
+        /// <exception cref="ArgumentNullException">If the proof, either given, or the fact is null</exception>
+        /// <exception cref="InvalidOperationException">
+        /// If the fact's type was not declared to carry an object in
+        /// <see cref="JinagaClientOptions.Content"/>.
+        /// </exception>
+        /// <exception cref="ContentRefusedException">
+        /// If the replicator refused the request, carrying the refusal code it sent.
+        /// </exception>
+        public async Task<ContentResult> ReadContent<TGiven1, TGiven2, TFact>(
+            Specification<TGiven1, TGiven2, TFact> proof,
+            TGiven1 given1,
+            TGiven2 given2,
+            TFact fact,
+            CancellationToken cancellationToken = default)
+            where TGiven1 : class
+            where TGiven2 : class
+            where TFact : class
+        {
+            if (proof == null)
+            {
+                throw new ArgumentNullException(nameof(proof));
+            }
+            if (given1 == null)
+            {
+                throw new ArgumentNullException(nameof(given1));
+            }
+            if (given2 == null)
+            {
+                throw new ArgumentNullException(nameof(given2));
+            }
+
+            var givenTuple = FactReferenceTuple.Empty
+                .Add(proof.Givens[0].Label.Name, factManager.Serialize(given1).Last)
+                .Add(proof.Givens[1].Label.Name, factManager.Serialize(given2).Last);
+            return await ReadDeclaredContent(fact, givenTuple, proof, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Requests an object and wraps it in the stream that verifies it. The declaration is
+        /// resolved first, so an undeclared type fails here rather than drawing a refusal the
+        /// application cannot act on.
+        /// </summary>
+        private async Task<ContentResult> ReadDeclaredContent<TFact>(
+            TFact fact,
+            FactReferenceTuple givenTuple,
+            Projections.Specification proof,
+            CancellationToken cancellationToken)
+        {
+            var graph = Graph(fact);
+            var reference = graph.Last;
+            var declaration = DeclarationOf(reference);
+            string expectedHash = DeclaredHashOf(graph, reference, declaration);
+
+            logger.LogTrace("Reading the object of {factType} {hash}", reference.Type, reference.Hash);
+            var served = await network.ReadContent(reference.Type, reference.Hash, givenTuple, proof, cancellationToken)
+                .ConfigureAwait(false);
+            return new ContentResult(
+                new VerifyingStream(served.Content, reference.Type, expectedHash),
+                served.MediaType);
+        }
+
+        /// <summary>
+        /// How a fact type was declared to carry an object.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">
+        /// If the type was not declared. The replicator has not been told about it either, so
+        /// the request would be refused; failing here keeps the report local.
+        /// </exception>
+        private ContentDeclaration DeclarationOf(Facts.FactReference reference)
+        {
+            var declaration = contentRules.DeclarationFor(reference.Type);
+            if (declaration == null)
+            {
+                throw new InvalidOperationException(
+                    $"The fact type {reference.Type} was not declared to carry content. " +
+                    "Declare it in JinagaClientOptions.Content, as the application's JinagaConfig declares it for the replicator's policy.");
+            }
+            return declaration;
+        }
+
+        /// <summary>
+        /// The content hash the fact names, read out of the field its declaration names. This is
+        /// what served bytes are checked against: the fact's own statement of what its object is,
+        /// rather than anything the replicator sends beside the bytes.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">
+        /// If that field holds no string, so the fact names no object to check against.
+        /// </exception>
+        private static string DeclaredHashOf(FactGraph graph, Facts.FactReference reference, ContentDeclaration declaration)
+        {
+            var value = graph.GetFact(reference).GetFieldValue(declaration.HashField);
+            if (!(value is Facts.FieldValueString hash))
+            {
+                throw new InvalidOperationException(
+                    $"The {declaration.HashField} field of this {reference.Type} fact holds no content hash, " +
+                    "so there is nothing to check the object against.");
+            }
+            return hash.StringValue;
         }
 
         /// <summary>

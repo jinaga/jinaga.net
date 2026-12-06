@@ -1,4 +1,5 @@
-﻿﻿using Jinaga.Facts;
+﻿﻿using Jinaga.Content;
+using Jinaga.Facts;
 using Jinaga.Projections;
 using Jinaga.Services;
 using Microsoft.Extensions.Logging;
@@ -81,6 +82,21 @@ namespace Jinaga.Http
         public Task UploadContent(string factType, string hash, Stream content, string mediaType, CancellationToken cancellationToken)
         {
             return webClient.UploadContent(factType, hash, content, mediaType, cancellationToken);
+        }
+
+        /// <summary>
+        /// Reads the object of a content-bearing fact, proving access to it with the same text a
+        /// feed registration sends.
+        /// </summary>
+        /// <remarks>
+        /// The proof is built by <see cref="CreateFeedsRequest"/>, the one method that renders a
+        /// specification for a replicator, so a specification proves access and registers a feed
+        /// in one spelling rather than two that could drift apart.
+        /// </remarks>
+        public Task<ContentResult> ReadContent(string factType, string hash, FactReferenceTuple givenTuple, Specification proof, CancellationToken cancellationToken)
+        {
+            string request = CreateFeedsRequest(givenTuple, proof);
+            return webClient.ReadContent(factType, hash, request, cancellationToken);
         }
 
         public async Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> Feeds(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)

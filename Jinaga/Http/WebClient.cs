@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Jinaga.Content;
 using Jinaga.Facts;
 using Jinaga.Records;
 
@@ -62,17 +63,39 @@ namespace Jinaga.Http
         /// Puts the object of a content-bearing fact, which the replicator stores under the
         /// fact's type and hash.
         /// </summary>
-        /// <remarks>
-        /// The hash is percent-encoded, because a base-64 hash carries <c>/</c> and <c>+</c>,
-        /// and an unencoded <c>/</c> would address a different endpoint.
-        /// </remarks>
         public Task UploadContent(string factType, string hash, Stream content, string mediaType, CancellationToken cancellationToken)
         {
             return httpConnection.PutStream(
-                $"content/{factType}/{Uri.EscapeDataString(hash)}",
+                ContentPath(factType, hash),
                 content,
                 mediaType,
                 cancellationToken);
+        }
+
+        /// <summary>
+        /// Reads the object of a content-bearing fact, posting a proof of access to it: a
+        /// specification, with its givens declared, whose results the distribution rules share
+        /// with the caller and include the fact.
+        /// </summary>
+        public Task<ContentResult> ReadContent(string factType, string hash, string proof, CancellationToken cancellationToken)
+        {
+            return httpConnection.PostStringExpectingStream(
+                $"{ContentPath(factType, hash)}/read",
+                proof,
+                cancellationToken);
+        }
+
+        /// <summary>
+        /// Where the replicator keeps the object of one fact.
+        /// </summary>
+        /// <remarks>
+        /// The hash is percent-encoded, because a base-64 hash carries <c>/</c> and <c>+</c>,
+        /// and an unencoded <c>/</c> would address a different endpoint. One method, so that
+        /// every request for an object spells its address the same way.
+        /// </remarks>
+        private static string ContentPath(string factType, string hash)
+        {
+            return $"content/{factType}/{Uri.EscapeDataString(hash)}";
         }
 
         public Task<FeedsResponse> Feeds(string request)
