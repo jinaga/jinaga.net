@@ -239,6 +239,104 @@ Save a `Deleted` for a tagged contact, and the purge removes that contact's `Tag
 The check guards against a specification that reads a purge root the specification itself names.
 It is not a promise that a purge leaves an accepted specification's results unchanged.
 
+## Storing an Object with a Fact
+
+Some facts are about a file, such as a photo.
+The fact stays small: it names the object by its content hash.
+The object's bytes are uploaded to the replicator separately, and read back by proving that you may see the fact.
+
+```C#
+[FactType("Photos.Album")]
+record Album(User creator, string name) {}
+
+[FactType("Photos.Photo")]
+record Photo(Album album, string contentHash, string mediaType) {}
+```
+
+### Declare the Content-Bearing Types
+
+Declare each type that carries an object, with the field holding its hash, the largest object allowed in bytes, the media types allowed, and optionally the field holding its media type.
+Declare them once, in `JinagaConfig`, and give the same builder to the client:
+
+```C#
+public static class JinagaConfig
+{
+    public static string Content() => ContentRules.Describe(Content);
+
+    public static ContentRules Content(ContentRules r) => r
+        .Type<Photo>(
+            photo => photo.contentHash,
+            10485760,
+            new[] { "image/jpeg", "image/png" },
+            photo => photo.mediaType);
+}
+```
+
+```C#
+var j = JinagaClient.Create(options =>
+{
+    options.HttpEndpoint = new Uri("http://localhost:8080/jinaga");
+    options.Content = JinagaConfig.Content;
+});
+```
+
+`Jinaga.Tool` reads `JinagaConfig.Content`.
+`print content` prints the content section of the policy, and `print policy` and `deploy policy` add it after the purge section.
+A media type must be a plain `type/subtype`, such as `image/jpeg`: a wildcard or a parameter throws `ArgumentException` where the declaration is built, because the replicator would refuse the policy.
+
+### Upload an Object
+
+Compute the hash with `ContentHash.ComputeAsync`, save the fact, then upload the bytes.
+`ContentHash`, `ContentResult` and `ContentHashMismatchException` are in `Jinaga.Content`, and `ContentRefusedException` is in `Jinaga.Http`.
+
+```C#
+using var file = File.OpenRead(path);
+var hash = await ContentHash.ComputeAsync(file);
+var photo = await j.Fact(new Photo(album, hash, "image/jpeg"));
+
+file.Position = 0;
+await j.UploadContent(photo, file);
+```
+
+`UploadContent` sends any facts still queued first, so the replicator has the fact before it gets the object.
+It streams the bytes rather than buffering them.
+If the stream can seek, it is rewound and sent again when a request has to be retried.
+
+### Read an Object
+
+To read an object, pass a specification that leads from a fact you hold to the fact that names the object.
+The replicator serves the object only if its distribution rules share that specification with you.
+
+```C#
+var photosInAlbum = Given<Album>.Match((album, facts) =>
+    from photo in facts.OfType<Photo>()
+    where photo.album == album
+    select photo
+);
+
+var result = await j.ReadContent(photosInAlbum, album, photo);
+using (var content = result.Content)
+using (var output = File.Create(target))
+{
+    await content.CopyToAsync(output);
+}
+```
+
+`result.MediaType` is the media type the replicator served the object as.
+`result.Content` streams the bytes as they arrive and hashes them as you read.
+If the bytes do not match the hash the fact names, the read that reaches the end throws `ContentHashMismatchException`.
+If you stop reading before the end, nothing has been checked.
+Dispose the stream when you are done, because it holds the response open.
+For a specification with two givens, use the overload that takes both.
+
+### When Content Is Refused
+
+- **An undeclared type fails before anything is sent.**
+  `UploadContent` and `ReadContent` throw `InvalidOperationException` for a fact whose type is not in `options.Content`.
+- **The replicator's refusal throws `ContentRefusedException`.**
+  Its `Code` is the code the replicator sent.
+  When reading, a specification the distribution rules do not share is `forbidden`, and so is an object that has not been uploaded, so a refusal does not reveal whether the object exists.
+
 ## Running a Replicator
 
 A Jinaga front end connects to a device called a Replicator.
