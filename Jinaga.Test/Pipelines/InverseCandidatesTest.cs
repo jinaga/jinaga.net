@@ -243,6 +243,38 @@ namespace Jinaga.Test.Pipelines
         }
 
         /// <summary>
+        /// The later matches name the gate where they named the given, at every depth, so that
+        /// the gate's conditions guard them. The moved conditions and the projection keep the
+        /// given's name, a collection projection's matches included.
+        ///
+        /// <c>reduceGivenConditions</c> in <c>JinagaSpec/GivenConditions.lean</c> states the
+        /// rename as <c>relabelMatches (substLabel g0.name x)</c>; jinaga.js ported the same
+        /// rule in jinaga/jinaga.js#491.
+        /// </summary>
+        [Fact]
+        public void Reduction_NamesTheGateInTheLaterMatches()
+        {
+            var reduced = InverseCandidates.ReduceGivenConditions(UndoneTasksOfALiveRoot());
+
+            var gate = reduced.Matches.First();
+            var label = gate.Unknown.Name;
+            var task = reduced.Matches.Skip(1).Single();
+
+            task.PathConditions.Single().LabelRight.Should().Be(label);
+            task.ExistentialConditions.Single().Matches.Single()
+                .PathConditions.Select(condition => condition.LabelRight)
+                .Should().Equal("t", label);
+
+            gate.PathConditions.Single().LabelRight.Should().Be("p1");
+            gate.ExistentialConditions.Single().Matches.Single()
+                .PathConditions.Single().LabelRight.Should().Be("p1");
+
+            var subs = (CollectionProjection)((CompoundProjection)reduced.Projection)
+                .GetProjection(nameof(TaskWithSubs.subs));
+            subs.Matches.Single().PathConditions.Single().LabelRight.Should().Be("p1");
+        }
+
+        /// <summary>
         /// The same specification, watched. <c>ObserverLocal</c> appends a collection's matches
         /// to its parent's, so a reduction that had taken <c>given</c> would put two
         /// declarations of that label in one match list -- the shadowing shape of #294. The
@@ -278,6 +310,46 @@ namespace Jinaga.Test.Pipelines
 
             observer.Stop();
         }
+
+        /// <summary>
+        /// <c>(p1: Root [!E { ar: Archived [ar-&gt;root: Root = p1] }]) { t: Task [t-&gt;root: Root
+        /// = p1, !E { d: Done [d-&gt;task: Task = t, d-&gt;root: Root = p1] }] }</c>, projecting
+        /// the task's hash beside a collection of its subs, whose own match names <c>p1</c>.
+        ///
+        /// Every place the reduction has to decide between the given and the gate is here: a
+        /// path condition on the later match, a path condition nested inside that match's
+        /// existential condition, the condition moved onto the gate, and a collection
+        /// projection's match. The LINQ DSL writes no condition on a given, so the shape is
+        /// built here.
+        /// </summary>
+        private static Specification UndoneTasksOfALiveRoot() =>
+            new Specification(
+                Givens(new SpecificationGiven(
+                    new Label("p1", "Root"),
+                    Conditions(NotExists(
+                        Unknown("ar", "Archived",
+                            Paths(Successor("root", "Root", "p1")),
+                            Conditions()))))),
+                ImmutableList.Create(
+                    Unknown("t", "Task",
+                        Paths(Successor("root", "Root", "p1")),
+                        Conditions(NotExists(
+                            Unknown("d", "Done",
+                                Paths(
+                                    Successor("task", "Task", "t"),
+                                    Successor("root", "Root", "p1")),
+                                Conditions()))))),
+                new CompoundProjection(
+                    ImmutableDictionary<string, Projection>.Empty
+                        .Add(nameof(TaskWithSubs.task), new HashProjection("t", typeof(object)))
+                        .Add(nameof(TaskWithSubs.subs), new CollectionProjection(
+                            ImmutableList.Create(
+                                Unknown("s", "Sub",
+                                    Paths(Successor("root", "Root", "p1")),
+                                    Conditions())),
+                            new HashProjection("s", typeof(object)),
+                            typeof(IObservableCollection<string>))),
+                    typeof(TaskWithSubs)));
 
         /// <summary>
         /// <c>(p1: Root [!E { ar: Archived [ar-&gt;root: Root = p1] }]) { t: Task [t-&gt;root: Root

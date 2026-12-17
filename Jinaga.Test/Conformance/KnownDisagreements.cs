@@ -109,12 +109,6 @@ public static class KnownDisagreements
     private record Disagreement(int Issue, Type Failure);
 
     /// <summary>
-    /// <c>ReduceGivenConditions</c> still names the given in the later matches, where the
-    /// specification now names the gate.
-    /// </summary>
-    private const int TheGivenInsteadOfTheGate = 432;
-
-    /// <summary>
     /// <c>FeedBuilder.CheckLabels</c> refuses a reused label and <c>ConnectedSpecification</c>
     /// reads the labels as written, where the specification renames them apart first.
     /// </summary>
@@ -126,10 +120,6 @@ public static class KnownDisagreements
     /// </summary>
     private static readonly ImmutableDictionary<(string Test, string Vector), Disagreement> Listed =
         ImmutableDictionary<(string, string), Disagreement>.Empty
-            .Add((nameof(InverseVectorTest.ThePortReducesTheGivenConditions),
-                "given-condition-lost"), new Disagreement(TheGivenInsteadOfTheGate, Differs))
-            .Add((nameof(InverseVectorTest.ThePortBuildsTheCandidateInversesTheObserverReads),
-                "given-condition-lost"), new Disagreement(TheGivenInsteadOfTheGate, Differs))
             .Add((nameof(FeedVectorTest.ThePortBuildsTheFeeds),
                 "candidate-taken"), new Disagreement(ReusedLabels, Refused))
             .Add((nameof(FeedVectorTest.ThePortBuildsTheFeeds),

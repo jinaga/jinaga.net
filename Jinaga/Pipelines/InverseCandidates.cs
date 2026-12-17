@@ -246,6 +246,18 @@ namespace Jinaga.Pipelines
         /// name, as <c>givenConditionsLabel</c> in <c>JinagaSpec/GivenConditions.lean</c>
         /// does.
         ///
+        /// The later matches then name the gate where they named that given, at every depth,
+        /// so that the gate's conditions guard each of them and everything it reaches. Without
+        /// the rename a later match reaches the given directly, as a second route to the same
+        /// fact that the conditions do not guard. <c>reduceGivenConditions</c> in
+        /// <c>JinagaSpec/GivenConditions.lean</c> performs it as
+        /// <c>relabelMatches (substLabel g0.name x)</c>, and
+        /// <see cref="Jinaga.Projections.Match.Apply"/> is that relabelling.
+        ///
+        /// The moved conditions and the projection keep the given's name, a collection
+        /// projection's matches included, because the gate is bound to the given and the
+        /// projection is read against the givens the subscription supplies.
+        ///
         /// Proven in <c>JinagaSpec/Proofs/GivenConditions.lean</c>:
         /// <c>read_reduceGivenConditions</c>, that the reduction reads exactly what the
         /// conditioned specification reads, for any unused label;
@@ -288,19 +300,25 @@ namespace Jinaga.Pipelines
                 label = $"given{index}";
             }
 
+            var toGate = ImmutableDictionary<string, string>.Empty
+                .Add(first.Label.Name, label);
+
             return new Specification(
                 specification.Givens
                     .Select(given => new SpecificationGiven(
                         given.Label,
                         ImmutableList<ExistentialCondition>.Empty))
                     .ToImmutableList(),
-                specification.Matches.Insert(0, new Match(
-                    new Label(label, first.Label.Type),
-                    ImmutableList.Create(new PathCondition(
-                        ImmutableList<Role>.Empty,
-                        first.Label.Name,
-                        ImmutableList<Role>.Empty)),
-                    conditions)),
+                specification.Matches
+                    .Select(match => match.Apply(toGate))
+                    .ToImmutableList()
+                    .Insert(0, new Match(
+                        new Label(label, first.Label.Type),
+                        ImmutableList.Create(new PathCondition(
+                            ImmutableList<Role>.Empty,
+                            first.Label.Name,
+                            ImmutableList<Role>.Empty)),
+                        conditions)),
                 specification.Projection);
         }
 
