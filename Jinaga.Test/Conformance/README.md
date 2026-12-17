@@ -64,12 +64,17 @@ listing the field is the statement that nothing here reads any of it.
 
 `KnownDisagreements` lists every (test, vector) pair where this library
 disagrees with the specification the vectors state, each with the issue that
-tracks the difference. A listed pair still runs: an unlisted one asserts as it
-always did, and a listed one is required to fail, so the list is exact in both
-directions. A vector that newly disagrees fails because it is not listed, and a
-pair that has come to agree fails because it was expected to fail -- which is
-what makes a fix remove its entry rather than leave a stale claim. Nothing is
-skipped, and nothing is quarantined.
+tracks the difference and the failure that difference produces: the library
+refuses the specification, its answer differs from the vector, or the
+connectivity check accepts a specification the oracle rejects. A listed pair
+still runs: an unlisted one asserts as it always did, and a listed one is
+required to fail in exactly that way, so the list is exact in both directions. A
+vector that newly disagrees fails because it is not listed, and a pair that has
+come to agree fails because it was expected to fail -- which is what makes a fix
+remove its entry rather than leave a stale claim. Naming the failure is what
+stops an entry from reading as a licence to fail at all: a regression anywhere
+under the act or the assert fails the pair rather than hiding behind it. Nothing
+is skipped, and nothing is quarantined.
 
 `SplitVectorTest` compares the head and tail as printed by
 `ToDescriptiveString`, which prints exactly what jinaga.js's
