@@ -313,12 +313,6 @@ namespace Jinaga.Test.Pipelines
 
         /// <summary>
         /// <c>(p1: Root [!E { ar: Archived [ar-&gt;root: Root = p1] }]) { t: Task [t-&gt;root: Root
-        /// = p1] }</c>, projecting the task's hash beside a collection of its subs, whose own
-        /// unknown is called <c>given</c>. The LINQ DSL writes no condition on a given, so the
-        /// shape is built here.
-        /// </summary>
-        /// <summary>
-        /// <c>(p1: Root [!E { ar: Archived [ar-&gt;root: Root = p1] }]) { t: Task [t-&gt;root: Root
         /// = p1, !E { d: Done [d-&gt;task: Task = t, d-&gt;root: Root = p1] }] }</c>, projecting
         /// the task's hash beside a collection of its subs, whose own match names <c>p1</c>.
         ///
@@ -357,6 +351,12 @@ namespace Jinaga.Test.Pipelines
                             typeof(IObservableCollection<string>))),
                     typeof(TaskWithSubs)));
 
+        /// <summary>
+        /// <c>(p1: Root [!E { ar: Archived [ar-&gt;root: Root = p1] }]) { t: Task [t-&gt;root: Root
+        /// = p1] }</c>, projecting the task's hash beside a collection of its subs, whose own
+        /// unknown is called <c>given</c>. The LINQ DSL writes no condition on a given, so the
+        /// shape is built here.
+        /// </summary>
         private static Specification ArchivedRootWithSubs() =>
             new Specification(
                 Givens(new SpecificationGiven(
