@@ -1,0 +1,775 @@
+{"text":
+ "(p: Project, s: Sprint) {\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n    t: Task [\n        t->project: Project = p\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n    ]\n} => t\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "t"},
+  "matches":
+  [{"unknown": {"type": "Plan", "name": "l"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+      "labelRight": "p"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+      "labelRight": "s"}]},
+   {"unknown": {"type": "Task", "name": "t"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+      "labelRight": "p"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Freeze", "name": "f"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+          "labelRight": "s"}]}],
+      "exists": false},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Done", "name": "d"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+          "labelRight": "t"}]}],
+      "exists": false}]}],
+  "given":
+  [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+   {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["t"],
+ "name": "dependent-unestablished-writing",
+ "graph":
+ [{"type": "Project", "predecessors": [], "id": 0},
+  {"type": "Sprint", "predecessors": [], "id": 1},
+  {"type": "Plan",
+   "predecessors": [{"role": "project", "id": 0}, {"role": "sprint", "id": 1}],
+   "id": 2},
+  {"type": "Task", "predecessors": [{"role": "project", "id": 0}], "id": 3},
+  {"type": "Done", "predecessors": [{"role": "task", "id": 3}], "id": 4},
+  {"type": "Task", "predecessors": [{"role": "project", "id": 0}], "id": 5}],
+ "givens": {"s": 1, "p": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [2, 3, 4, 5],
+   "feeds": [2, 3, 4, 5],
+   "feedFormFeeds": [1, 2, 3, 4, 5],
+   "dependentFeeds": [2, 3, 4, 5]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": false, "dependentFeeds": true},
+  "results": [[5]],
+  "reorderings":
+  [{"text":
+    "(p: Project, s: Sprint) {\n    l: Plan [\n        l->sprint: Sprint = s\n        l->project: Project = p\n    ]\n    t: Task [\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n        t->project: Project = p\n    ]\n} => t\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "t"},
+     "matches":
+     [{"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(p: Project, s: Sprint) {\n    t: Task [\n        t->project: Project = p\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n    ]\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n} => t\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "t"},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(p: Project, s: Sprint) {\n    t: Task [\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n        t->project: Project = p\n    ]\n    l: Plan [\n        l->sprint: Sprint = s\n        l->project: Project = p\n    ]\n} => t\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "t"},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3, 4, 5],
+  "placedFeeds":
+  [{"text":
+    "(p: Project, s: Sprint) {\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n    f: Freeze [\n        f->sprint: Sprint = s\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    d: Done [\n        d->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Done", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given": [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n    ]\n    t: Task [\n        t->project: Project = p\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4, 5],
+  "ownFeeds":
+  [{"text":
+    "(p: Project, s: Sprint) {\n    t: Task [\n        t->project: Project = p\n    ]\n    f: Freeze [\n        f->sprint: Sprint = s\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    d: Done [\n        d->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Done", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given": [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n    t: Task [\n        t->project: Project = p\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}}],
+  "hosted": false,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [1, 2, 3, 4, 5],
+  "grantFeeds":
+  [{"text":
+    "(s: Sprint) {\n    given: Sprint [\n        given = s\n    ]\n    f: Freeze [\n        f->sprint: Sprint = s\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Sprint", "name": "given"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]}],
+     "given": [{"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    given: Sprint [\n        given = s\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n    ]\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = given\n    ]\n    t: Task [\n        t->project: Project = p\n    ]\n    d: Done [\n        d->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Sprint", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "given"}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Done", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    given: Sprint [\n        given = s\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n    ]\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = given\n    ]\n    t: Task [\n        t->project: Project = p\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Sprint", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "given"}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(p: Project, s: Sprint) {\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n    t: Task [\n        t->project: Project = p\n    ]\n    f: Freeze [\n        f->sprint: Sprint = s\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n    t: Task [\n        t->project: Project = p\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n    ]\n    d: Done [\n        d->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Done", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n    t: Task [\n        t->project: Project = p\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(p: Project, s: Sprint) {\n    t: Task [\n        t->project: Project = p\n    ]\n    f: Freeze [\n        f->sprint: Sprint = s\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    d: Done [\n        d->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Done", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given": [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n    t: Task [\n        t->project: Project = p\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}}],
+  "delivered": [2, 3, 4, 5],
+  "canonFeeds":
+  [{"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    d: Done [\n        d->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Done", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given": [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    t: Task [\n        t->project: Project = p\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n    ]\n    f: Freeze [\n        f->sprint: Sprint = s\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(p: Project, s: Sprint) {\n    t: Task [\n        t->project: Project = p\n        !E {\n            d: Done [\n                d->task: Task = t\n            ]\n        }\n        !E {\n            f: Freeze [\n                f->sprint: Sprint = s\n            ]\n        }\n    ]\n    l: Plan [\n        l->project: Project = p\n        l->sprint: Sprint = s\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Done", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+             "labelRight": "s"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Plan", "name": "l"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Sprint", "name": "sprint"}],
+         "labelRight": "s"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "Sprint", "name": "s"}, "conditions": []}]}}],
+  "built": 6},
+ "description":
+ "A project's tasks, unless done, and unless the sprint is frozen, given a plan for the project in the sprint (jinaga-spec#165, T12). A read apart and rooted, in no tier. Theorem 5 holds of it: the dependent excluding feed at the completion, {t, d}, is cut as written in the writing that puts the task first and the completion first among its conditions. But in that writing, and in every writing that puts the task first, the freeze's feed cut as written is {t, f}, a product (the freeze joins only the sprint), so the rule side before jinaga-spec#165 T15, which kept only writings that connect every feed, dropped the writing. In the writings that put the plan first, the completion's feed holds the plan. So that rule side had no feed with the key of {t, d}. The rule side now cuts the rule's own feed form (`Rule.feeds`, T15), placed onto its givens: the freeze moves to a gate bound to the sprint, and the rule establishes {t, d} (established vector `dependent-unestablished-writing-rule`)."}

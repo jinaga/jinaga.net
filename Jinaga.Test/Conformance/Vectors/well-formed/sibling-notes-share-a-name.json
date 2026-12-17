@@ -1,0 +1,51 @@
+{"violates": ["productFree", "bridged"],
+ "text":
+ "(g: Group) {\n    d: Doc [\n        d->group: Group = g\n        E {\n            x: Note [\n                x->doc: Doc = d\n            ]\n        }\n    ]\n    t: Tag [\n        t->group: Group = g\n        E {\n            x: Note2 [\n                x->tag: Tag = t\n            ]\n        }\n    ]\n} => {\n    d = d\n    t = t\n}\n",
+ "specification":
+ {"projection":
+  {"type": "composite",
+   "components":
+   [{"type": "fact", "name": "d", "label": "d"},
+    {"type": "fact", "name": "t", "label": "t"}]},
+  "matches":
+  [{"unknown": {"type": "Doc", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Note", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+          "labelRight": "d"}]}],
+      "exists": true}]},
+   {"unknown": {"type": "Tag", "name": "t"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Note2", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Tag", "name": "tag"}],
+          "labelRight": "t"}]}],
+      "exists": true}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#156, review",
+ "name": "sibling-notes-share-a-name",
+ "expected":
+ {"wellFormed": true,
+  "productFree": false,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": false},
+ "description":
+ "A group's documents with a note and its tags with a note, the two sibling conditions each declaring x, which well-formedness allows. Read by name, the notes would join the document to the tag; renamed apart (`withDistinctLabels`), as the checks read it, the document and the tag are joined only through the given, a product. Its feed in canonical order is that product, so it is not bridged either."}

@@ -1,0 +1,373 @@
+{"text":
+ "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n        E {\n            m: Membership [\n                m->project: Project = p\n                m->user: User = u\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n} => d\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "d"},
+  "matches":
+  [{"unknown": {"type": "Project", "name": "p"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+      "labelRight": "c"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Membership", "name": "m"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+          "labelRight": "p"},
+         {"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+          "labelRight": "u"}]}],
+      "exists": true}]},
+   {"unknown": {"type": "Document", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+      "labelRight": "p"}]}],
+  "given":
+  [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+   {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["d"],
+ "name": "withhold-project-without-membership",
+ "graph":
+ [{"type": "Company", "predecessors": [], "id": 0},
+  {"type": "User", "predecessors": [], "id": 1},
+  {"type": "Project", "predecessors": [{"role": "company", "id": 0}], "id": 2},
+  {"type": "Document", "predecessors": [{"role": "project", "id": 2}], "id": 3},
+  {"type": "Project", "predecessors": [{"role": "company", "id": 0}], "id": 4},
+  {"type": "Membership",
+   "predecessors": [{"role": "project", "id": 4}, {"role": "user", "id": 1}],
+   "id": 5},
+  {"type": "Document",
+   "predecessors": [{"role": "project", "id": 4}],
+   "id": 6}],
+ "givens": {"u": 1, "c": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [4, 5, 6],
+   "feeds": [4, 5, 6],
+   "feedFormFeeds": [4, 5, 6],
+   "dependentFeeds": [4, 5, 6]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [[6]],
+  "reorderings":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        E {\n            m: Membership [\n                m->user: User = u\n                m->project: Project = p\n            ]\n        }\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n} => d\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "d"},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Membership", "name": "m"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "u"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": true},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(c: Company, u: User) {\n    d: Document [\n        d->project: Project = p\n    ]\n    p: Project [\n        p->company: Company = c\n        E {\n            m: Membership [\n                m->project: Project = p\n                m->user: User = u\n            ]\n        }\n    ]\n} => d\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "d"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Membership", "name": "m"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "u"}]}],
+         "exists": true}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(c: Company, u: User) {\n    d: Document [\n        d->project: Project = p\n    ]\n    p: Project [\n        E {\n            m: Membership [\n                m->user: User = u\n                m->project: Project = p\n            ]\n        }\n        p->company: Company = c\n    ]\n} => d\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "d"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Membership", "name": "m"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "u"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": true},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false}],
+  "reached": [0, 1, 4, 5, 6],
+  "placedFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "permitted": [0, 1, 4, 5, 6],
+  "ownFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [4, 5, 6],
+  "grantFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "delivered": [4, 5, 6],
+  "canonFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->user: User = u\n        m->project: Project = p\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "built": 2},
+ "description":
+ "A company's projects that the user is a member of, and their documents (jinaga-spec#165, T18). Access is granted by a positive condition. Joined into the project's level, the membership is a match every context of the project binds, so a project with no membership is reached by no context, and neither are its documents: the read reaches only the project with a membership, its membership and its document. Every cut withholds the other project and its document."}

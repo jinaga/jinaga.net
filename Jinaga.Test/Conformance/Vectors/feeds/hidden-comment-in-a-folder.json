@@ -1,0 +1,753 @@
+{"text":
+ "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n} => m\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "m"},
+  "matches":
+  [{"unknown": {"type": "Folder", "name": "a"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"}]},
+   {"unknown": {"type": "Document", "name": "b"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+      "labelRight": "a"}]},
+   {"unknown": {"type": "Comment", "name": "m"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+      "labelRight": "b"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Hidden", "name": "h"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+          "labelRight": "m"}]}],
+      "exists": false}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#156",
+ "rowLabels": ["m"],
+ "name": "hidden-comment-in-a-folder",
+ "graph":
+ [{"type": "Group", "predecessors": [], "id": 0},
+  {"type": "Folder", "predecessors": [{"role": "group", "id": 0}], "id": 1},
+  {"type": "Document", "predecessors": [{"role": "folder", "id": 1}], "id": 2},
+  {"type": "Comment", "predecessors": [{"role": "document", "id": 2}], "id": 3},
+  {"type": "Hidden", "predecessors": [{"role": "comment", "id": 3}], "id": 4},
+  {"type": "Comment",
+   "predecessors": [{"role": "document", "id": 2}],
+   "id": 5}],
+ "givens": {"g": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [1, 2, 3, 4, 5],
+   "feeds": [1, 2, 3, 4, 5],
+   "feedFormFeeds": [1, 2, 3, 4, 5],
+   "dependentFeeds": [1, 2, 3, 4, 5]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [[5]],
+  "reorderings":
+  [{"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n        m->document: Document = b\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(g: Group) {\n    b: Document [\n        b->folder: Folder = a\n    ]\n    a: Folder [\n        a->group: Group = g\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(g: Group) {\n    b: Document [\n        b->folder: Folder = a\n    ]\n    a: Folder [\n        a->group: Group = g\n    ]\n    m: Comment [\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n        m->document: Document = b\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(g: Group) {\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n    a: Folder [\n        a->group: Group = g\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(g: Group) {\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n        m->document: Document = b\n    ]\n    a: Folder [\n        a->group: Group = g\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]},
+      {"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    m: Comment [\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n        m->document: Document = b\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(g: Group) {\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false}],
+  "reached": [0, 1, 2, 3, 4, 5],
+  "placedFeeds":
+  [{"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n    ]\n    h: Hidden [\n        h->comment: Comment = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4, 5],
+  "ownFeeds":
+  [{"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n    ]\n    h: Hidden [\n        h->comment: Comment = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [1, 2, 3, 4, 5],
+  "grantFeeds":
+  [{"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n    ]\n    h: Hidden [\n        h->comment: Comment = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n    ]\n    h: Hidden [\n        h->comment: Comment = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n    ]\n    h: Hidden [\n        h->comment: Comment = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "delivered": [1, 2, 3, 4, 5],
+  "canonFeeds":
+  [{"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n    ]\n    h: Hidden [\n        h->comment: Comment = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    a: Folder [\n        a->group: Group = g\n    ]\n    b: Document [\n        b->folder: Folder = a\n    ]\n    m: Comment [\n        m->document: Document = b\n        !E {\n            h: Hidden [\n                h->comment: Comment = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Folder", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "b"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Comment", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "b"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "built": 5},
+ "description":
+ "A group's folders, their documents, and each document's comments unless hidden (jinaga-spec#156). The comment names only its document, and the document its folder: cut at what the hiding depends on, its excluding feed holds the folder too, through the document. A cut that keeps only the matches the comment names leaves the document's folder unbound, a feed no writing of the read has."}

@@ -1,0 +1,520 @@
+{"text":
+ "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n        !E {\n            h: Hold [\n                h->order: Order = o\n            ]\n        }\n    ]\n} => o\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "o"},
+  "matches":
+  [{"unknown": {"type": "Order", "name": "o"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+      "labelRight": "s"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Cancelled", "name": "c"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+          "labelRight": "o"}]}],
+      "exists": false},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Hold", "name": "h"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+          "labelRight": "o"}]}],
+      "exists": false}]}],
+  "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["o"],
+ "name": "withhold-purge-sibling-condition",
+ "graph":
+ [{"type": "Store", "predecessors": [], "id": 0},
+  {"type": "Order", "predecessors": [{"role": "store", "id": 0}], "id": 1},
+  {"type": "Cancelled", "predecessors": [{"role": "order", "id": 1}], "id": 2},
+  {"type": "Hold", "predecessors": [{"role": "order", "id": 1}], "id": 3}],
+ "givens": {"s": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [1, 2, 3],
+   "feeds": [1, 2],
+   "feedFormFeeds": [1, 2, 3],
+   "dependentFeeds": [1, 2, 3]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [],
+  "reorderings":
+  [{"text":
+    "(s: Store) {\n    o: Order [\n        !E {\n            h: Hold [\n                h->order: Order = o\n            ]\n        }\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n        o->store: Store = s\n    ]\n} => o\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "o"},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hold", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3],
+  "placedFeeds":
+  [{"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    c: Cancelled [\n        c->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Cancelled", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    h: Hold [\n        h->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Hold", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n        !E {\n            h: Hold [\n                h->order: Order = o\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hold", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3],
+  "ownFeeds":
+  [{"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    c: Cancelled [\n        c->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Cancelled", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    h: Hold [\n        h->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Hold", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n        !E {\n            h: Hold [\n                h->order: Order = o\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hold", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [1, 2, 3],
+  "grantFeeds":
+  [{"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    c: Cancelled [\n        c->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Cancelled", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    h: Hold [\n        h->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Hold", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n        !E {\n            h: Hold [\n                h->order: Order = o\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hold", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    c: Cancelled [\n        c->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Cancelled", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n    ]\n    h: Hold [\n        h->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Hold", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n        !E {\n            h: Hold [\n                h->order: Order = o\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hold", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    c: Cancelled [\n        c->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Cancelled", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    h: Hold [\n        h->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Hold", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n        !E {\n            h: Hold [\n                h->order: Order = o\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hold", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}}],
+  "delivered": [1, 2],
+  "canonFeeds":
+  [{"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n    ]\n    c: Cancelled [\n        c->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"}]},
+      {"unknown": {"type": "Cancelled", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n    ]\n    h: Hold [\n        h->order: Order = o\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Hold", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+         "labelRight": "o"}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}},
+   {"text":
+    "(s: Store) {\n    o: Order [\n        o->store: Store = s\n        !E {\n            c: Cancelled [\n                c->order: Order = o\n            ]\n        }\n        !E {\n            h: Hold [\n                h->order: Order = o\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Order", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Store", "name": "store"}],
+         "labelRight": "s"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Cancelled", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hold", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Order", "name": "order"}],
+             "labelRight": "o"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Store", "name": "s"}, "conditions": []}]}}],
+  "built": 5},
+ "description":
+ "A store's orders unless cancelled and unless held (jinaga-spec#165, T18, from the review). The order is both, so the read has no result. A purge on the cancellation, under jinaga-spec#20, removes the order's descendants but its trigger, the cancellation: the hold among them. The requirement as stated reaches the hold through the witness context of its own condition, which the cancellation does not guard: the dependent cut, cut at what the hold depends on, sends it, and the written cut, whose excluding feed holds the order filtered by its cancellation, does not. The maintainer decided that a root's purge condition guards the root's other conditions, so that a hold is sent only for an order not cancelled and the trigger always: the next stage (T19) brings jinaga-spec#20's purge definitions in."}

@@ -13,5 +13,10 @@
   "given": [{"label": {"type": "Employee", "name": "__p"}, "conditions": []}]},
  "source": "the reserved-label rule",
  "name": "given-uses-a-reserved-label",
- "expected": {"wellFormed": false, "connected": true},
+ "expected":
+ {"wellFormed": false,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
  "description": "A given begins with `__`."}

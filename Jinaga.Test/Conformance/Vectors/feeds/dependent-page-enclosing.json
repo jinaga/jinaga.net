@@ -1,0 +1,1171 @@
+{"text":
+ "(p1: R) {\n    u: A [\n        u->r: R = p1\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        E {\n            e: B [\n                e->a: A = u\n                !E {\n                    y: Y [\n                        y->b: B = e\n                    ]\n                }\n                E {\n                    i: C [\n                        i->b: B = e\n                        !E {\n                            x: X [\n                                x->c: C = i\n                            ]\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n} => u\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "u"},
+  "matches":
+  [{"unknown": {"type": "A", "name": "u"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+      "labelRight": "p1"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Z", "name": "z"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+          "labelRight": "u"}]}],
+      "exists": false},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "B", "name": "e"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+          "labelRight": "u"},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "Y", "name": "y"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [],
+              "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+              "labelRight": "e"}]}],
+          "exists": false},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "C", "name": "i"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [],
+              "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+              "labelRight": "e"},
+             {"type": "existential",
+              "matches":
+              [{"unknown": {"type": "X", "name": "x"},
+                "conditions":
+                [{"type": "path",
+                  "rolesRight": [],
+                  "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+                  "labelRight": "i"}]}],
+              "exists": false}]}],
+          "exists": true}]}],
+      "exists": true}]}],
+  "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["u"],
+ "name": "dependent-page-enclosing",
+ "graph":
+ [{"type": "R", "predecessors": [], "id": 0},
+  {"type": "A", "predecessors": [{"role": "r", "id": 0}], "id": 1},
+  {"type": "Z", "predecessors": [{"role": "a", "id": 1}], "id": 2},
+  {"type": "B", "predecessors": [{"role": "a", "id": 1}], "id": 3},
+  {"type": "Y", "predecessors": [{"role": "b", "id": 3}], "id": 4},
+  {"type": "C", "predecessors": [{"role": "b", "id": 3}], "id": 5},
+  {"type": "X", "predecessors": [{"role": "c", "id": 5}], "id": 6}],
+ "givens": {"p1": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [1, 2, 3, 5],
+   "feeds": [1, 2, 3, 5],
+   "feedFormFeeds": [1, 2, 3, 5],
+   "dependentFeeds": [1, 2, 3, 5]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [],
+  "reorderings":
+  [{"text":
+    "(p1: R) {\n    u: A [\n        E {\n            e: B [\n                E {\n                    i: C [\n                        !E {\n                            x: X [\n                                x->c: C = i\n                            ]\n                        }\n                        i->b: B = e\n                    ]\n                }\n                !E {\n                    y: Y [\n                        y->b: B = e\n                    ]\n                }\n                e->a: A = u\n            ]\n        }\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        u->r: R = p1\n    ]\n} => u\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "u"},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "B", "name": "e"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "C", "name": "i"},
+               "conditions":
+               [{"type": "existential",
+                 "matches":
+                 [{"unknown": {"type": "X", "name": "x"},
+                   "conditions":
+                   [{"type": "path",
+                     "rolesRight": [],
+                     "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+                     "labelRight": "i"}]}],
+                 "exists": false},
+                {"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+                 "labelRight": "e"}]}],
+             "exists": true},
+            {"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Y", "name": "y"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+                 "labelRight": "e"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": true},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3, 4, 5, 6],
+  "placedFeeds":
+  [{"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n    ]\n    z: Z [\n        z->a: A = u\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]},
+      {"unknown": {"type": "Z", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n    ]\n    y: Y [\n        y->b: B = e\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Y", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n    ]\n    x: X [\n        x->c: C = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "X", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n        !E {\n            x: X [\n                x->c: C = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "X", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4, 5, 6],
+  "ownFeeds":
+  [{"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n    ]\n    z: Z [\n        z->a: A = u\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]},
+      {"unknown": {"type": "Z", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n    ]\n    y: Y [\n        y->b: B = e\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Y", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n    ]\n    x: X [\n        x->c: C = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "X", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n        !E {\n            x: X [\n                x->c: C = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "X", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [1, 2, 3, 5],
+  "grantFeeds":
+  [{"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n    ]\n    z: Z [\n        z->a: A = u\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]},
+      {"unknown": {"type": "Z", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n    ]\n    y: Y [\n        y->b: B = e\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Y", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n    ]\n    x: X [\n        x->c: C = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "X", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n        !E {\n            x: X [\n                x->c: C = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "X", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n    ]\n    z: Z [\n        z->a: A = u\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]},
+      {"unknown": {"type": "Z", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n    ]\n    y: Y [\n        y->b: B = e\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Y", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n    ]\n    x: X [\n        x->c: C = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "X", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n        !E {\n            x: X [\n                x->c: C = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "X", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n    ]\n    z: Z [\n        z->a: A = u\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]},
+      {"unknown": {"type": "Z", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n    ]\n    y: Y [\n        y->b: B = e\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Y", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n    ]\n    x: X [\n        x->c: C = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "X", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n        !E {\n            x: X [\n                x->c: C = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "X", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}}],
+  "delivered": [1, 2, 3, 5],
+  "canonFeeds":
+  [{"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n    ]\n    z: Z [\n        z->a: A = u\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]},
+      {"unknown": {"type": "Z", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n    ]\n    y: Y [\n        y->b: B = e\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Y", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n    ]\n    x: X [\n        x->c: C = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "X", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: R) {\n    u: A [\n        u->r: R = p1\n    ]\n    e: B [\n        e->a: A = u\n    ]\n    i: C [\n        i->b: B = e\n        !E {\n            z: Z [\n                z->a: A = u\n            ]\n        }\n        !E {\n            y: Y [\n                y->b: B = e\n            ]\n        }\n        !E {\n            x: X [\n                x->c: C = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "A", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "R", "name": "r"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "B", "name": "e"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "C", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+         "labelRight": "e"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Z", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "A", "name": "a"}],
+             "labelRight": "u"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Y", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "B", "name": "b"}],
+             "labelRight": "e"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "X", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "C", "name": "c"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "R", "name": "p1"}, "conditions": []}]}}],
+  "built": 7},
+ "description":
+ "A root's A unless zapped (Z), that has a B unless yanked (Y), that has a C unless x-ed (X) (jinaga-spec#165, T10, closure (a) of the page). A context chain (T4). The C's match is written in the B's existential condition, which is written in the A's, so the X's excluding feed holds the states of both enclosing matches: {u !z, e !y, i, x}. A cut that keeps only the state of the match the condition is written in holds {u, e !y, i, x}: on the replica of the feeds' facts with the X and without the Y (a drop-one replica, `dropOnes`), the Z the feeds deliver no longer excludes the X, and that feed reads a tuple the whole graph does not have. The page holds on the replica with no extra facts."}

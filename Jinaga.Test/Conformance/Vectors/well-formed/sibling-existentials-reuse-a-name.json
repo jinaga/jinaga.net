@@ -1,6 +1,6 @@
 {"violates": [],
  "text":
- "(p1: Employee) {\n    u1: Office [\n        u1 = p1->office: Office\n        !E {\n            e: Revoked [\n                e->revoked: Revoked = u1\n            ]\n        }\n        !E {\n            e: Revoked [\n                e->revoked: Revoked = u1\n            ]\n        }\n    ]\n} => u1\n",
+ "(p1: Employee) {\n    u1: Office [\n        u1 = p1->office: Office\n        !E {\n            e: Revoked [\n                e->revoked: Office = u1\n            ]\n        }\n        !E {\n            e: Revoked [\n                e->revoked: Office = u1\n            ]\n        }\n    ]\n} => u1\n",
  "specification":
  {"projection": {"type": "fact", "label": "u1"},
   "matches":
@@ -16,7 +16,7 @@
         "conditions":
         [{"type": "path",
           "rolesRight": [],
-          "rolesLeft": [{"predecessorType": "Revoked", "name": "revoked"}],
+          "rolesLeft": [{"predecessorType": "Office", "name": "revoked"}],
           "labelRight": "u1"}]}],
       "exists": false},
      {"type": "existential",
@@ -25,13 +25,18 @@
         "conditions":
         [{"type": "path",
           "rolesRight": [],
-          "rolesLeft": [{"predecessorType": "Revoked", "name": "revoked"}],
+          "rolesLeft": [{"predecessorType": "Office", "name": "revoked"}],
           "labelRight": "u1"}]}],
       "exists": false}]}],
   "given": [{"label": {"type": "Employee", "name": "p1"}, "conditions": []}]},
  "source":
  "SpecificationParser.parseMatches discards a nested match's labels when the condition ends",
  "name": "sibling-existentials-reuse-a-name",
- "expected": {"wellFormed": true, "connected": true},
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
  "description":
  "Two existential conditions each declare a match named e. Scope is lexical, so the second does not see the first."}

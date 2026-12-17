@@ -1,0 +1,59 @@
+{"violates": ["connected"],
+ "text":
+ "(g: Group, u: Jinaga.User) {\n    d: Document [\n        d->group: Group = g\n        E {\n            x: Note [\n                x->doc: Document = d\n            ]\n        }\n    ]\n    a: Author [\n        a->user: Jinaga.User = u\n        !E {\n            x: Ban [\n                x->author: Author = a\n            ]\n        }\n    ]\n    c: Comment [\n        c->doc: Document = d\n        c->author: Author = a\n    ]\n} => c\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "c"},
+  "matches":
+  [{"unknown": {"type": "Document", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Note", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Document", "name": "doc"}],
+          "labelRight": "d"}]}],
+      "exists": true}]},
+   {"unknown": {"type": "Author", "name": "a"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Jinaga.User", "name": "user"}],
+      "labelRight": "u"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Ban", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Author", "name": "author"}],
+          "labelRight": "a"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Comment", "name": "c"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Document", "name": "doc"}],
+      "labelRight": "d"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Author", "name": "author"}],
+      "labelRight": "a"}]}],
+  "given":
+  [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+   {"label": {"type": "Jinaga.User", "name": "u"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#156, review",
+ "name": "noted-comments-share-a-name",
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": false,
+  "bridged": true},
+ "description":
+ "The comments on a group's noted documents by a user's authors not banned, the note's and the ban's conditions both declaring x. Read by name, the note would join the ban to the document. Renamed apart, the feed that stops at the ban, written after the document, is not connected (`isConnectedDeep`, which read labels by name before this review and found it connected). As written, the ban and the document, which does not depend on the author, are joined only through the comment, which does; in canonical order, as `isBridged` reads it, the author, with its ban, comes first, and the comment and then the document, found from it, depend on it: bridged."}

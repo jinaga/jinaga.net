@@ -39,11 +39,14 @@ public class WellFormedVectorTest
     {
         var vector = ConformanceVector.Load("well-formed", name);
 
-        var disconnection = ConnectedSpecification.Disconnect(vector.Specification);
+        KnownDisagreements.Check(name, () =>
+        {
+            var disconnection = ConnectedSpecification.Disconnect(vector.Specification);
 
-        (disconnection == null).Should().Be(
-            vector.Expected.GetProperty("connected").GetBoolean(),
-            "the oracle says so, and the check reported [{0}]",
-            disconnection?.Message ?? "connected");
+            (disconnection == null).Should().Be(
+                vector.Expected.GetProperty("connected").GetBoolean(),
+                "the oracle says so, and the check reported [{0}]",
+                disconnection?.Message ?? "connected");
+        });
     }
 }

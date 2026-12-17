@@ -1,0 +1,648 @@
+{"text":
+ "(g: Group) {\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = g\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n    ]\n} => i\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "i"},
+  "matches":
+  [{"unknown": {"type": "Group", "name": "given"},
+    "conditions":
+    [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Closed", "name": "z"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+          "labelRight": "g"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Item", "name": "i"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Removed", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+          "labelRight": "i"}]}],
+      "exists": false}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["i"],
+ "name": "withhold-closed-group-item",
+ "graph":
+ [{"type": "Group", "predecessors": [], "id": 0},
+  {"type": "Closed", "predecessors": [{"role": "group", "id": 0}], "id": 1},
+  {"type": "Item", "predecessors": [{"role": "group", "id": 0}], "id": 2},
+  {"type": "Removed", "predecessors": [{"role": "item", "id": 2}], "id": 3}],
+ "givens": {"g": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": false,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": false},
+  "withholdSends":
+  {"ownFeeds": [0, 1, 2, 3],
+   "feeds": [0, 1],
+   "feedFormFeeds": [0, 1],
+   "dependentFeeds": [0, 1, 2, 3]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": false, "dependentFeeds": true},
+  "results": [],
+  "reorderings":
+  [{"text":
+    "(g: Group) {\n    given: Group [\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n        given = g\n    ]\n    i: Item [\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n        i->group: Group = g\n    ]\n} => i\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "i"},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(g: Group) {\n    i: Item [\n        i->group: Group = g\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n    ]\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n} => i\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "i"},
+     "matches":
+     [{"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(g: Group) {\n    i: Item [\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n        i->group: Group = g\n    ]\n    given: Group [\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n        given = g\n    ]\n} => i\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "i"},
+     "matches":
+     [{"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1],
+  "placedFeeds":
+  [{"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n    ]\n    z: Closed [\n        z->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Closed", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    i: Item [\n        i->group: Group = g\n    ]\n    x: Removed [\n        x->item: Item = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Removed", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = g\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "permitted": [0, 1],
+  "ownFeeds":
+  [{"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n    ]\n    z: Closed [\n        z->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Closed", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    i: Item [\n        i->group: Group = g\n    ]\n    x: Removed [\n        x->item: Item = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Removed", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = g\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "hosted": false,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [0, 1],
+  "grantFeeds":
+  [{"text":
+    "(g: Group) {\n    given2: Group [\n        given2 = g\n    ]\n    z: Closed [\n        z->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given2"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Closed", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given2: Group [\n        given2 = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = given2\n    ]\n    x: Removed [\n        x->item: Item = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given2"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "given2"}]},
+      {"unknown": {"type": "Removed", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given2: Group [\n        given2 = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    given: Group [\n        given = given2\n    ]\n    i: Item [\n        i->group: Group = given2\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given2"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "given2"}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "given2"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n    ]\n    z: Closed [\n        z->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Closed", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = g\n    ]\n    x: Removed [\n        x->item: Item = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Removed", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = g\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n    ]\n    z: Closed [\n        z->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Closed", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    i: Item [\n        i->group: Group = g\n    ]\n    x: Removed [\n        x->item: Item = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Removed", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = g\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "delivered": [0, 1],
+  "canonFeeds":
+  [{"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n    ]\n    z: Closed [\n        z->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Closed", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = g\n    ]\n    x: Removed [\n        x->item: Item = i\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Removed", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+         "labelRight": "i"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    given: Group [\n        given = g\n        !E {\n            z: Closed [\n                z->group: Group = g\n            ]\n        }\n    ]\n    i: Item [\n        i->group: Group = g\n        !E {\n            x: Removed [\n                x->item: Item = i\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Group", "name": "given"},
+       "conditions":
+       [{"type": "path", "rolesRight": [], "rolesLeft": [], "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Closed", "name": "z"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+             "labelRight": "g"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Item", "name": "i"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Removed", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Item", "name": "item"}],
+             "labelRight": "i"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "built": 6},
+ "description":
+ "A group's items unless removed, given the group unless closed: `given g [!E Closed(g)]`, reduced as `reduceGivenConditions` reduced it before T18, with the item still joining `g` (jinaga-spec#165, T18, from the re-review). The group is closed, so the read has no result. Placement lifts the closure, which names only the given, onto a gate and names the gate in the later matches, so the item joins it and the closure guards the item: production sends the group and its closure, [0, 1]. Before, the removal's witness context, {i, x}, was guarded by nothing and production sent the item and its removal, [2, 3]: a leak, fixed in T18, where `reduceGivenConditions` too came to name its gate in the matches."}

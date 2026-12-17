@@ -1,0 +1,1799 @@
+{"text":
+ "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n} => k\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "k"},
+  "matches":
+  [{"unknown": {"type": "Project", "name": "p"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+      "labelRight": "c"}]},
+   {"unknown": {"type": "Membership", "name": "m"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+      "labelRight": "p"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+      "labelRight": "u"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Revoked", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft":
+          [{"predecessorType": "Membership", "name": "membership"}],
+          "labelRight": "m"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Document", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+      "labelRight": "p"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Deleted", "name": "y"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+          "labelRight": "d"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Comment", "name": "k"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+      "labelRight": "d"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+      "labelRight": "u"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Hidden", "name": "h"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+          "labelRight": "k"}]}],
+      "exists": false}]}],
+  "given":
+  [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+   {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["k"],
+ "name": "grant-kept-match",
+ "graph":
+ [{"type": "Company", "predecessors": [], "id": 0},
+  {"type": "User", "predecessors": [], "id": 1},
+  {"type": "Project", "predecessors": [{"role": "company", "id": 0}], "id": 2},
+  {"type": "Membership",
+   "predecessors": [{"role": "project", "id": 2}, {"role": "user", "id": 1}],
+   "id": 3},
+  {"type": "Revoked",
+   "predecessors": [{"role": "membership", "id": 3}],
+   "id": 4},
+  {"type": "Document", "predecessors": [{"role": "project", "id": 2}], "id": 5},
+  {"type": "Deleted", "predecessors": [{"role": "document", "id": 5}], "id": 6},
+  {"type": "Comment",
+   "predecessors": [{"role": "document", "id": 5}, {"role": "author", "id": 1}],
+   "id": 7},
+  {"type": "Hidden", "predecessors": [{"role": "comment", "id": 7}], "id": 8}],
+ "givens": {"u": 1, "c": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [2, 3, 4, 5, 6],
+   "feeds": [2, 3, 4],
+   "feedFormFeeds": [2, 3, 4],
+   "dependentFeeds": [2, 3, 4, 5, 6]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": false, "dependentFeeds": true},
+  "results": [],
+  "reorderings":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n        m->user: User = u\n        m->project: Project = p\n    ]\n    d: Document [\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n        d->project: Project = p\n    ]\n    k: Comment [\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n        k->author: User = u\n        k->document: Document = d\n    ]\n} => k\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "k"},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(c: Company, u: User) {\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n} => k\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "k"},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(c: Company, u: User) {\n    m: Membership [\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n        m->user: User = u\n        m->project: Project = p\n    ]\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n        d->project: Project = p\n    ]\n    k: Comment [\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n        k->author: User = u\n        k->document: Document = d\n    ]\n} => k\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "k"},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(c: Company, u: User) {\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    p: Project [\n        p->company: Company = c\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n} => k\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "k"},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(c: Company, u: User) {\n    m: Membership [\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n        m->user: User = u\n        m->project: Project = p\n    ]\n    d: Document [\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n        d->project: Project = p\n    ]\n    p: Project [\n        p->company: Company = c\n    ]\n    k: Comment [\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n        k->author: User = u\n        k->document: Document = d\n    ]\n} => k\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "k"},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(c: Company, u: User) {\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n    p: Project [\n        p->company: Company = c\n    ]\n} => k\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "k"},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(c: Company, u: User) {\n    m: Membership [\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n        m->user: User = u\n        m->project: Project = p\n    ]\n    d: Document [\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n        d->project: Project = p\n    ]\n    k: Comment [\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n        k->author: User = u\n        k->document: Document = d\n    ]\n    p: Project [\n        p->company: Company = c\n    ]\n} => k\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "k"},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n} => k\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "k"},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3, 4, 5, 6],
+  "placedFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company) {\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Company", "name": "c"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n    ]\n    h: Hidden [\n        h->comment: Comment = k\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "k"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4],
+  "ownFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company) {\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Company", "name": "c"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n    ]\n    h: Hidden [\n        h->comment: Comment = k\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "k"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [2, 3, 4],
+  "grantFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n    ]\n    h: Hidden [\n        h->comment: Comment = k\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "k"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n    ]\n    h: Hidden [\n        h->comment: Comment = k\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "k"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company) {\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Company", "name": "c"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n    ]\n    h: Hidden [\n        h->comment: Comment = k\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "k"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    p: Project [\n        p->company: Company = c\n    ]\n    m: Membership [\n        m->project: Project = p\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    k: Comment [\n        k->document: Document = d\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "delivered": [2, 3, 4],
+  "canonFeeds":
+  [{"text":
+    "(u: User) {\n    k: Comment [\n        k->author: User = u\n    ]\n    h: Hidden [\n        h->comment: Comment = k\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Hidden", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+         "labelRight": "k"}]}],
+     "given": [{"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(u: User) {\n    k: Comment [\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n    d: Document [\n        d = k->document: Document\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "k"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    k: Comment [\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n    d: Document [\n        d = k->document: Document\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    p: Project [\n        p->company: Company = c\n        p = d->project: Project\n    ]\n    m: Membership [\n        m->user: User = u\n        m->project: Project = p\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "k"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"},
+        {"type": "path",
+         "rolesRight": [{"predecessorType": "Project", "name": "project"}],
+         "rolesLeft": [],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(c: Company, u: User) {\n    k: Comment [\n        k->author: User = u\n        !E {\n            h: Hidden [\n                h->comment: Comment = k\n            ]\n        }\n    ]\n    d: Document [\n        d = k->document: Document\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    p: Project [\n        p->company: Company = c\n        p = d->project: Project\n    ]\n    m: Membership [\n        m->user: User = u\n        m->project: Project = p\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Comment", "name": "k"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "author"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Hidden", "name": "h"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Comment", "name": "comment"}],
+             "labelRight": "k"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "k"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Company", "name": "company"}],
+         "labelRight": "c"},
+        {"type": "path",
+         "rolesRight": [{"predecessorType": "Project", "name": "project"}],
+         "rolesLeft": [],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Company", "name": "c"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "built": 10},
+ "description":
+ "A company's projects, the user's memberships unless revoked, the projects' documents unless deleted, and the user's comments on them unless hidden (jinaga-spec#165, T18b, cut G). The membership is revoked, the document deleted and the comment hidden, so the read has no result. The membership is a grant of the document, not of the comment, which joins the user itself. The hiding's excluding feed keeps the document with its deletion as a filter, and the deletion travels only with a live membership, so that filter is backed only if the hiding's feed keeps the document's grant too, with its state: {p, m !x, d !y, k, h}. Keeping the document without its grant, a replica holding the document, the comment and the hiding but not the deletion (a drop-one replica) reads a tuple of the hiding's feed the graph does not have: the page fails, and the feed would show a revoked member that the document was deleted."}

@@ -1,0 +1,32 @@
+{"violates": ["productFree", "bridged"],
+ "text":
+ "(g: Group) {\n    d: Doc [\n        d->group: Group = g\n        !E {\n            x: Closed [\n                x->group: Group = g\n            ]\n        }\n    ]\n} => d\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "d"},
+  "matches":
+  [{"unknown": {"type": "Doc", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Closed", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+          "labelRight": "g"}]}],
+      "exists": false}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#156, review",
+ "name": "documents-unless-the-group-is-closed",
+ "expected":
+ {"wellFormed": true,
+  "productFree": false,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": false},
+ "description":
+ "A group's documents unless the group is closed. The closure is joined to the document only through the given: the condition's level is a product, and the condition is not joined to the document it does not depend on. Join it through a match, or read the closure separately."}

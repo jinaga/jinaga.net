@@ -1,0 +1,650 @@
+{"text":
+ "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n        !E {\n            d: Delete [\n                d->doc: Doc = a\n                !E {\n                    x: Restore [\n                        x->delete: Delete = d\n                    ]\n                }\n            ]\n        }\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n} => c\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "c"},
+  "matches":
+  [{"unknown": {"type": "Doc", "name": "a"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+      "labelRight": "f"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Delete", "name": "d"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+          "labelRight": "a"},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "Restore", "name": "x"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [],
+              "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+              "labelRight": "d"}]}],
+          "exists": false}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Comment", "name": "c"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+      "labelRight": "a"}]}],
+  "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["c"],
+ "name": "withhold-deleted-again",
+ "graph":
+ [{"type": "Folder", "predecessors": [], "id": 0},
+  {"type": "Doc", "predecessors": [{"role": "folder", "id": 0}], "id": 1},
+  {"type": "Delete", "predecessors": [{"role": "doc", "id": 1}], "id": 2},
+  {"type": "Restore", "predecessors": [{"role": "delete", "id": 2}], "id": 3},
+  {"type": "Delete", "predecessors": [{"role": "doc", "id": 1}], "id": 4},
+  {"type": "Comment", "predecessors": [{"role": "doc", "id": 1}], "id": 5}],
+ "givens": {"f": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [1, 2, 3, 4, 5],
+   "feeds": [1, 2, 3, 4, 5],
+   "feedFormFeeds": [1, 2, 3, 4, 5],
+   "dependentFeeds": [1, 2, 3, 4, 5]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [],
+  "reorderings":
+  [{"text":
+    "(f: Folder) {\n    a: Doc [\n        !E {\n            d: Delete [\n                !E {\n                    x: Restore [\n                        x->delete: Delete = d\n                    ]\n                }\n                d->doc: Doc = a\n            ]\n        }\n        a->folder: Folder = f\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n} => c\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "c"},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Restore", "name": "x"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+                 "labelRight": "d"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(f: Folder) {\n    c: Comment [\n        c->doc: Doc = a\n    ]\n    a: Doc [\n        a->folder: Folder = f\n        !E {\n            d: Delete [\n                d->doc: Doc = a\n                !E {\n                    x: Restore [\n                        x->delete: Delete = d\n                    ]\n                }\n            ]\n        }\n    ]\n} => c\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "c"},
+     "matches":
+     [{"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"},
+            {"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Restore", "name": "x"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+                 "labelRight": "d"}]}],
+             "exists": false}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(f: Folder) {\n    c: Comment [\n        c->doc: Doc = a\n    ]\n    a: Doc [\n        !E {\n            d: Delete [\n                !E {\n                    x: Restore [\n                        x->delete: Delete = d\n                    ]\n                }\n                d->doc: Doc = a\n            ]\n        }\n        a->folder: Folder = f\n    ]\n} => c\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "c"},
+     "matches":
+     [{"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Restore", "name": "x"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+                 "labelRight": "d"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false}],
+  "reached": [0, 1, 2, 3, 4, 5],
+  "placedFeeds":
+  [{"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n        !E {\n            d: Delete [\n                d->doc: Doc = a\n            ]\n        }\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n    x: Restore [\n        x->delete: Delete = d\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Restore", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4, 5],
+  "ownFeeds":
+  [{"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n        !E {\n            d: Delete [\n                d->doc: Doc = a\n            ]\n        }\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n    x: Restore [\n        x->delete: Delete = d\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Restore", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [1, 2, 3, 4, 5],
+  "grantFeeds":
+  [{"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n        !E {\n            d: Delete [\n                d->doc: Doc = a\n            ]\n        }\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n    x: Restore [\n        x->delete: Delete = d\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Restore", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n        !E {\n            d: Delete [\n                d->doc: Doc = a\n            ]\n        }\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n    x: Restore [\n        x->delete: Delete = d\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Restore", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n        !E {\n            d: Delete [\n                d->doc: Doc = a\n            ]\n        }\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n    x: Restore [\n        x->delete: Delete = d\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Restore", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}}],
+  "delivered": [1, 2, 3, 4, 5],
+  "canonFeeds":
+  [{"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n        !E {\n            d: Delete [\n                d->doc: Doc = a\n            ]\n        }\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Delete", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}},
+   {"text":
+    "(f: Folder) {\n    a: Doc [\n        a->folder: Folder = f\n    ]\n    d: Delete [\n        d->doc: Doc = a\n    ]\n    x: Restore [\n        x->delete: Delete = d\n    ]\n    c: Comment [\n        c->doc: Doc = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Doc", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Folder", "name": "folder"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Delete", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Restore", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Delete", "name": "delete"}],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Comment", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Doc", "name": "doc"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Folder", "name": "f"}, "conditions": []}]}}],
+  "built": 6},
+ "description":
+ "A folder's documents unless deleted, a deletion undone by a restore, and each one's comments (jinaga-spec#165, T18, from the review). The document is deleted, restored, and deleted again: the second deletion has no restore, so the read excludes the document and has no result. `Passes` is one level deep: the condition passes when some witness has a canceller, and the first deletion has one, so the read's contexts reach the comment, and every cut sends it. A known gap of the requirement as stated (the maintainer's decision): feed filters that nest a negative inside a negative are a later stage of their own. Purges are unaffected, as jinaga-spec#20 forbids existential conditions in purge conditions."}

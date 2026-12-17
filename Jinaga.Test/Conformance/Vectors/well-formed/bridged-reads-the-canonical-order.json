@@ -1,0 +1,53 @@
+{"violates": [],
+ "text":
+ "(g: Group) {\n    x: X [\n        x->group: Group = g\n        !E {\n            n: N [\n                n->x: X = x\n            ]\n        }\n    ]\n    w: W [\n        w->group: Group = g\n    ]\n    y: Y [\n        y->x: X = x\n        y->w: W = w\n    ]\n} => {\n    w = w\n    x = x\n    y = y\n}\n",
+ "specification":
+ {"projection":
+  {"type": "composite",
+   "components":
+   [{"type": "fact", "name": "x", "label": "x"},
+    {"type": "fact", "name": "w", "label": "w"},
+    {"type": "fact", "name": "y", "label": "y"}]},
+  "matches":
+  [{"unknown": {"type": "X", "name": "x"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "N", "name": "n"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "X", "name": "x"}],
+          "labelRight": "x"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "W", "name": "w"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"}]},
+   {"unknown": {"type": "Y", "name": "y"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "X", "name": "x"}],
+      "labelRight": "x"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "W", "name": "w"}],
+      "labelRight": "w"}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#156",
+ "name": "bridged-reads-the-canonical-order",
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
+ "description":
+ "A group's xs unless noted, its ws, and the ys of an x and a w, the y–w condition written on y (jinaga-spec#156). A unit depends on what a condition names when a path condition written on it reaches it. Read as written, w writes no condition, so it does not depend on x, and it is joined to the note only through y, which does: not bridged. The same read with y before w and `w = y->w` written on w would be bridged. Read in canonical order, as `isBridged` reads it, each path condition is on its later end, w depends on x through y, and every writing is bridged."}

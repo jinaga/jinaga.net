@@ -1,0 +1,305 @@
+{"text":
+ "(g: Group) {\n    d: Document [\n        d = g->document: Document\n        !E {\n            f: Flag [\n                f = d->flag: Flag\n                !E {\n                    h: Hide [\n                        h = f->hide: Hide\n                        !E {\n                            u: Unhide [\n                                u->hide: Hide = h\n                            ]\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n} => d\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "d"},
+  "matches":
+  [{"unknown": {"type": "Document", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+      "rolesLeft": [],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Flag", "name": "f"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [{"predecessorType": "Flag", "name": "flag"}],
+          "rolesLeft": [],
+          "labelRight": "d"},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "Hide", "name": "h"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [{"predecessorType": "Hide", "name": "hide"}],
+              "rolesLeft": [],
+              "labelRight": "f"},
+             {"type": "existential",
+              "matches":
+              [{"unknown": {"type": "Unhide", "name": "u"},
+                "conditions":
+                [{"type": "path",
+                  "rolesRight": [],
+                  "rolesLeft": [{"predecessorType": "Hide", "name": "hide"}],
+                  "labelRight": "h"}]}],
+              "exists": false}]}],
+          "exists": false}]}],
+      "exists": false}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#144",
+ "rowLabels": ["d"],
+ "name": "successor-two-conditions-deep",
+ "graph":
+ [{"type": "Hide", "predecessors": [], "id": 0},
+  {"type": "Flag", "predecessors": [{"role": "hide", "id": 0}], "id": 1},
+  {"type": "Document", "predecessors": [{"role": "flag", "id": 1}], "id": 2},
+  {"type": "Group", "predecessors": [{"role": "document", "id": 2}], "id": 3},
+  {"type": "Unhide", "predecessors": [{"role": "hide", "id": 0}], "id": 4}],
+ "givens": {"g": 3},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [0, 1, 2, 4],
+   "feeds": [0, 1, 2, 4],
+   "feedFormFeeds": [0, 1, 2, 4],
+   "dependentFeeds": [0, 1, 2, 4]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [],
+  "reorderings":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        !E {\n            f: Flag [\n                !E {\n                    h: Hide [\n                        !E {\n                            u: Unhide [\n                                u->hide: Hide = h\n                            ]\n                        }\n                        h = f->hide: Hide\n                    ]\n                }\n                f = d->flag: Flag\n            ]\n        }\n        d = g->document: Document\n    ]\n} => d\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "d"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Flag", "name": "f"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Hide", "name": "h"},
+               "conditions":
+               [{"type": "existential",
+                 "matches":
+                 [{"unknown": {"type": "Unhide", "name": "u"},
+                   "conditions":
+                   [{"type": "path",
+                     "rolesRight": [],
+                     "rolesLeft": [{"predecessorType": "Hide", "name": "hide"}],
+                     "labelRight": "h"}]}],
+                 "exists": false},
+                {"type": "path",
+                 "rolesRight": [{"predecessorType": "Hide", "name": "hide"}],
+                 "rolesLeft": [],
+                 "labelRight": "f"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [{"predecessorType": "Flag", "name": "flag"}],
+             "rolesLeft": [],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3, 4],
+  "placedFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    f: Flag [\n        f = d->flag: Flag\n    ]\n    h: Hide [\n        h = f->hide: Hide\n    ]\n    u: Unhide [\n        u->hide: Hide = h\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Flag", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Flag", "name": "flag"}],
+         "rolesLeft": [],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Hide", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Hide", "name": "hide"}],
+         "rolesLeft": [],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Unhide", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Hide", "name": "hide"}],
+         "labelRight": "h"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4],
+  "ownFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    f: Flag [\n        f = d->flag: Flag\n    ]\n    h: Hide [\n        h = f->hide: Hide\n    ]\n    u: Unhide [\n        u->hide: Hide = h\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Flag", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Flag", "name": "flag"}],
+         "rolesLeft": [],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Hide", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Hide", "name": "hide"}],
+         "rolesLeft": [],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Unhide", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Hide", "name": "hide"}],
+         "labelRight": "h"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [0, 1, 2, 4],
+  "grantFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    f: Flag [\n        f = d->flag: Flag\n    ]\n    h: Hide [\n        h = f->hide: Hide\n    ]\n    u: Unhide [\n        u->hide: Hide = h\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Flag", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Flag", "name": "flag"}],
+         "rolesLeft": [],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Hide", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Hide", "name": "hide"}],
+         "rolesLeft": [],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Unhide", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Hide", "name": "hide"}],
+         "labelRight": "h"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    f: Flag [\n        f = d->flag: Flag\n    ]\n    h: Hide [\n        h = f->hide: Hide\n    ]\n    u: Unhide [\n        u->hide: Hide = h\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Flag", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Flag", "name": "flag"}],
+         "rolesLeft": [],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Hide", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Hide", "name": "hide"}],
+         "rolesLeft": [],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Unhide", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Hide", "name": "hide"}],
+         "labelRight": "h"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    f: Flag [\n        f = d->flag: Flag\n    ]\n    h: Hide [\n        h = f->hide: Hide\n    ]\n    u: Unhide [\n        u->hide: Hide = h\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Flag", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Flag", "name": "flag"}],
+         "rolesLeft": [],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Hide", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Hide", "name": "hide"}],
+         "rolesLeft": [],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Unhide", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Hide", "name": "hide"}],
+         "labelRight": "h"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "delivered": [0, 1, 2, 4],
+  "canonFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    f: Flag [\n        f = d->flag: Flag\n    ]\n    h: Hide [\n        h = f->hide: Hide\n    ]\n    u: Unhide [\n        u->hide: Hide = h\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Flag", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Flag", "name": "flag"}],
+         "rolesLeft": [],
+         "labelRight": "d"}]},
+      {"unknown": {"type": "Hide", "name": "h"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Hide", "name": "hide"}],
+         "rolesLeft": [],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Unhide", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Hide", "name": "hide"}],
+         "labelRight": "h"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "built": 4},
+ "description":
+ "A group's document, reached as a predecessor, unless flagged, where a hidden flag does not count unless unhidden. The flag and the hide are predecessors; only the unhide, two negative conditions inside the flag, walks a successor edge, so only the feed restored through the hide is kept. A walk that reads a branch's level but not its negative conditions drops it."}

@@ -15,14 +15,14 @@ value to generate. Re-pinning either is its own decision with its own triage.
 well-formedness check and the specification split in Lean, proves them, and
 generates these vectors from the definitions.
 
-**Pinned at** jinaga-spec `79d406a3be968f5f7fa0331932542c7a43bfb973`.
+**Pinned at** jinaga-spec `49268c49bc0a74f0296e59713f3c3efba8e94641`.
 
 | Directory | Test | What a vector holds |
 |---|---|---|
-| `Vectors/well-formed/` | `WellFormedVectorTest` | A specification, whether it is well formed, and whether it is connected. |
+| `Vectors/well-formed/` | `WellFormedVectorTest` | A specification, whether it is well formed, whether it is connected, and the product and naming oracles below. |
 | `Vectors/split/` | `SplitVectorTest` | A specification, the head and tail its split produces, and whether an authorization rule over it is refused because its tail reads the fact under authorization. |
 | `Vectors/inverse/` | `InverseVectorTest` | A specification, a graph, a subscription's givens, a fresh fact or batch, the reduction that removes any conditions on the givens, and the inverses the proven algorithm builds, the reordering of each, and the rows all of them find. |
-| `Vectors/feeds/` | `FeedVectorTest` | A specification, a graph, a subscription's givens, the feeds the proven decomposition builds, and every fact their tuples deliver. |
+| `Vectors/feeds/` | `FeedVectorTest` | A specification, a graph, a subscription's givens, the feeds the proven decomposition builds, every fact their tuples deliver, and the placement, distribution and rewriting oracles below. |
 
 An inverse vector also carries `expected.exact`, the rows the *exact* inverses
 add and remove. Nothing here reads that field: `ExactInverseVectorTest` reads
@@ -44,9 +44,32 @@ matching, not by this check.
 Two fields it reads nothing from are listed so that the check passes: an inverse
 vector's `expected.exact`, above, and a feed vector's `expected.results` and
 `expected.nestedResults`, the rows the specification itself reads, which the
-inverse and observer tests already cover from the specification's own side. Every
-other listed field is read by the test named in the table, and each vector's
-`name`, `description` and `source` describe the case.
+inverse and observer tests already cover from the specification's own side. Each
+vector's `name`, `description` and `source` describe the case.
+
+The well-formed and feeds vectors carry a further group of fields that no test
+here reads, and `KnownFields` is the one place their names are written. A
+well-formed vector states `productFree` and `bridged`, the product checks
+(`isProductFree` and `isBridged`, `JinagaSpec/ProductFree.lean`), and
+`givensNamedOnce`, that no two givens share a name
+(`Specification.givensNamedOnce`). A feeds vector states where the feeds are
+placed and what they reach, host and permit; the grants and the withholding a
+replicator decides distribution by; and the alternative writings of the
+specification with the keys each one reads. Each states a jinaga-spec
+definition this library has not ported, so there is nothing here to compare it
+against, and jinaga-spec's own `vectors/README.md` says what each one means.
+The check refuses an unknown field as before, so a later re-pin that adds one
+still fails loudly; it does not descend into a field in this group, because
+listing the field is the statement that nothing here reads any of it.
+
+`KnownDisagreements` lists every (test, vector) pair where this library
+disagrees with the specification the vectors state, each with the issue that
+tracks the difference. A listed pair still runs: an unlisted one asserts as it
+always did, and a listed one is required to fail, so the list is exact in both
+directions. A vector that newly disagrees fails because it is not listed, and a
+pair that has come to agree fails because it was expected to fail -- which is
+what makes a fix remove its entry rather than leave a stale claim. Nothing is
+skipped, and nothing is quarantined.
 
 `SplitVectorTest` compares the head and tail as printed by
 `ToDescriptiveString`, which prints exactly what jinaga.js's

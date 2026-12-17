@@ -1,0 +1,55 @@
+{"violates": [],
+ "text":
+ "(g: Group) {\n    d: Document [\n        d->group: Group = g\n        !E {\n            x: Deleted [\n                x->document: Document = d\n            ]\n        }\n    ]\n    t: Tag [\n        t->group: Group = g\n        E {\n            l: Label [\n                l->document: Document = d\n                l->tag: Tag = t\n            ]\n        }\n    ]\n} => {\n    document = d\n    tag = t\n}\n",
+ "specification":
+ {"projection":
+  {"type": "composite",
+   "components":
+   [{"type": "fact", "name": "document", "label": "d"},
+    {"type": "fact", "name": "tag", "label": "t"}]},
+  "matches":
+  [{"unknown": {"type": "Document", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Deleted", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+          "labelRight": "d"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Tag", "name": "t"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Label", "name": "l"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+          "labelRight": "d"},
+         {"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Tag", "name": "tag"}],
+          "labelRight": "t"}]}],
+      "exists": true}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#156",
+ "name": "deletion-joined-through-a-label",
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
+ "description":
+ "A group's documents unless deleted, and its tags with a label of the document (jinaga-spec#156). The level is joined through the label, so it is product-free. In canonical order the document, with its deletion, comes first, and its deletion's excluding feed, {d, x}, holds no tag; the tag comes after, joined to the document through the label. No feed is a product, so it is bridged. The check on the whole level, which `Bridged` replaced, refused it: the tag does not depend on the document, and was joined to the deletion only through the label, which does."}

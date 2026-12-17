@@ -57,7 +57,590 @@
   {"type": "Mirror", "predecessors": [{"role": "account", "id": 1}], "id": 4}],
  "givens": {"p1": 0},
  "expected":
- {"results": [[1]],
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [1, 2, 3, 4],
+   "feeds": [1, 2, 3, 4],
+   "feedFormFeeds": [1, 2, 3, 4],
+   "dependentFeeds": [1, 2, 3, 4]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [[1]],
+  "reorderings":
+  [{"text":
+    "(p1: Tenant) {\n    a: Account [\n        E {\n            m: Mirror [\n                !E {\n                    x: Retired [\n                        x->mirror: Mirror = m\n                    ]\n                }\n                m->account: Account = a\n            ]\n        }\n        !E {\n            f: Freeze [\n                !E {\n                    u: Unfreeze [\n                        u->freeze: Freeze = f\n                    ]\n                }\n                f->account: Account = a\n            ]\n        }\n        a->tenant: Tenant = p1\n    ]\n} => a\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "a"},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Mirror", "name": "m"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Retired", "name": "x"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+                 "labelRight": "m"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": true},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Unfreeze", "name": "u"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+                 "labelRight": "f"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3, 4],
+  "placedFeeds":
+  [{"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4],
+  "ownFeeds":
+  [{"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [1, 2, 3, 4],
+  "grantFeeds":
+  [{"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}}],
   "feeds":
   [{"text":
     "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n}\n",
@@ -228,6 +811,347 @@
          "exists": false}]}],
      "given":
      [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}}],
-  "delivered": [1, 2, 3, 4]},
+  "dependentFeeds":
+  [{"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}}],
+  "delivered": [1, 2, 3, 4],
+  "canonFeeds":
+  [{"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n        !E {\n            f: Freeze [\n                f->account: Account = a\n            ]\n        }\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Freeze", "name": "f"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+             "labelRight": "a"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n    ]\n    x: Retired [\n        x->mirror: Mirror = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"}]},
+      {"unknown": {"type": "Retired", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}},
+   {"text":
+    "(p1: Tenant) {\n    a: Account [\n        a->tenant: Tenant = p1\n    ]\n    m: Mirror [\n        m->account: Account = a\n    ]\n    f: Freeze [\n        f->account: Account = a\n    ]\n    u: Unfreeze [\n        u->freeze: Freeze = f\n        !E {\n            x: Retired [\n                x->mirror: Mirror = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Account", "name": "a"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Tenant", "name": "tenant"}],
+         "labelRight": "p1"}]},
+      {"unknown": {"type": "Mirror", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Freeze", "name": "f"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Account", "name": "account"}],
+         "labelRight": "a"}]},
+      {"unknown": {"type": "Unfreeze", "name": "u"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Freeze", "name": "freeze"}],
+         "labelRight": "f"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retired", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Mirror", "name": "mirror"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Tenant", "name": "p1"}, "conditions": []}]}}],
+  "built": 8},
  "description":
  "An account with no unthawed freeze and a mirror that is not retired. The mirror joins the account; the restoring feed for a thawed freeze goes on to the mirror's condition."}

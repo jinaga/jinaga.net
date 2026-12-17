@@ -1,0 +1,76 @@
+{"violates": ["bridged"],
+ "text":
+ "(g: Group) {\n    a: Author [\n        a->group: Group = g\n        E {\n            p: Profile [\n                p->author: Author = a\n            ]\n        }\n    ]\n    b: Board [\n        b->group: Group = g\n    ]\n    m: Message [\n        m->board: Board = b\n        !E {\n            d: Deleted [\n                d->message: Message = m\n            ]\n        }\n    ]\n    h: Hub [\n        h->group: Group = g\n        E {\n            y: Link [\n                y->author: Author = a\n                y->board: Board = b\n                y->hub: Hub = h\n            ]\n        }\n    ]\n} => m\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "m"},
+  "matches":
+  [{"unknown": {"type": "Author", "name": "a"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Profile", "name": "p"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Author", "name": "author"}],
+          "labelRight": "a"}]}],
+      "exists": true}]},
+   {"unknown": {"type": "Board", "name": "b"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"}]},
+   {"unknown": {"type": "Message", "name": "m"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Board", "name": "board"}],
+      "labelRight": "b"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Deleted", "name": "d"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+          "labelRight": "m"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Hub", "name": "h"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Link", "name": "y"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Author", "name": "author"}],
+          "labelRight": "a"},
+         {"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Board", "name": "board"}],
+          "labelRight": "b"},
+         {"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Hub", "name": "hub"}],
+          "labelRight": "h"}]}],
+      "exists": true}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#156",
+ "name": "bridged-product-through-a-positive-condition",
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": false},
+ "description":
+ "A group's authors with a profile, its boards' messages unless deleted, and its hubs with a link of an author and a board (`linkedAuthorsAndBoards`, jinaga-spec#156). Product-free, since the link joins the author to the board. Not bridged: in canonical order the author comes first (it is named by two positive conditions), then the board, the message and the hub, and the link, a positive condition on the hub, the last match it names, comes after the deletion. The deletion's excluding feed, {a, p, b, m, d}, joins the author to the board only through the given: a product of the group's authors and its boards' messages' deletions. The check on the whole level, which `Bridged` replaced, counted the link and accepted it (`docs/findings.md`, \"Fix F\")."}

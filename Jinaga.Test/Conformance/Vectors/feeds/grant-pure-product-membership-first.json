@@ -1,0 +1,925 @@
+{"text":
+ "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n} => d\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "d"},
+  "matches":
+  [{"unknown": {"type": "Membership", "name": "m"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+      "labelRight": "u"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft":
+      [{"predecessorType": "Organization", "name": "organization"}],
+      "labelRight": "o"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Revoked", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft":
+          [{"predecessorType": "Membership", "name": "membership"}],
+          "labelRight": "m"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Document", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+      "labelRight": "p"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft":
+      [{"predecessorType": "Organization", "name": "organization"}],
+      "labelRight": "o"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Deleted", "name": "y"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+          "labelRight": "d"}]}],
+      "exists": false}]}],
+  "given":
+  [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+   {"label": {"type": "Project", "name": "p"}, "conditions": []},
+   {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["d"],
+ "name": "grant-pure-product-membership-first",
+ "graph":
+ [{"type": "Organization", "predecessors": [], "id": 0},
+  {"type": "Project", "predecessors": [], "id": 1},
+  {"type": "User", "predecessors": [], "id": 2},
+  {"type": "Document",
+   "predecessors":
+   [{"role": "project", "id": 1}, {"role": "organization", "id": 0}],
+   "id": 3},
+  {"type": "Deleted",
+   "predecessors": [{"role": "document", "id": 3}],
+   "id": 4}],
+ "givens": {"u": 2, "p": 1, "o": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [3, 4],
+   "feeds": [],
+   "feedFormFeeds": [],
+   "dependentFeeds": [3, 4]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": false, "dependentFeeds": true},
+  "results": [],
+  "reorderings":
+  [{"text":
+    "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n        m->organization: Organization = o\n        m->user: User = u\n    ]\n    d: Document [\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n        d->organization: Organization = o\n        d->project: Project = p\n    ]\n} => d\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "d"},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n} => d\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "d"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    d: Document [\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n        d->organization: Organization = o\n        d->project: Project = p\n    ]\n    m: Membership [\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n        m->organization: Organization = o\n        m->user: User = u\n    ]\n} => d\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "d"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3, 4],
+  "placedFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project) {\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2],
+  "ownFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project) {\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [],
+  "grantFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project) {\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    m: Membership [\n        m->user: User = u\n        m->organization: Organization = o\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n    d: Document [\n        d->project: Project = p\n        d->organization: Organization = o\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "delivered": [],
+  "canonFeeds":
+  [{"text":
+    "(o: Organization, p: Project) {\n    d: Document [\n        d->organization: Organization = o\n        d->project: Project = p\n    ]\n    y: Deleted [\n        y->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Deleted", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    d: Document [\n        d->organization: Organization = o\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    m: Membership [\n        m->organization: Organization = o\n        m->user: User = u\n    ]\n    x: Revoked [\n        x->membership: Membership = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Revoked", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, p: Project, u: User) {\n    d: Document [\n        d->organization: Organization = o\n        d->project: Project = p\n        !E {\n            y: Deleted [\n                y->document: Document = d\n            ]\n        }\n    ]\n    m: Membership [\n        m->organization: Organization = o\n        m->user: User = u\n        !E {\n            x: Revoked [\n                x->membership: Membership = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Membership", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Revoked", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft":
+             [{"predecessorType": "Membership", "name": "membership"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "Project", "name": "p"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "built": 6},
+ "description":
+ "An organization's documents in a project unless deleted, with the user's memberships in the organization unless revoked, the membership written first (jinaga-spec#165, T18, cut G). Nothing joins the two but the givens: each joins a given the other does not (the user, the project), so the one written first, the membership, is the grant of the document. There is no membership, so the read has no result; the dependent cut sends the document and its deletion, [3, 4], and cut G sends neither."}

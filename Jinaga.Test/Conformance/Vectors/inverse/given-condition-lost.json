@@ -33,7 +33,7 @@
  "expected":
  {"reordered":
   [{"text":
-    "(p1: Root, __f: Root) {\n    given: Root [\n        given = __f\n        given = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t->root: Root = p1\n    ]\n} => t\n",
+    "(p1: Root, __f: Root) {\n    given: Root [\n        given = __f\n        given = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t->root: Root = given\n    ]\n} => t\n",
     "specification":
     {"projection": {"type": "fact", "label": "t"},
      "matches":
@@ -58,12 +58,12 @@
        [{"type": "path",
          "rolesRight": [],
          "rolesLeft": [{"predecessorType": "Root", "name": "root"}],
-         "labelRight": "p1"}]}],
+         "labelRight": "given"}]}],
      "given":
      [{"label": {"type": "Root", "name": "p1"}, "conditions": []},
       {"label": {"type": "Root", "name": "__f"}, "conditions": []}]}},
    {"text":
-    "(p1: Root, __f: Task) {\n    t: Task [\n        t = __f\n        t->root: Root = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    given: Root [\n        given = p1\n    ]\n} => t\n",
+    "(p1: Root, __f: Task) {\n    t: Task [\n        t = __f\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    given: Root [\n        given = t->root: Root\n        given = p1\n    ]\n} => t\n",
     "specification":
     {"projection": {"type": "fact", "label": "t"},
      "matches":
@@ -73,10 +73,6 @@
          "rolesRight": [],
          "rolesLeft": [],
          "labelRight": "__f"},
-        {"type": "path",
-         "rolesRight": [],
-         "rolesLeft": [{"predecessorType": "Root", "name": "root"}],
-         "labelRight": "p1"},
         {"type": "existential",
          "matches":
          [{"unknown": {"type": "Archived", "name": "ar"},
@@ -89,6 +85,10 @@
       {"unknown": {"type": "Root", "name": "given"},
        "conditions":
        [{"type": "path",
+         "rolesRight": [{"predecessorType": "Root", "name": "root"}],
+         "rolesLeft": [],
+         "labelRight": "t"},
+        {"type": "path",
          "rolesRight": [],
          "rolesLeft": [],
          "labelRight": "p1"}]}],
@@ -96,7 +96,7 @@
      [{"label": {"type": "Root", "name": "p1"}, "conditions": []},
       {"label": {"type": "Task", "name": "__f"}, "conditions": []}]}},
    {"text":
-    "(p1: Root, __f: Archived) {\n    ar: Archived [\n        ar = __f\n        ar->root: Root = p1\n    ]\n    given: Root [\n        given = p1\n    ]\n    t: Task [\n        t->root: Root = p1\n    ]\n} => t\n",
+    "(p1: Root, __f: Archived) {\n    ar: Archived [\n        ar = __f\n        ar->root: Root = p1\n    ]\n    given: Root [\n        given = p1\n    ]\n    t: Task [\n        t->root: Root = given\n    ]\n} => t\n",
     "specification":
     {"projection": {"type": "fact", "label": "t"},
      "matches":
@@ -121,13 +121,13 @@
        [{"type": "path",
          "rolesRight": [],
          "rolesLeft": [{"predecessorType": "Root", "name": "root"}],
-         "labelRight": "p1"}]}],
+         "labelRight": "given"}]}],
      "given":
      [{"label": {"type": "Root", "name": "p1"}, "conditions": []},
       {"label": {"type": "Archived", "name": "__f"}, "conditions": []}]}}],
   "reduced":
   {"text":
-   "(p1: Root) {\n    given: Root [\n        given = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t->root: Root = p1\n    ]\n} => t\n",
+   "(p1: Root) {\n    given: Root [\n        given = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t->root: Root = given\n    ]\n} => t\n",
    "specification":
    {"projection": {"type": "fact", "label": "t"},
     "matches":
@@ -148,12 +148,12 @@
       [{"type": "path",
         "rolesRight": [],
         "rolesLeft": [{"predecessorType": "Root", "name": "root"}],
-        "labelRight": "p1"}]}],
+        "labelRight": "given"}]}],
     "given": [{"label": {"type": "Root", "name": "p1"}, "conditions": []}]}},
   "lost": [[1]],
   "inverses":
   [{"text":
-    "(p1: Root, __f: Root) {\n    given: Root [\n        given = __f\n        given = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t->root: Root = p1\n    ]\n} => t\n",
+    "(p1: Root, __f: Root) {\n    given: Root [\n        given = __f\n        given = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t->root: Root = given\n    ]\n} => t\n",
     "specification":
     {"projection": {"type": "fact", "label": "t"},
      "matches":
@@ -178,12 +178,12 @@
        [{"type": "path",
          "rolesRight": [],
          "rolesLeft": [{"predecessorType": "Root", "name": "root"}],
-         "labelRight": "p1"}]}],
+         "labelRight": "given"}]}],
      "given":
      [{"label": {"type": "Root", "name": "p1"}, "conditions": []},
       {"label": {"type": "Root", "name": "__f"}, "conditions": []}]}},
    {"text":
-    "(p1: Root, __f: Task) {\n    given: Root [\n        given = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t = __f\n        t->root: Root = p1\n    ]\n} => t\n",
+    "(p1: Root, __f: Task) {\n    given: Root [\n        given = p1\n        !E {\n            ar: Archived [\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t = __f\n        t->root: Root = given\n    ]\n} => t\n",
     "specification":
     {"projection": {"type": "fact", "label": "t"},
      "matches":
@@ -208,12 +208,12 @@
         {"type": "path",
          "rolesRight": [],
          "rolesLeft": [{"predecessorType": "Root", "name": "root"}],
-         "labelRight": "p1"}]}],
+         "labelRight": "given"}]}],
      "given":
      [{"label": {"type": "Root", "name": "p1"}, "conditions": []},
       {"label": {"type": "Task", "name": "__f"}, "conditions": []}]}},
    {"text":
-    "(p1: Root, __f: Archived) {\n    given: Root [\n        given = p1\n        E {\n            ar: Archived [\n                ar = __f\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t->root: Root = p1\n    ]\n} => t\n",
+    "(p1: Root, __f: Archived) {\n    given: Root [\n        given = p1\n        E {\n            ar: Archived [\n                ar = __f\n                ar->root: Root = p1\n            ]\n        }\n    ]\n    t: Task [\n        t->root: Root = given\n    ]\n} => t\n",
     "specification":
     {"projection": {"type": "fact", "label": "t"},
      "matches":
@@ -238,7 +238,7 @@
        [{"type": "path",
          "rolesRight": [],
          "rolesLeft": [{"predecessorType": "Root", "name": "root"}],
-         "labelRight": "p1"}]}],
+         "labelRight": "given"}]}],
      "given":
      [{"label": {"type": "Root", "name": "p1"}, "conditions": []},
       {"label": {"type": "Archived", "name": "__f"}, "conditions": []}]}}],

@@ -1,0 +1,28 @@
+{"violates": ["projected"],
+ "text":
+ "(p1: Employee) {\n    u1: Office [\n        u1 = p1->office: Office\n    ]\n} => {\n    id = #nosuch2\n    name = nosuch.name\n    office = u1\n}\n",
+ "specification":
+ {"projection":
+  {"type": "composite",
+   "components":
+   [{"type": "fact", "name": "office", "label": "u1"},
+    {"type": "field", "name": "name", "label": "nosuch", "field": "name"},
+    {"type": "hash", "name": "id", "label": "nosuch2"}]},
+  "matches":
+  [{"unknown": {"type": "Office", "name": "u1"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [{"predecessorType": "Office", "name": "office"}],
+      "rolesLeft": [],
+      "labelRight": "p1"}]}],
+  "given": [{"label": {"type": "Employee", "name": "p1"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#83: field and hash components",
+ "name": "field-and-hash-name-an-undefined-label",
+ "expected":
+ {"wellFormed": false,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
+ "description":
+ "A field and a hash in a composite projection each name a label nothing declares. A field or a hash is read from the fact its label names, so it must name one in scope, as a fact component must."}

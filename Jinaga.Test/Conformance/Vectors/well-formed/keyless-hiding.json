@@ -1,0 +1,56 @@
+{"violates": ["connected"],
+ "text":
+ "(g: Group, u: Jinaga.User) {\n    d: Album [\n        d->group: Group = g\n    ]\n    r: Author [\n        r->user: Jinaga.User = u\n        !E {\n            x: Ban [\n                x->author: Author = r\n            ]\n        }\n    ]\n    a: Membership [\n        a->album: Album = d\n        a->author: Author = r\n    ]\n    h: Hidden [\n        h->membership: Membership = a\n    ]\n} => h\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "h"},
+  "matches":
+  [{"unknown": {"type": "Album", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"}]},
+   {"unknown": {"type": "Author", "name": "r"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Jinaga.User", "name": "user"}],
+      "labelRight": "u"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Ban", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Author", "name": "author"}],
+          "labelRight": "r"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Membership", "name": "a"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Album", "name": "album"}],
+      "labelRight": "d"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Author", "name": "author"}],
+      "labelRight": "r"}]},
+   {"unknown": {"type": "Hidden", "name": "h"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Membership", "name": "membership"}],
+      "labelRight": "a"}]}],
+  "given":
+  [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+   {"label": {"type": "Jinaga.User", "name": "u"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#145",
+ "name": "keyless-hiding",
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": false,
+  "bridged": true},
+ "description":
+ "A group's albums, the user's authors not banned, their memberships and the memberships' hidings (`keylessHiding`, jinaga-spec#145). As written, the album comes before the author, and the feed that stops at the ban is not connected. Read as written, the ban names the author, and the album, which does not depend on it, is joined to it only through the membership, which does: not bridged. In canonical order, as `isBridged` reads it, the author, with its ban, comes first, and the membership and then the album, found from it, depend on it: bridged."}

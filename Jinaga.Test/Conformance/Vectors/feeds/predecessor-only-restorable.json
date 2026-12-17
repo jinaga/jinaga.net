@@ -1,0 +1,347 @@
+{"text":
+ "(g: Group) {\n    d: Document [\n        d = g->document: Document\n        !E {\n            x: Deleted [\n                x->document: Document = d\n            ]\n        }\n        !E {\n            f1: Flag1 [\n                f1 = d->flag1: Flag1\n                !E {\n                    u1: Unflag1 [\n                        u1 = f1->unflag: Unflag1\n                    ]\n                }\n            ]\n        }\n        !E {\n            f2: Flag2 [\n                f2 = d->flag2: Flag2\n                !E {\n                    u2: Unflag2 [\n                        u2 = f2->unflag: Unflag2\n                    ]\n                }\n            ]\n        }\n        !E {\n            f3: Flag3 [\n                f3 = d->flag3: Flag3\n                !E {\n                    u3: Unflag3 [\n                        u3 = f3->unflag: Unflag3\n                    ]\n                }\n            ]\n        }\n        !E {\n            f4: Flag4 [\n                f4 = d->flag4: Flag4\n                !E {\n                    u4: Unflag4 [\n                        u4 = f4->unflag: Unflag4\n                    ]\n                }\n            ]\n        }\n    ]\n} => d\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "d"},
+  "matches":
+  [{"unknown": {"type": "Document", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+      "rolesLeft": [],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Deleted", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+          "labelRight": "d"}]}],
+      "exists": false},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Flag1", "name": "f1"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [{"predecessorType": "Flag1", "name": "flag1"}],
+          "rolesLeft": [],
+          "labelRight": "d"},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "Unflag1", "name": "u1"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [{"predecessorType": "Unflag1", "name": "unflag"}],
+              "rolesLeft": [],
+              "labelRight": "f1"}]}],
+          "exists": false}]}],
+      "exists": false},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Flag2", "name": "f2"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [{"predecessorType": "Flag2", "name": "flag2"}],
+          "rolesLeft": [],
+          "labelRight": "d"},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "Unflag2", "name": "u2"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [{"predecessorType": "Unflag2", "name": "unflag"}],
+              "rolesLeft": [],
+              "labelRight": "f2"}]}],
+          "exists": false}]}],
+      "exists": false},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Flag3", "name": "f3"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [{"predecessorType": "Flag3", "name": "flag3"}],
+          "rolesLeft": [],
+          "labelRight": "d"},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "Unflag3", "name": "u3"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [{"predecessorType": "Unflag3", "name": "unflag"}],
+              "rolesLeft": [],
+              "labelRight": "f3"}]}],
+          "exists": false}]}],
+      "exists": false},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Flag4", "name": "f4"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [{"predecessorType": "Flag4", "name": "flag4"}],
+          "rolesLeft": [],
+          "labelRight": "d"},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "Unflag4", "name": "u4"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [{"predecessorType": "Unflag4", "name": "unflag"}],
+              "rolesLeft": [],
+              "labelRight": "f4"}]}],
+          "exists": false}]}],
+      "exists": false}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#144",
+ "rowLabels": ["d"],
+ "name": "predecessor-only-restorable",
+ "graph":
+ [{"type": "Unflag1", "predecessors": [], "id": 0},
+  {"type": "Flag1", "predecessors": [{"role": "unflag", "id": 0}], "id": 1},
+  {"type": "Document", "predecessors": [{"role": "flag1", "id": 1}], "id": 2},
+  {"type": "Document", "predecessors": [], "id": 3},
+  {"type": "Group", "predecessors": [{"role": "document", "id": 3}], "id": 4},
+  {"type": "Deleted", "predecessors": [{"role": "document", "id": 3}], "id": 5},
+  {"type": "Group", "predecessors": [{"role": "document", "id": 2}], "id": 6}],
+ "givens": {"g": 4},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [3, 5],
+   "feeds": [3, 5],
+   "feedFormFeeds": [3, 5],
+   "dependentFeeds": [3, 5]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [],
+  "reorderings":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        !E {\n            f4: Flag4 [\n                !E {\n                    u4: Unflag4 [\n                        u4 = f4->unflag: Unflag4\n                    ]\n                }\n                f4 = d->flag4: Flag4\n            ]\n        }\n        !E {\n            f3: Flag3 [\n                !E {\n                    u3: Unflag3 [\n                        u3 = f3->unflag: Unflag3\n                    ]\n                }\n                f3 = d->flag3: Flag3\n            ]\n        }\n        !E {\n            f2: Flag2 [\n                !E {\n                    u2: Unflag2 [\n                        u2 = f2->unflag: Unflag2\n                    ]\n                }\n                f2 = d->flag2: Flag2\n            ]\n        }\n        !E {\n            f1: Flag1 [\n                !E {\n                    u1: Unflag1 [\n                        u1 = f1->unflag: Unflag1\n                    ]\n                }\n                f1 = d->flag1: Flag1\n            ]\n        }\n        !E {\n            x: Deleted [\n                x->document: Document = d\n            ]\n        }\n        d = g->document: Document\n    ]\n} => d\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "d"},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Flag4", "name": "f4"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Unflag4", "name": "u4"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight":
+                 [{"predecessorType": "Unflag4", "name": "unflag"}],
+                 "rolesLeft": [],
+                 "labelRight": "f4"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [{"predecessorType": "Flag4", "name": "flag4"}],
+             "rolesLeft": [],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Flag3", "name": "f3"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Unflag3", "name": "u3"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight":
+                 [{"predecessorType": "Unflag3", "name": "unflag"}],
+                 "rolesLeft": [],
+                 "labelRight": "f3"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [{"predecessorType": "Flag3", "name": "flag3"}],
+             "rolesLeft": [],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Flag2", "name": "f2"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Unflag2", "name": "u2"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight":
+                 [{"predecessorType": "Unflag2", "name": "unflag"}],
+                 "rolesLeft": [],
+                 "labelRight": "f2"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [{"predecessorType": "Flag2", "name": "flag2"}],
+             "rolesLeft": [],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Flag1", "name": "f1"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Unflag1", "name": "u1"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight":
+                 [{"predecessorType": "Unflag1", "name": "unflag"}],
+                 "rolesLeft": [],
+                 "labelRight": "f1"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [{"predecessorType": "Flag1", "name": "flag1"}],
+             "rolesLeft": [],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "x"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [3, 4, 5],
+  "placedFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    x: Deleted [\n        x->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Deleted", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "permitted": [3, 4, 5],
+  "ownFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    x: Deleted [\n        x->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Deleted", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [3, 5],
+  "grantFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    x: Deleted [\n        x->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Deleted", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    x: Deleted [\n        x->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Deleted", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    x: Deleted [\n        x->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Deleted", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "delivered": [3, 5],
+  "canonFeeds":
+  [{"text":
+    "(g: Group) {\n    d: Document [\n        d = g->document: Document\n    ]\n    x: Deleted [\n        x->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Document", "name": "document"}],
+         "rolesLeft": [],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Deleted", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "built": 2},
+ "description":
+ "A group's document, reached as a predecessor, not deleted, and not flagged by any of 4 flags, each flag with an unflag, all of them predecessors. Only the deletion walks a successor edge, so the read has one feed. buildFeeds builds 2^6 − 1 partial feeds, 2^(n+2) − 1 for n flags, and drops all but that one; the walk (walkFeeds) builds 2 (`built`): the document's level, and the deletion's excluding feed, which is the feed."}

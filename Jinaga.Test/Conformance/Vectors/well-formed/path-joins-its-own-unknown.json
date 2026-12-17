@@ -17,6 +17,11 @@
   "given": [{"label": {"type": "Employee", "name": "p1"}, "conditions": []}]},
  "source": "the counterexample to splitPaths_correct without pivot_paths_ne",
  "name": "path-joins-its-own-unknown",
- "expected": {"wellFormed": false, "connected": true},
+ "expected":
+ {"wellFormed": false,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
  "description":
  "A match joins its own unknown. The split reads it bound in the original and unbound in the head."}

@@ -1,0 +1,195 @@
+{"text":
+ "(c: Comment) {\n    p: Post [\n        p = c->post: Post\n    ]\n    o: Comment [\n        o->post: Post = p\n    ]\n} => o\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "o"},
+  "matches":
+  [{"unknown": {"type": "Post", "name": "p"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [{"predecessorType": "Post", "name": "post"}],
+      "rolesLeft": [],
+      "labelRight": "c"}]},
+   {"unknown": {"type": "Comment", "name": "o"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Post", "name": "post"}],
+      "labelRight": "p"}]}],
+  "given": [{"label": {"type": "Comment", "name": "c"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#106",
+ "rowLabels": ["o"],
+ "name": "predecessor-then-successors",
+ "graph":
+ [{"type": "Post", "predecessors": [], "id": 0},
+  {"type": "Comment", "predecessors": [{"role": "post", "id": 0}], "id": 1},
+  {"type": "Comment", "predecessors": [{"role": "post", "id": 0}], "id": 2}],
+ "givens": {"c": 1},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [0, 1, 2],
+   "feeds": [0, 1, 2],
+   "feedFormFeeds": [0, 1, 2],
+   "dependentFeeds": [0, 1, 2]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [[1], [2]],
+  "reorderings":
+  [{"text":
+    "(c: Comment) {\n    o: Comment [\n        o->post: Post = p\n    ]\n    p: Post [\n        p = c->post: Post\n    ]\n} => o\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "o"},
+     "matches":
+     [{"unknown": {"type": "Comment", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Post", "name": "post"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Post", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Post", "name": "post"}],
+         "rolesLeft": [],
+         "labelRight": "c"}]}],
+     "given": [{"label": {"type": "Comment", "name": "c"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false}],
+  "reached": [0, 1, 2],
+  "placedFeeds":
+  [{"text":
+    "(c: Comment) {\n    p: Post [\n        p = c->post: Post\n    ]\n    o: Comment [\n        o->post: Post = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Post", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Post", "name": "post"}],
+         "rolesLeft": [],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Comment", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Post", "name": "post"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Comment", "name": "c"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2],
+  "ownFeeds":
+  [{"text":
+    "(c: Comment) {\n    p: Post [\n        p = c->post: Post\n    ]\n    o: Comment [\n        o->post: Post = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Post", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Post", "name": "post"}],
+         "rolesLeft": [],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Comment", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Post", "name": "post"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Comment", "name": "c"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [0, 1, 2],
+  "grantFeeds":
+  [{"text":
+    "(c: Comment) {\n    p: Post [\n        p = c->post: Post\n    ]\n    o: Comment [\n        o->post: Post = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Post", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Post", "name": "post"}],
+         "rolesLeft": [],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Comment", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Post", "name": "post"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Comment", "name": "c"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(c: Comment) {\n    p: Post [\n        p = c->post: Post\n    ]\n    o: Comment [\n        o->post: Post = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Post", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Post", "name": "post"}],
+         "rolesLeft": [],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Comment", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Post", "name": "post"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Comment", "name": "c"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(c: Comment) {\n    p: Post [\n        p = c->post: Post\n    ]\n    o: Comment [\n        o->post: Post = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Post", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Post", "name": "post"}],
+         "rolesLeft": [],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Comment", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Post", "name": "post"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Comment", "name": "c"}, "conditions": []}]}}],
+  "delivered": [0, 1, 2],
+  "canonFeeds":
+  [{"text":
+    "(c: Comment) {\n    p: Post [\n        p = c->post: Post\n    ]\n    o: Comment [\n        o->post: Post = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Post", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [{"predecessorType": "Post", "name": "post"}],
+         "rolesLeft": [],
+         "labelRight": "c"}]},
+      {"unknown": {"type": "Comment", "name": "o"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Post", "name": "post"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Comment", "name": "c"}, "conditions": []}]}}],
+  "built": 2},
+ "description":
+ "The other comments on a comment's post. The feed walks from the given comment to its post, a predecessor, and then to the post's comments, its successors. A replica that holds the given and its predecessors still lacks the other comments, so the feed cannot be dropped."}
