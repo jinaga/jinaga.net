@@ -33,9 +33,12 @@ public class FeedVectorTest
     {
         var vector = ConformanceVector.Load("feeds", name);
 
-        var feeds = FeedBuilder.BuildFeeds(vector.Specification);
+        KnownDisagreements.Check(name, () =>
+        {
+            var feeds = FeedBuilder.BuildFeeds(vector.Specification);
 
-        feeds.Select(feed => feed.ToDescriptiveString()).Should().Equal(ExpectedTexts(vector));
+            feeds.Select(feed => feed.ToDescriptiveString()).Should().Equal(ExpectedTexts(vector));
+        });
     }
 
     [Theory]
@@ -44,9 +47,12 @@ public class FeedVectorTest
     {
         var vector = ConformanceVector.Load("feeds", name);
 
-        var delivered = await Deliver(vector, FeedBuilder.BuildFeeds(vector.Specification));
+        await KnownDisagreements.CheckAsync(name, async () =>
+        {
+            var delivered = await Deliver(vector, FeedBuilder.BuildFeeds(vector.Specification));
 
-        delivered.Should().Equal(Delivered(vector));
+            delivered.Should().Equal(Delivered(vector));
+        });
     }
 
     [Fact]

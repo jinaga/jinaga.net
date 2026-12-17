@@ -1,0 +1,50 @@
+{"violates": [],
+ "text":
+ "(g: Group, u: Jinaga.User) {\n    a: Author [\n        a->user: Jinaga.User = u\n        !E {\n            x: Ban [\n                x->author: Author = a\n            ]\n        }\n    ]\n    d: Document [\n        d->group: Group = g\n    ]\n    c: Comment [\n        c->doc: Document = d\n        c->author: Author = a\n    ]\n} => c\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "c"},
+  "matches":
+  [{"unknown": {"type": "Author", "name": "a"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Jinaga.User", "name": "user"}],
+      "labelRight": "u"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Ban", "name": "x"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Author", "name": "author"}],
+          "labelRight": "a"}]}],
+      "exists": false}]},
+   {"unknown": {"type": "Document", "name": "d"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"}]},
+   {"unknown": {"type": "Comment", "name": "c"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Document", "name": "doc"}],
+      "labelRight": "d"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Author", "name": "author"}],
+      "labelRight": "a"}]}],
+  "given":
+  [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+   {"label": {"type": "Jinaga.User", "name": "u"}, "conditions": []}]},
+ "source": "RR-4, jinaga/jinaga-spec#94",
+ "name": "rule-feed-not-joined",
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
+ "description":
+ "The comments on a group's documents by a user's authors not banned, the author written first (`commentsByAuthor`, RR-4). Connected as written: the feed that stops at the ban holds only the author. But every unknown is joined to the others through the comment, which depends on the author the ban names: the ban's units and the document, which does not depend on the author, are joined only through it. Written with the document first, the same read is not connected. Read as written, it is not bridged; read in canonical order, as `isBridged` reads it, the author, with its ban, comes first, and the comment and then the document, found from it, depend on it, so the ban's excluding feed holds only the author and the ban: bridged."}

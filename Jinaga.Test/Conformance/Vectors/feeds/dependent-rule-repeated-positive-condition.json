@@ -1,0 +1,244 @@
+{"text":
+ "(p: Project) {\n    t: Task [\n        t->project: Project = p\n        E {\n            c1: Comment [\n                c1->task: Task = t\n            ]\n        }\n        E {\n            c2: Comment [\n                c2->task: Task = t\n            ]\n        }\n    ]\n} => t\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "t"},
+  "matches":
+  [{"unknown": {"type": "Task", "name": "t"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+      "labelRight": "p"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Comment", "name": "c1"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+          "labelRight": "t"}]}],
+      "exists": true},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Comment", "name": "c2"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+          "labelRight": "t"}]}],
+      "exists": true}]}],
+  "given": [{"label": {"type": "Project", "name": "p"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["t"],
+ "name": "dependent-rule-repeated-positive-condition",
+ "graph":
+ [{"type": "Project", "predecessors": [], "id": 0},
+  {"type": "Task", "predecessors": [{"role": "project", "id": 0}], "id": 1},
+  {"type": "Comment", "predecessors": [{"role": "task", "id": 1}], "id": 2},
+  {"type": "Task", "predecessors": [{"role": "project", "id": 0}], "id": 3}],
+ "givens": {"p": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [1, 2],
+   "feeds": [1, 2],
+   "feedFormFeeds": [1, 2],
+   "dependentFeeds": [1, 2]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [[1]],
+  "reorderings":
+  [{"text":
+    "(p: Project) {\n    t: Task [\n        E {\n            c2: Comment [\n                c2->task: Task = t\n            ]\n        }\n        E {\n            c1: Comment [\n                c1->task: Task = t\n            ]\n        }\n        t->project: Project = p\n    ]\n} => t\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "t"},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Comment", "name": "c2"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": true},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Comment", "name": "c1"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+             "labelRight": "t"}]}],
+         "exists": true},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given": [{"label": {"type": "Project", "name": "p"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2],
+  "placedFeeds":
+  [{"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    c1: Comment [\n        c1->task: Task = t\n    ]\n    c2: Comment [\n        c2->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "c1"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Comment", "name": "c2"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2],
+  "ownFeeds":
+  [{"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    c1: Comment [\n        c1->task: Task = t\n    ]\n    c2: Comment [\n        c2->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "c1"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Comment", "name": "c2"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [1, 2],
+  "grantFeeds":
+  [{"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    c1: Comment [\n        c1->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "c1"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    c1: Comment [\n        c1->task: Task = t\n    ]\n    c2: Comment [\n        c2->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "c1"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Comment", "name": "c2"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    c1: Comment [\n        c1->task: Task = t\n    ]\n    c2: Comment [\n        c2->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "c1"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Comment", "name": "c2"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}}],
+  "delivered": [1, 2],
+  "canonFeeds":
+  [{"text":
+    "(p: Project) {\n    t: Task [\n        t->project: Project = p\n    ]\n    c1: Comment [\n        c1->task: Task = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Task", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Comment", "name": "c1"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Task", "name": "task"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Project", "name": "p"}, "conditions": []}]}}],
+  "built": 1},
+ "description":
+ "A project's tasks that have a comment, the condition written twice (jinaga-spec#165, T13). A read collapses its repeated conditions before its feeds are cut (`Specification.collapsed`), so its dependent feeds hold one comment: {t, c1}. A rule that shares this read cut without collapsing its share specification has the feed {t, c1, c2} in its place, of another key, so it would not share the read's: the rule side collapses too (`Rule.feeds`, `Specification.feedForm`)."}

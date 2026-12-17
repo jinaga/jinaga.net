@@ -179,25 +179,28 @@ public class FeedBuilderTest
     {
         var specification = ConformanceVector.Load("well-formed", name).Specification;
 
-        var building = () => FeedBuilder.BuildFeeds(specification);
+        KnownDisagreements.Check(name, () =>
+        {
+            var building = () => FeedBuilder.BuildFeeds(specification);
 
-        var message = building.Should().Throw<SpecificationException>().Which.Message;
-        var rootless = Rootless(specification);
-        if (rootless == null)
-        {
-            message.Should().Be(
-                ConnectedSpecification.Disconnect(specification)!.Message,
-                "the connectivity check is what refuses it");
-        }
-        else
-        {
-            // The match and the label it could be joined to, read from the specification. The
-            // advice around them is prose, and stands on review (#373, Tests).
-            var (match, anchor) = rootless.Value;
-            message.Should().Contain($"'{match.Unknown.Name}'");
-            anchor.Should().NotBeNull("the vector's rootless match is written beneath a match it could join");
-            message.Should().Contain($"'{anchor}'");
-        }
+            var message = building.Should().Throw<SpecificationException>().Which.Message;
+            var rootless = Rootless(specification);
+            if (rootless == null)
+            {
+                message.Should().Be(
+                    ConnectedSpecification.Disconnect(specification)!.Message,
+                    "the connectivity check is what refuses it");
+            }
+            else
+            {
+                // The match and the label it could be joined to, read from the specification. The
+                // advice around them is prose, and stands on review (#373, Tests).
+                var (match, anchor) = rootless.Value;
+                message.Should().Contain($"'{match.Unknown.Name}'");
+                anchor.Should().NotBeNull("the vector's rootless match is written beneath a match it could join");
+                message.Should().Contain($"'{anchor}'");
+            }
+        });
     }
 
     [Fact]

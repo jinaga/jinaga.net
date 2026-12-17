@@ -24,6 +24,11 @@
    {"label": {"type": "A", "name": "p2"}, "conditions": []}]},
  "source": "jinaga/jinaga-spec#55, N",
  "name": "negative-condition-joins-another-given",
- "expected": {"wellFormed": true, "connected": false},
+ "expected":
+ {"wellFormed": true,
+  "productFree": false,
+  "givensNamedOnce": true,
+  "connected": false,
+  "bridged": false},
  "description":
  "N. The negative condition on u joins only p1, and u only p2. isConnected counts the condition's label as joined to u, so it accepts N, but the excluding feed has one match for each given and nothing joins them."}

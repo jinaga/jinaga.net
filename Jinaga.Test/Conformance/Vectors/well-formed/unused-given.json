@@ -15,6 +15,11 @@
  "source":
  "jinaga/jinaga-spec#60 (earlier refused by jinaga-spec#45's rule), random-2 at 77aa47d",
  "name": "unused-given",
- "expected": {"wellFormed": true, "connected": true},
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
  "description":
  "A given that no match uses, at any depth. It is allowed: every feed is connected, since a feed takes only the givens it uses, and isConnected counts only those."}

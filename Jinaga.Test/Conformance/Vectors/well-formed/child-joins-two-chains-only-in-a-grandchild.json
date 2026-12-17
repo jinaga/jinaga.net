@@ -43,6 +43,11 @@
    {"label": {"type": "A", "name": "p2"}, "conditions": []}]},
  "source": "jinaga/jinaga-spec#55, P",
  "name": "child-joins-two-chains-only-in-a-grandchild",
- "expected": {"wellFormed": true, "connected": false},
+ "expected":
+ {"wellFormed": true,
+  "productFree": false,
+  "givensNamedOnce": true,
+  "connected": false,
+  "bridged": false},
  "description":
  "P of jinaga/jinaga-server#233. The child joins only p1 and its parent only p2; a grandchild joins the two. The child's own feed is a product of the two chains."}

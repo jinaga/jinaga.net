@@ -38,7 +38,215 @@
    "id": 4}],
  "givens": {"p2": 1, "p1": 0},
  "expected":
- {"results": [[3]],
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [2, 3, 4],
+   "feeds": [2, 3, 4],
+   "feedFormFeeds": [2, 3, 4],
+   "dependentFeeds": [2, 3, 4]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [[3]],
+  "reorderings":
+  [{"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        !E {\n            rd: Read [\n                rd->user: User = p1\n                rd->message: Message = m\n            ]\n        }\n        m->channel: Channel = p2\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Read", "name": "rd"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "p1"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3, 4],
+  "placedFeeds":
+  [{"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n    ]\n    rd: Read [\n        rd->message: Message = m\n        rd->user: User = p1\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"}]},
+      {"unknown": {"type": "Read", "name": "rd"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "p1"}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}},
+   {"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n        !E {\n            rd: Read [\n                rd->message: Message = m\n                rd->user: User = p1\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Read", "name": "rd"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "p1"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4],
+  "ownFeeds":
+  [{"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n    ]\n    rd: Read [\n        rd->message: Message = m\n        rd->user: User = p1\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"}]},
+      {"unknown": {"type": "Read", "name": "rd"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "p1"}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}},
+   {"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n        !E {\n            rd: Read [\n                rd->message: Message = m\n                rd->user: User = p1\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Read", "name": "rd"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "p1"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [2, 3, 4],
+  "grantFeeds":
+  [{"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n    ]\n    rd: Read [\n        rd->message: Message = m\n        rd->user: User = p1\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"}]},
+      {"unknown": {"type": "Read", "name": "rd"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "p1"}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}},
+   {"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n        !E {\n            rd: Read [\n                rd->message: Message = m\n                rd->user: User = p1\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Read", "name": "rd"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "p1"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}}],
   "feeds":
   [{"text":
     "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n    ]\n    rd: Read [\n        rd->message: Message = m\n        rd->user: User = p1\n    ]\n}\n",
@@ -91,6 +299,111 @@
      "given":
      [{"label": {"type": "User", "name": "p1"}, "conditions": []},
       {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}}],
-  "delivered": [2, 3, 4]},
+  "dependentFeeds":
+  [{"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n    ]\n    rd: Read [\n        rd->message: Message = m\n        rd->user: User = p1\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"}]},
+      {"unknown": {"type": "Read", "name": "rd"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "p1"}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}},
+   {"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n        !E {\n            rd: Read [\n                rd->message: Message = m\n                rd->user: User = p1\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Read", "name": "rd"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "p1"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}}],
+  "delivered": [2, 3, 4],
+  "canonFeeds":
+  [{"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n    ]\n    rd: Read [\n        rd->user: User = p1\n        rd->message: Message = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"}]},
+      {"unknown": {"type": "Read", "name": "rd"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "p1"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}},
+   {"text":
+    "(p1: User, p2: Channel) {\n    m: Message [\n        m->channel: Channel = p2\n        !E {\n            rd: Read [\n                rd->user: User = p1\n                rd->message: Message = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Channel", "name": "channel"}],
+         "labelRight": "p2"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Read", "name": "rd"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+             "labelRight": "p1"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "User", "name": "p1"}, "conditions": []},
+      {"label": {"type": "Channel", "name": "p2"}, "conditions": []}]}}],
+  "built": 3},
  "description":
  "Messages in a channel that a user has not read. The excluding feed takes both givens."}

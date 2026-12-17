@@ -13,6 +13,11 @@
   "given": [{"label": {"type": "Employee", "name": "p1"}, "conditions": []}]},
  "source": "docs/contracts.md: the gap",
  "name": "projection-names-an-undefined-label",
- "expected": {"wellFormed": false, "connected": true},
+ "expected":
+ {"wellFormed": false,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
  "description":
  "The projection names a label nothing declares. The parser and validateSpecification accept this today."}

@@ -1,0 +1,1448 @@
+{"text":
+ "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n} => m\n",
+ "specification":
+ {"projection": {"type": "fact", "label": "m"},
+  "matches":
+  [{"unknown": {"type": "Project", "name": "p"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft":
+      [{"predecessorType": "Organization", "name": "organization"}],
+      "labelRight": "o"}]},
+   {"unknown": {"type": "Team", "name": "t"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+      "labelRight": "u"}]},
+   {"unknown": {"type": "Assignment", "name": "z"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+      "labelRight": "t"},
+     {"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+      "labelRight": "p"}]},
+   {"unknown": {"type": "Alert", "name": "m"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+      "labelRight": "t"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Resolution", "name": "d"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+          "labelRight": "m"},
+         {"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+          "labelRight": "p"}]}],
+      "exists": false},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Retraction", "name": "c"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+          "labelRight": "m"}]}],
+      "exists": false}]}],
+  "given":
+  [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+   {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["m"],
+ "name": "own-paths-team-alerts",
+ "graph":
+ [{"type": "Organization", "predecessors": [], "id": 0},
+  {"type": "User", "predecessors": [], "id": 1},
+  {"type": "Project",
+   "predecessors": [{"role": "organization", "id": 0}],
+   "id": 2},
+  {"type": "Team", "predecessors": [{"role": "lead", "id": 1}], "id": 3},
+  {"type": "Assignment",
+   "predecessors": [{"role": "team", "id": 3}, {"role": "project", "id": 2}],
+   "id": 4},
+  {"type": "Alert", "predecessors": [{"role": "team", "id": 3}], "id": 5},
+  {"type": "Resolution",
+   "predecessors": [{"role": "alert", "id": 5}, {"role": "project", "id": 2}],
+   "id": 6},
+  {"type": "Alert", "predecessors": [{"role": "team", "id": 3}], "id": 7},
+  {"type": "Retraction", "predecessors": [{"role": "alert", "id": 7}], "id": 8},
+  {"type": "Alert", "predecessors": [{"role": "team", "id": 3}], "id": 9}],
+ "givens": {"u": 1, "o": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [2, 3, 4, 5, 6, 7, 8, 9],
+   "feeds": [2, 3, 4, 5, 6, 7, 8, 9],
+   "feedFormFeeds": [2, 3, 4, 5, 6, 7, 8, 9],
+   "dependentFeeds": [2, 3, 4, 5, 6, 7, 8, 9]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": false, "feeds": false, "dependentFeeds": true},
+  "results": [[9]],
+  "reorderings":
+  [{"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->project: Project = p\n        z->team: Team = t\n    ]\n    m: Alert [\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n        !E {\n            d: Resolution [\n                d->project: Project = p\n                d->alert: Alert = m\n            ]\n        }\n        m->team: Team = t\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(o: Organization, u: User) {\n    t: Team [\n        t->lead: User = u\n    ]\n    p: Project [\n        p->organization: Organization = o\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(o: Organization, u: User) {\n    t: Team [\n        t->lead: User = u\n    ]\n    p: Project [\n        p->organization: Organization = o\n    ]\n    z: Assignment [\n        z->project: Project = p\n        z->team: Team = t\n    ]\n    m: Alert [\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n        !E {\n            d: Resolution [\n                d->project: Project = p\n                d->alert: Alert = m\n            ]\n        }\n        m->team: Team = t\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(o: Organization, u: User) {\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    p: Project [\n        p->organization: Organization = o\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(o: Organization, u: User) {\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->project: Project = p\n        z->team: Team = t\n    ]\n    p: Project [\n        p->organization: Organization = o\n    ]\n    m: Alert [\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n        !E {\n            d: Resolution [\n                d->project: Project = p\n                d->alert: Alert = m\n            ]\n        }\n        m->team: Team = t\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(o: Organization, u: User) {\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n    p: Project [\n        p->organization: Organization = o\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(o: Organization, u: User) {\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->project: Project = p\n        z->team: Team = t\n    ]\n    m: Alert [\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n        !E {\n            d: Resolution [\n                d->project: Project = p\n                d->alert: Alert = m\n            ]\n        }\n        m->team: Team = t\n    ]\n    p: Project [\n        p->organization: Organization = o\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n} => m\n",
+    "specification":
+    {"projection": {"type": "fact", "label": "m"},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false}],
+  "reached": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "placedFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    d: Resolution [\n        d->alert: Alert = m\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Resolution", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    c: Retraction [\n        c->alert: Alert = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Retraction", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "ownFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    d: Resolution [\n        d->alert: Alert = m\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Resolution", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(u: User) {\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    c: Retraction [\n        c->alert: Alert = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Retraction", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [2, 3, 4, 5, 6, 7, 8, 9],
+  "grantFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    d: Resolution [\n        d->alert: Alert = m\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Resolution", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    c: Retraction [\n        c->alert: Alert = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Retraction", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    d: Resolution [\n        d->alert: Alert = m\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Resolution", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n    ]\n    c: Retraction [\n        c->alert: Alert = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Retraction", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    d: Resolution [\n        d->alert: Alert = m\n        d->project: Project = p\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Resolution", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    c: Retraction [\n        c->alert: Alert = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Retraction", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    t: Team [\n        t->lead: User = u\n    ]\n    z: Assignment [\n        z->team: Team = t\n        z->project: Project = p\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->alert: Alert = m\n                d->project: Project = p\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "delivered": [2, 3, 4, 5, 6, 7, 8, 9],
+  "canonFeeds":
+  [{"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    z: Assignment [\n        z->project: Project = p\n    ]\n    t: Team [\n        t->lead: User = u\n        t = z->team: Team\n    ]\n    m: Alert [\n        m->team: Team = t\n    ]\n    d: Resolution [\n        d->project: Project = p\n        d->alert: Alert = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [{"predecessorType": "Team", "name": "team"}],
+         "rolesLeft": [],
+         "labelRight": "z"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Resolution", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    z: Assignment [\n        z->project: Project = p\n    ]\n    t: Team [\n        t->lead: User = u\n        t = z->team: Team\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->project: Project = p\n                d->alert: Alert = m\n            ]\n        }\n    ]\n    c: Retraction [\n        c->alert: Alert = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [{"predecessorType": "Team", "name": "team"}],
+         "rolesLeft": [],
+         "labelRight": "z"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Retraction", "name": "c"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+         "labelRight": "m"}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(o: Organization, u: User) {\n    p: Project [\n        p->organization: Organization = o\n    ]\n    z: Assignment [\n        z->project: Project = p\n    ]\n    t: Team [\n        t->lead: User = u\n        t = z->team: Team\n    ]\n    m: Alert [\n        m->team: Team = t\n        !E {\n            d: Resolution [\n                d->project: Project = p\n                d->alert: Alert = m\n            ]\n        }\n        !E {\n            c: Retraction [\n                c->alert: Alert = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Project", "name": "p"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft":
+         [{"predecessorType": "Organization", "name": "organization"}],
+         "labelRight": "o"}]},
+      {"unknown": {"type": "Assignment", "name": "z"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+         "labelRight": "p"}]},
+      {"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "lead"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [{"predecessorType": "Team", "name": "team"}],
+         "rolesLeft": [],
+         "labelRight": "z"}]},
+      {"unknown": {"type": "Alert", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Resolution", "name": "d"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Project", "name": "project"}],
+             "labelRight": "p"},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Retraction", "name": "c"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Alert", "name": "alert"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Organization", "name": "o"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "built": 8},
+ "description":
+ "Team alerts (jinaga-spec#165 T14 example 2, T16): an organization's projects, the user's teams, the team's assignment to the project, and the team's alerts, unless resolved for the project, unless retracted. The resolution names the project, so the alert needs it, and cut at what each condition depends on the retraction's excluding feed holds the project, the team, the alert and the retraction, without the assignment that joins the project to the team: a product. Cut at what the retraction's own paths need (`ownFeeds`, a candidate), it holds the team, the alert and the retraction, which is joined. A replica of either cut's feeds reads the results."}

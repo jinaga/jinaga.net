@@ -1,0 +1,1083 @@
+{"text":
+ "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n        !E {\n            n: Note [\n                n->message: Message = m\n                !E {\n                    x: Retract [\n                        x->note: Note = n\n                        x->queue: Queue = q\n                        !E {\n                            y: Undo [\n                                y->retract: Retract = x\n                            ]\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n} => {\n    message = m\n    queue = q\n}\n",
+ "specification":
+ {"projection":
+  {"type": "composite",
+   "components":
+   [{"type": "fact", "name": "queue", "label": "q"},
+    {"type": "fact", "name": "message", "label": "m"}]},
+  "matches":
+  [{"unknown": {"type": "Queue", "name": "q"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"}]},
+   {"unknown": {"type": "Message", "name": "m"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"},
+     {"type": "existential",
+      "matches":
+      [{"unknown": {"type": "Note", "name": "n"},
+        "conditions":
+        [{"type": "path",
+          "rolesRight": [],
+          "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+          "labelRight": "m"},
+         {"type": "existential",
+          "matches":
+          [{"unknown": {"type": "Retract", "name": "x"},
+            "conditions":
+            [{"type": "path",
+              "rolesRight": [],
+              "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+              "labelRight": "n"},
+             {"type": "path",
+              "rolesRight": [],
+              "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+              "labelRight": "q"},
+             {"type": "existential",
+              "matches":
+              [{"unknown": {"type": "Undo", "name": "y"},
+                "conditions":
+                [{"type": "path",
+                  "rolesRight": [],
+                  "rolesLeft":
+                  [{"predecessorType": "Retract", "name": "retract"}],
+                  "labelRight": "x"}]}],
+              "exists": false}]}],
+          "exists": false}]}],
+      "exists": false}]}],
+  "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["q", "m"],
+ "name": "own-paths-restored-condition",
+ "graph":
+ [{"type": "Group", "predecessors": [], "id": 0},
+  {"type": "Queue", "predecessors": [{"role": "group", "id": 0}], "id": 1},
+  {"type": "Message", "predecessors": [{"role": "group", "id": 0}], "id": 2},
+  {"type": "Note", "predecessors": [{"role": "message", "id": 2}], "id": 3},
+  {"type": "Retract",
+   "predecessors": [{"role": "note", "id": 3}, {"role": "queue", "id": 1}],
+   "id": 4},
+  {"type": "Message", "predecessors": [{"role": "group", "id": 0}], "id": 5},
+  {"type": "Note", "predecessors": [{"role": "message", "id": 5}], "id": 6},
+  {"type": "Retract",
+   "predecessors": [{"role": "note", "id": 6}, {"role": "queue", "id": 1}],
+   "id": 7},
+  {"type": "Undo", "predecessors": [{"role": "retract", "id": 7}], "id": 8}],
+ "givens": {"g": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [1, 2, 3, 4, 5, 6, 7, 8],
+   "feeds": [1, 2, 3, 4, 5, 6, 7, 8],
+   "feedFormFeeds": [1, 2, 3, 4, 5, 6, 7, 8],
+   "dependentFeeds": [1, 2, 3, 4, 5, 6, 7, 8]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": true, "dependentFeeds": true},
+  "results": [[1, 2]],
+  "reorderings":
+  [{"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        !E {\n            n: Note [\n                !E {\n                    x: Retract [\n                        !E {\n                            y: Undo [\n                                y->retract: Retract = x\n                            ]\n                        }\n                        x->queue: Queue = q\n                        x->note: Note = n\n                    ]\n                }\n                n->message: Message = m\n            ]\n        }\n        m->group: Group = g\n    ]\n} => {\n    message = m\n    queue = q\n}\n",
+    "specification":
+    {"projection":
+     {"type": "composite",
+      "components":
+      [{"type": "fact", "name": "queue", "label": "q"},
+       {"type": "fact", "name": "message", "label": "m"}]},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Retract", "name": "x"},
+               "conditions":
+               [{"type": "existential",
+                 "matches":
+                 [{"unknown": {"type": "Undo", "name": "y"},
+                   "conditions":
+                   [{"type": "path",
+                     "rolesRight": [],
+                     "rolesLeft":
+                     [{"predecessorType": "Retract", "name": "retract"}],
+                     "labelRight": "x"}]}],
+                 "exists": false},
+                {"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+                 "labelRight": "q"},
+                {"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+                 "labelRight": "n"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(g: Group) {\n    m: Message [\n        m->group: Group = g\n        !E {\n            n: Note [\n                n->message: Message = m\n                !E {\n                    x: Retract [\n                        x->note: Note = n\n                        x->queue: Queue = q\n                        !E {\n                            y: Undo [\n                                y->retract: Retract = x\n                            ]\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n    q: Queue [\n        q->group: Group = g\n    ]\n} => {\n    message = m\n    queue = q\n}\n",
+    "specification":
+    {"projection":
+     {"type": "composite",
+      "components":
+      [{"type": "fact", "name": "queue", "label": "q"},
+       {"type": "fact", "name": "message", "label": "m"}]},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"},
+            {"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Retract", "name": "x"},
+               "conditions":
+               [{"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+                 "labelRight": "n"},
+                {"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+                 "labelRight": "q"},
+                {"type": "existential",
+                 "matches":
+                 [{"unknown": {"type": "Undo", "name": "y"},
+                   "conditions":
+                   [{"type": "path",
+                     "rolesRight": [],
+                     "rolesLeft":
+                     [{"predecessorType": "Retract", "name": "retract"}],
+                     "labelRight": "x"}]}],
+                 "exists": false}]}],
+             "exists": false}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false},
+   {"text":
+    "(g: Group) {\n    m: Message [\n        !E {\n            n: Note [\n                !E {\n                    x: Retract [\n                        !E {\n                            y: Undo [\n                                y->retract: Retract = x\n                            ]\n                        }\n                        x->queue: Queue = q\n                        x->note: Note = n\n                    ]\n                }\n                n->message: Message = m\n            ]\n        }\n        m->group: Group = g\n    ]\n    q: Queue [\n        q->group: Group = g\n    ]\n} => {\n    message = m\n    queue = q\n}\n",
+    "specification":
+    {"projection":
+     {"type": "composite",
+      "components":
+      [{"type": "fact", "name": "queue", "label": "q"},
+       {"type": "fact", "name": "message", "label": "m"}]},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "existential",
+             "matches":
+             [{"unknown": {"type": "Retract", "name": "x"},
+               "conditions":
+               [{"type": "existential",
+                 "matches":
+                 [{"unknown": {"type": "Undo", "name": "y"},
+                   "conditions":
+                   [{"type": "path",
+                     "rolesRight": [],
+                     "rolesLeft":
+                     [{"predecessorType": "Retract", "name": "retract"}],
+                     "labelRight": "x"}]}],
+                 "exists": false},
+                {"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+                 "labelRight": "q"},
+                {"type": "path",
+                 "rolesRight": [],
+                 "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+                 "labelRight": "n"}]}],
+             "exists": false},
+            {"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": false,
+    "reorderOf": true,
+    "apart": false}],
+  "reached": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+  "placedFeeds":
+  [{"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n        !E {\n            n: Note [\n                n->message: Message = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n    ]\n    y: Undo [\n        y->retract: Retract = x\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"}]},
+      {"unknown": {"type": "Undo", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+         "labelRight": "x"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n        !E {\n            y: Undo [\n                y->retract: Retract = x\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Undo", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+             "labelRight": "x"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+  "ownFeeds":
+  [{"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n        !E {\n            n: Note [\n                n->message: Message = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n    ]\n    y: Undo [\n        y->retract: Retract = x\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"}]},
+      {"unknown": {"type": "Undo", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+         "labelRight": "x"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n        !E {\n            y: Undo [\n                y->retract: Retract = x\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Undo", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+             "labelRight": "x"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [1, 2, 3, 4, 5, 6, 7, 8],
+  "grantFeeds":
+  [{"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n        !E {\n            n: Note [\n                n->message: Message = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n    ]\n    y: Undo [\n        y->retract: Retract = x\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"}]},
+      {"unknown": {"type": "Undo", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+         "labelRight": "x"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n        !E {\n            y: Undo [\n                y->retract: Retract = x\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Undo", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+             "labelRight": "x"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n        !E {\n            n: Note [\n                n->message: Message = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n    ]\n    y: Undo [\n        y->retract: Retract = x\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"}]},
+      {"unknown": {"type": "Undo", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+         "labelRight": "x"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n        !E {\n            y: Undo [\n                y->retract: Retract = x\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Undo", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+             "labelRight": "x"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n        !E {\n            n: Note [\n                n->message: Message = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n    ]\n    y: Undo [\n        y->retract: Retract = x\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"}]},
+      {"unknown": {"type": "Undo", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+         "labelRight": "x"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    q: Queue [\n        q->group: Group = g\n    ]\n    m: Message [\n        m->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->note: Note = n\n        x->queue: Queue = q\n        !E {\n            y: Undo [\n                y->retract: Retract = x\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Undo", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+             "labelRight": "x"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "delivered": [1, 2, 3, 4, 5, 6, 7, 8],
+  "canonFeeds":
+  [{"text":
+    "(g: Group) {\n    m: Message [\n        m->group: Group = g\n    ]\n    q: Queue [\n        q->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    m: Message [\n        m->group: Group = g\n    ]\n    q: Queue [\n        q->group: Group = g\n        !E {\n            n: Note [\n                n->message: Message = m\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Note", "name": "n"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+             "labelRight": "m"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    m: Message [\n        m->group: Group = g\n    ]\n    q: Queue [\n        q->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->queue: Queue = q\n        x->note: Note = n\n    ]\n    y: Undo [\n        y->retract: Retract = x\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"}]},
+      {"unknown": {"type": "Undo", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+         "labelRight": "x"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    m: Message [\n        m->group: Group = g\n    ]\n    q: Queue [\n        q->group: Group = g\n    ]\n    n: Note [\n        n->message: Message = m\n    ]\n    x: Retract [\n        x->queue: Queue = q\n        x->note: Note = n\n        !E {\n            y: Undo [\n                y->retract: Retract = x\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Message", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Queue", "name": "q"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Message", "name": "message"}],
+         "labelRight": "m"}]},
+      {"unknown": {"type": "Retract", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Queue", "name": "queue"}],
+         "labelRight": "q"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Note", "name": "note"}],
+         "labelRight": "n"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Undo", "name": "y"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Retract", "name": "retract"}],
+             "labelRight": "x"}]}],
+         "exists": false}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}}],
+  "built": 7},
+ "description":
+ "A queue and a message, unless it has a note not retracted for the queue, a retraction counting unless undone (jinaga-spec#165 T16). The note's level names only the message; the retraction inside it names the queue. Cut at what the note's own paths need, counting the conditions inside it, the note's excluding feed holds the queue, and so does the undo's excluding feed, which goes on from it. A cut whose seed holds the note's level only drops the queue, and the undo's excluding feed names a queue it does not bind: not canonical. The retraction's restoring feed holds the whole feed so far either way, so without a condition inside the restoration the two cuts serve alike."}

@@ -40,6 +40,11 @@
    {"label": {"type": "A", "name": "p2"}, "conditions": []}]},
  "source": "jinaga/jinaga-spec#55, J!",
  "name": "negative-condition-before-the-join",
- "expected": {"wellFormed": true, "connected": false},
+ "expected":
+ {"wellFormed": true,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": false,
+  "bridged": true},
  "description":
  "J with a negative condition on c. The excluding feed stops at c, before x joins c's chain to u's, so it is a product. isConnected accepts it."}

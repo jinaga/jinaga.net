@@ -25,6 +25,11 @@
    {"label": {"type": "Post", "name": "p2"}, "conditions": []}]},
  "source": "jinaga-spec#55, the clause on descendants",
  "name": "two-chains-of-predecessors",
- "expected": {"wellFormed": true, "connected": false},
+ "expected":
+ {"wellFormed": true,
+  "productFree": false,
+  "givensNamedOnce": true,
+  "connected": false,
+  "bridged": true},
  "description":
  "Each given has its own chain of predecessors, and nothing joins them. No feed walks a successor, so there are none to check; the specification itself is a product."}

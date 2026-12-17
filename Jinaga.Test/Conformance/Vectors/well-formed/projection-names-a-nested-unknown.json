@@ -1,6 +1,6 @@
 {"violates": ["projected"],
  "text":
- "(p1: Employee) {\n    u1: Office [\n        u1 = p1->office: Office\n        !E {\n            e: Revoked [\n                e->revoked: Revoked = u1\n            ]\n        }\n    ]\n} => e\n",
+ "(p1: Employee) {\n    u1: Office [\n        u1 = p1->office: Office\n        !E {\n            e: Revoked [\n                e->revoked: Office = u1\n            ]\n        }\n    ]\n} => e\n",
  "specification":
  {"projection": {"type": "fact", "label": "e"},
   "matches":
@@ -16,12 +16,17 @@
         "conditions":
         [{"type": "path",
           "rolesRight": [],
-          "rolesLeft": [{"predecessorType": "Revoked", "name": "revoked"}],
+          "rolesLeft": [{"predecessorType": "Office", "name": "revoked"}],
           "labelRight": "u1"}]}],
       "exists": false}]}],
   "given": [{"label": {"type": "Employee", "name": "p1"}, "conditions": []}]},
  "source": "the theorem's Projected condition",
  "name": "projection-names-a-nested-unknown",
- "expected": {"wellFormed": false, "connected": true},
+ "expected":
+ {"wellFormed": false,
+  "productFree": true,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
  "description":
  "The projection names a match declared inside an existential condition, which is not in scope outside it."}

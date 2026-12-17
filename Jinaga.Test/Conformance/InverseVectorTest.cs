@@ -59,9 +59,12 @@ public class InverseVectorTest
     {
         var vector = ConformanceVector.Load("inverse", name);
 
-        var reduced = InverseCandidates.ReduceGivenConditions(Subject(vector));
+        KnownDisagreements.Check(name, () =>
+        {
+            var reduced = InverseCandidates.ReduceGivenConditions(Subject(vector));
 
-        reduced.ToDescriptiveString().Should().Be(Reduced(vector).ToDescriptiveString());
+            reduced.ToDescriptiveString().Should().Be(Reduced(vector).ToDescriptiveString());
+        });
     }
 
     [Theory]
@@ -94,9 +97,12 @@ public class InverseVectorTest
     {
         var vector = ConformanceVector.Load("inverse", name);
 
-        var candidates = InverseCandidates.CandidateInverses(Subject(vector));
+        KnownDisagreements.Check(name, () =>
+        {
+            var candidates = InverseCandidates.CandidateInverses(Subject(vector));
 
-        Describe(candidates).Should().Equal(Expected(vector, "reordered"));
+            Describe(candidates).Should().Equal(Expected(vector, "reordered"));
+        });
     }
 
     /// <summary>

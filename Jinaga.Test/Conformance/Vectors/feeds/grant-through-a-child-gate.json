@@ -1,0 +1,1081 @@
+{"text":
+ "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n} => {\n    docs = {\n        x: User [\n            x = u\n        ]\n        y: User [\n            y = x\n        ]\n        n: Note [\n            n->user: User = u\n            n->team: Team = t\n        ]\n        m: Member [\n            m->user: User = y\n            m->team: Team = t\n        ]\n        d: Document [\n            d->team: Team = t\n            !E {\n                del: Deleted [\n                    del->document: Document = d\n                ]\n            }\n        ]\n    } => d\n    t = t\n}\n",
+ "specification":
+ {"projection":
+  {"type": "composite",
+   "components":
+   [{"type": "fact", "name": "t", "label": "t"},
+    {"type": "specification",
+     "projection": {"type": "fact", "label": "d"},
+     "name": "docs",
+     "matches":
+     [{"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "del"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}]}]},
+  "matches":
+  [{"unknown": {"type": "Team", "name": "t"},
+    "conditions":
+    [{"type": "path",
+      "rolesRight": [],
+      "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+      "labelRight": "g"}]}],
+  "given":
+  [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+   {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+ "source": "jinaga/jinaga-spec#165",
+ "rowLabels": ["t"],
+ "name": "grant-through-a-child-gate",
+ "graph":
+ [{"type": "Group", "predecessors": [], "id": 0},
+  {"type": "User", "predecessors": [], "id": 1},
+  {"type": "Team", "predecessors": [{"role": "group", "id": 0}], "id": 2},
+  {"type": "Document", "predecessors": [{"role": "team", "id": 2}], "id": 3},
+  {"type": "Deleted", "predecessors": [{"role": "document", "id": 3}], "id": 4},
+  {"type": "Note",
+   "predecessors": [{"role": "user", "id": 1}, {"role": "team", "id": 2}],
+   "id": 6}],
+ "givens": {"u": 1, "g": 0},
+ "expected":
+ {"withholdsP": {"grantFeeds": true, "feedFormFeeds": true},
+  "withholds":
+  {"ownFeeds": true,
+   "feeds": true,
+   "feedFormFeeds": true,
+   "dependentFeeds": true},
+  "withholdSends":
+  {"ownFeeds": [2, 3, 4],
+   "feeds": [2],
+   "feedFormFeeds": [2],
+   "dependentFeeds": [2, 3, 4]},
+  "withholdPChecks": true,
+  "withholdLeak": false,
+  "withholdChecks": {"ownFeeds": true, "feeds": false, "dependentFeeds": true},
+  "results": [[2]],
+  "reorderings":
+  [{"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n} => {\n    docs = {\n        x: User [\n            x = u\n        ]\n        n: Note [\n            n->user: User = u\n            n->team: Team = t\n        ]\n        y: User [\n            y = x\n        ]\n        m: Member [\n            m->user: User = y\n            m->team: Team = t\n        ]\n        d: Document [\n            d->team: Team = t\n            !E {\n                del: Deleted [\n                    del->document: Document = d\n                ]\n            }\n        ]\n    } => d\n    t = t\n}\n",
+    "specification":
+    {"projection":
+     {"type": "composite",
+      "components":
+      [{"type": "fact", "name": "t", "label": "t"},
+       {"type": "specification",
+        "projection": {"type": "fact", "label": "d"},
+        "name": "docs",
+        "matches":
+        [{"unknown": {"type": "User", "name": "x"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [],
+            "labelRight": "u"}]},
+         {"unknown": {"type": "Note", "name": "n"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+            "labelRight": "u"},
+           {"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"}]},
+         {"unknown": {"type": "User", "name": "y"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [],
+            "labelRight": "x"}]},
+         {"unknown": {"type": "Member", "name": "m"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+            "labelRight": "y"},
+           {"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"}]},
+         {"unknown": {"type": "Document", "name": "d"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"},
+           {"type": "existential",
+            "matches":
+            [{"unknown": {"type": "Deleted", "name": "del"},
+              "conditions":
+              [{"type": "path",
+                "rolesRight": [],
+                "rolesLeft":
+                [{"predecessorType": "Document", "name": "document"}],
+                "labelRight": "d"}]}],
+            "exists": false}]}]}]},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n} => {\n    docs = {\n        n: Note [\n            n->user: User = u\n            n->team: Team = t\n        ]\n        x: User [\n            x = u\n        ]\n        y: User [\n            y = x\n        ]\n        m: Member [\n            m->user: User = y\n            m->team: Team = t\n        ]\n        d: Document [\n            d->team: Team = t\n            !E {\n                del: Deleted [\n                    del->document: Document = d\n                ]\n            }\n        ]\n    } => d\n    t = t\n}\n",
+    "specification":
+    {"projection":
+     {"type": "composite",
+      "components":
+      [{"type": "fact", "name": "t", "label": "t"},
+       {"type": "specification",
+        "projection": {"type": "fact", "label": "d"},
+        "name": "docs",
+        "matches":
+        [{"unknown": {"type": "Note", "name": "n"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+            "labelRight": "u"},
+           {"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"}]},
+         {"unknown": {"type": "User", "name": "x"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [],
+            "labelRight": "u"}]},
+         {"unknown": {"type": "User", "name": "y"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [],
+            "labelRight": "x"}]},
+         {"unknown": {"type": "Member", "name": "m"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+            "labelRight": "y"},
+           {"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"}]},
+         {"unknown": {"type": "Document", "name": "d"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"},
+           {"type": "existential",
+            "matches":
+            [{"unknown": {"type": "Deleted", "name": "del"},
+              "conditions":
+              [{"type": "path",
+                "rolesRight": [],
+                "rolesLeft":
+                [{"predecessorType": "Document", "name": "document"}],
+                "labelRight": "d"}]}],
+            "exists": false}]}]}]},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n} => {\n    docs = {\n        x: User [\n            x = u\n        ]\n        y: User [\n            y = x\n        ]\n        m: Member [\n            m->user: User = y\n            m->team: Team = t\n        ]\n        n: Note [\n            n->user: User = u\n            n->team: Team = t\n        ]\n        d: Document [\n            d->team: Team = t\n            !E {\n                del: Deleted [\n                    del->document: Document = d\n                ]\n            }\n        ]\n    } => d\n    t = t\n}\n",
+    "specification":
+    {"projection":
+     {"type": "composite",
+      "components":
+      [{"type": "fact", "name": "t", "label": "t"},
+       {"type": "specification",
+        "projection": {"type": "fact", "label": "d"},
+        "name": "docs",
+        "matches":
+        [{"unknown": {"type": "User", "name": "x"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [],
+            "labelRight": "u"}]},
+         {"unknown": {"type": "User", "name": "y"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [],
+            "labelRight": "x"}]},
+         {"unknown": {"type": "Member", "name": "m"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+            "labelRight": "y"},
+           {"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"}]},
+         {"unknown": {"type": "Note", "name": "n"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+            "labelRight": "u"},
+           {"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"}]},
+         {"unknown": {"type": "Document", "name": "d"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"},
+           {"type": "existential",
+            "matches":
+            [{"unknown": {"type": "Deleted", "name": "del"},
+              "conditions":
+              [{"type": "path",
+                "rolesRight": [],
+                "rolesLeft":
+                [{"predecessorType": "Document", "name": "document"}],
+                "labelRight": "d"}]}],
+            "exists": false}]}]}]},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": true,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n} => {\n    docs = {\n        x: User [\n            x = u\n        ]\n        y: User [\n            y = x\n        ]\n        m: Member [\n            m->user: User = y\n            m->team: Team = t\n        ]\n        d: Document [\n            d->team: Team = t\n            !E {\n                del: Deleted [\n                    del->document: Document = d\n                ]\n            }\n        ]\n        n: Note [\n            n->user: User = u\n            n->team: Team = t\n        ]\n    } => d\n    t = t\n}\n",
+    "specification":
+    {"projection":
+     {"type": "composite",
+      "components":
+      [{"type": "fact", "name": "t", "label": "t"},
+       {"type": "specification",
+        "projection": {"type": "fact", "label": "d"},
+        "name": "docs",
+        "matches":
+        [{"unknown": {"type": "User", "name": "x"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [],
+            "labelRight": "u"}]},
+         {"unknown": {"type": "User", "name": "y"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [],
+            "labelRight": "x"}]},
+         {"unknown": {"type": "Member", "name": "m"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+            "labelRight": "y"},
+           {"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"}]},
+         {"unknown": {"type": "Document", "name": "d"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"},
+           {"type": "existential",
+            "matches":
+            [{"unknown": {"type": "Deleted", "name": "del"},
+              "conditions":
+              [{"type": "path",
+                "rolesRight": [],
+                "rolesLeft":
+                [{"predecessorType": "Document", "name": "document"}],
+                "labelRight": "d"}]}],
+            "exists": false}]},
+         {"unknown": {"type": "Note", "name": "n"},
+          "conditions":
+          [{"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+            "labelRight": "u"},
+           {"type": "path",
+            "rolesRight": [],
+            "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+            "labelRight": "t"}]}]}]},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]},
+    "sameReadKeysAsWritten": false,
+    "sameReadKeys": true,
+    "reorderOf": true,
+    "apart": true}],
+  "reached": [0, 1, 2, 3, 4],
+  "placedFeeds":
+  [{"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n    d: Document [\n        d->team: Team = t\n    ]\n    del: Deleted [\n        del->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Deleted", "name": "del"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    n: Note [\n        n->user: User = u\n        n->team: Team = t\n    ]\n    m: Member [\n        m->user: User = y\n        m->team: Team = t\n    ]\n    d: Document [\n        d->team: Team = t\n        !E {\n            del: Deleted [\n                del->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "del"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "permitted": [0, 1, 2],
+  "ownFeeds":
+  [{"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n    d: Document [\n        d->team: Team = t\n    ]\n    del: Deleted [\n        del->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Deleted", "name": "del"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    n: Note [\n        n->user: User = u\n        n->team: Team = t\n    ]\n    m: Member [\n        m->user: User = y\n        m->team: Team = t\n    ]\n    d: Document [\n        d->team: Team = t\n        !E {\n            del: Deleted [\n                del->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "del"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "nestedResults": [{"row": [2], "children": [[]]}],
+  "hosted": true,
+  "grantsOutside": true,
+  "grantsBefore": true,
+  "grantSends": [2],
+  "grantFeeds":
+  [{"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    n: Note [\n        n->user: User = u\n        n->team: Team = t\n    ]\n    m: Member [\n        m->user: User = y\n        m->team: Team = t\n    ]\n    d: Document [\n        d->team: Team = t\n    ]\n    del: Deleted [\n        del->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Deleted", "name": "del"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    n: Note [\n        n->user: User = u\n        n->team: Team = t\n    ]\n    m: Member [\n        m->user: User = y\n        m->team: Team = t\n    ]\n    d: Document [\n        d->team: Team = t\n        !E {\n            del: Deleted [\n                del->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "del"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "feeds":
+  [{"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    n: Note [\n        n->user: User = u\n        n->team: Team = t\n    ]\n    m: Member [\n        m->user: User = y\n        m->team: Team = t\n    ]\n    d: Document [\n        d->team: Team = t\n    ]\n    del: Deleted [\n        del->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Deleted", "name": "del"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    n: Note [\n        n->user: User = u\n        n->team: Team = t\n    ]\n    m: Member [\n        m->user: User = y\n        m->team: Team = t\n    ]\n    d: Document [\n        d->team: Team = t\n        !E {\n            del: Deleted [\n                del->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "del"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "dependentFeeds":
+  [{"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n    d: Document [\n        d->team: Team = t\n    ]\n    del: Deleted [\n        del->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Deleted", "name": "del"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    n: Note [\n        n->user: User = u\n        n->team: Team = t\n    ]\n    m: Member [\n        m->user: User = y\n        m->team: Team = t\n    ]\n    d: Document [\n        d->team: Team = t\n        !E {\n            del: Deleted [\n                del->document: Document = d\n            ]\n        }\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "del"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "delivered": [2],
+  "canonFeeds":
+  [{"text":
+    "(g: Group) {\n    t: Team [\n        t->group: Group = g\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]}],
+     "given": [{"label": {"type": "Group", "name": "g"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    m: Member [\n        m->team: Team = t\n        m->user: User = y\n    ]\n    d: Document [\n        d->team: Team = t\n    ]\n    del: Deleted [\n        del->document: Document = d\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]},
+      {"unknown": {"type": "Deleted", "name": "del"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+         "labelRight": "d"}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}},
+   {"text":
+    "(g: Group, u: User) {\n    t: Team [\n        t->group: Group = g\n    ]\n    x: User [\n        x = u\n    ]\n    y: User [\n        y = x\n    ]\n    m: Member [\n        m->team: Team = t\n        m->user: User = y\n    ]\n    d: Document [\n        d->team: Team = t\n        !E {\n            del: Deleted [\n                del->document: Document = d\n            ]\n        }\n    ]\n    n: Note [\n        n->user: User = u\n        n->team: Team = t\n    ]\n}\n",
+    "specification":
+    {"projection": {"type": "composite", "components": []},
+     "matches":
+     [{"unknown": {"type": "Team", "name": "t"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Group", "name": "group"}],
+         "labelRight": "g"}]},
+      {"unknown": {"type": "User", "name": "x"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "u"}]},
+      {"unknown": {"type": "User", "name": "y"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [],
+         "labelRight": "x"}]},
+      {"unknown": {"type": "Member", "name": "m"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "y"}]},
+      {"unknown": {"type": "Document", "name": "d"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"},
+        {"type": "existential",
+         "matches":
+         [{"unknown": {"type": "Deleted", "name": "del"},
+           "conditions":
+           [{"type": "path",
+             "rolesRight": [],
+             "rolesLeft": [{"predecessorType": "Document", "name": "document"}],
+             "labelRight": "d"}]}],
+         "exists": false}]},
+      {"unknown": {"type": "Note", "name": "n"},
+       "conditions":
+       [{"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "User", "name": "user"}],
+         "labelRight": "u"},
+        {"type": "path",
+         "rolesRight": [],
+         "rolesLeft": [{"predecessorType": "Team", "name": "team"}],
+         "labelRight": "t"}]}],
+     "given":
+     [{"label": {"type": "Group", "name": "g"}, "conditions": []},
+      {"label": {"type": "User", "name": "u"}, "conditions": []}]}}],
+  "built": 8},
+ "description":
+ "A group's teams, and in each, its documents unless deleted, given a note and a membership of the user's on the team (jinaga-spec#165, T18b, from the review of #186). The child specification binds the user through a chain of gates, `x = u` and `y = x`, and the membership names `y`. There is a note and no membership. The membership joins the user through the chain, which the document does not reach, so it is a grant of the document, as it is when it names `u` itself: the gates are read from every level (`Specification.grantCtx`). Cut G carries it in the deletion's excluding feed and sends only the team, [2]. Reading gates from the top level alone missed the grant: the feed carried the note and the gate but not the membership, and sent the document and its deletion, [1, 2, 3, 4, 6], to a client with no membership."}

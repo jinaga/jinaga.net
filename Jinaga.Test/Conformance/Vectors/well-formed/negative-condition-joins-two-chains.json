@@ -34,6 +34,11 @@
    {"label": {"type": "A", "name": "p2"}, "conditions": []}]},
  "source": "jinaga/jinaga-spec#55, review",
  "name": "negative-condition-joins-two-chains",
- "expected": {"wellFormed": true, "connected": false},
+ "expected":
+ {"wellFormed": true,
+  "productFree": false,
+  "givensNamedOnce": true,
+  "connected": false,
+  "bridged": false},
  "description":
  "B. u joins only p1, and x only p2; the negative condition on x joins the two. The excluding feed is connected, but the filtered feed { u, x [!E { e }] } joins u and x only through its filter, so it is a product. isConnected accepts that feed, since it counts the labels a filter names as joined to its match."}

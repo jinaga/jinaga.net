@@ -67,6 +67,43 @@ public class ConformanceVector
     private static readonly string[] SpecificationFields = { "given", "matches", "projection" };
 
     /// <summary>
+    /// The <c>expected</c> fields of a well-formed vector that no test here reads. They state
+    /// oracles jinaga-spec proves and this library has not ported: <c>isProductFree</c>,
+    /// <c>givensNamedOnce</c> and <c>isBridged</c>. They are listed so that a vector loads,
+    /// and listed by name so that a later re-pin adding a field still fails loudly.
+    /// README.md points at jinaga-spec's <c>vectors/README.md</c> for what each one means.
+    /// </summary>
+    private static readonly string[] UnreadWellFormed =
+    {
+        "productFree", "givensNamedOnce", "bridged",
+    };
+
+    /// <summary>
+    /// The <c>expected</c> fields of a feeds vector that no test here reads. They state the
+    /// placement of feeds, the grants and withholding a replicator decides distribution by,
+    /// and the alternative writings of a specification -- each an algorithm this library has
+    /// not ported. Listed for the same reason as <see cref="UnreadWellFormed"/>; the check
+    /// does not descend into one, as README.md says.
+    /// </summary>
+    private static readonly string[] UnreadFeeds =
+    {
+        // Placement, and what the feeds reach, host and permit.
+        "placedFeeds", "dependentFeeds", "canonFeeds", "ownFeeds",
+        "built", "reached", "hosted", "permitted",
+        // Grants and withholding.
+        "grantFeeds", "grantSends", "grantsBefore", "grantsOutside",
+        "withholds", "withholdsP", "withholdSends", "withholdChecks",
+        "withholdPChecks", "withholdLeak",
+        // Alternative writings of the specification, and the keys each one reads.
+        "reorderings", "renamed",
+        "moved", "movedText", "movedIsReorder", "movedIsWriting",
+        "movedSameKeys", "movedSameKeysCanon", "movedSameKeysUnplaced",
+        "reordered", "reorderedText", "reorderedIsWriting",
+        "reorderedSameKeys", "reorderedSameKeysAsWritten", "reorderedSameKeysCanon",
+        "rewritten", "rewrittenText", "rewrittenIsWriting", "rewrittenSameKeysCanon",
+    };
+
+    /// <summary>
     /// The fields each kind of vector carries: the vector's own, those of its <c>expected</c>,
     /// and those of each object <c>expected</c> holds, keyed by the field that holds it with
     /// <c>[]</c> for a field holding an array of them. README.md names the test that reads
@@ -76,7 +113,8 @@ public class ConformanceVector
         ImmutableDictionary<string, Shape>.Empty
             .Add("well-formed", new Shape(
                 new[] { "name", "description", "source", "specification", "text", "violates", "expected" },
-                new[] { "wellFormed", "connected" },
+                new[] { "wellFormed", "connected" }
+                    .Concat(UnreadWellFormed).ToArray(),
                 ImmutableDictionary<string, string[]>.Empty))
             .Add("split", new Shape(
                 new[] { "name", "description", "source", "specification", "text", "expected" },
@@ -94,7 +132,8 @@ public class ConformanceVector
                     .Add("exact", new[] { "adds", "removes" })))
             .Add("feeds", new Shape(
                 new[] { "name", "description", "source", "specification", "text", "rowLabels", "givens", "graph", "expected" },
-                new[] { "feeds", "delivered", "results", "nestedResults" },
+                new[] { "feeds", "delivered", "results", "nestedResults" }
+                    .Concat(UnreadFeeds).ToArray(),
                 ImmutableDictionary<string, string[]>.Empty
                     .Add("feeds[]", Described)
                     .Add("nestedResults[]", new[] { "row", "children" })));
@@ -247,6 +286,10 @@ public class ConformanceVector
                     typeof(object),
                     json.GetProperty("field").GetString()!,
                     typeof(object));
+            case "hash":
+                // A fact's hash, which HashProjection prints as '#label', the form the
+                // vectors' text shows.
+                return new HashProjection(json.GetProperty("label").GetString()!, typeof(object));
             case "composite":
                 return new CompoundProjection(
                     json.GetProperty("components").EnumerateArray().ToImmutableDictionary(

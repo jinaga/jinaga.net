@@ -19,5 +19,10 @@
   "given": [{"label": {"type": "Employee", "name": "p1"}, "conditions": []}]},
  "source": "SpecificationParser.parseMatch: The name ... has already been used",
  "name": "unknown-shadows-an-earlier-match",
- "expected": {"wellFormed": false, "connected": true},
+ "expected":
+ {"wellFormed": false,
+  "productFree": false,
+  "givensNamedOnce": true,
+  "connected": true,
+  "bridged": true},
  "description": "Two matches declare the same label."}
