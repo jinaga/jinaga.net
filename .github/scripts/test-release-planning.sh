@@ -90,6 +90,7 @@ new_fixture() {
     cp "$scripts/versioning-lib.sh" "$scripts/plan-release.sh" \
         "$scripts/apply-release-plan.sh" "$scripts/pack-planned-packages.sh" \
         "$scripts/check-declared-versions.sh" \
+        "$scripts/commit-release.sh" "$scripts/read-release-plan.sh" \
         "$dir/.github/scripts/"
     cp "$repo_root/Directory.Build.targets" "$dir/Directory.Build.targets"
     printf '<Project>\n</Project>\n' > "$dir/Directory.Build.props"
@@ -574,6 +575,78 @@ if begin "a-preview-has-nothing-to-publish-when-nothing-changed"; then
 
     run_plan "$fixture"
     expect_refusal_naming "nothing to release" "$TAG"
+fi
+
+if begin "a-release-can-be-published-again-from-its-tag"; then
+    # The before is a release whose publish failed after its tag was pushed: the
+    # planner finds nothing changed since the tag, so no run could finish it.
+    fixture=$(new_fixture republish)
+    touch_project "$fixture" Jinaga
+    suppress "$fixture" Jinaga
+
+    run_plan "$fixture"
+    expect_plan
+    cut_plan=$plan_out
+    printf '%s\n' "$cut_plan" > "$workdir/cut-plan.txt"
+    (cd "$fixture" && bash .github/scripts/apply-release-plan.sh "$workdir/cut-plan.txt") > /dev/null
+    released=$(cd "$fixture" && bash .github/scripts/commit-release.sh "$workdir/cut-plan.txt")
+
+    if [ -n "$(git -C "$fixture" status --porcelain)" ]; then
+        fail "expected the release commit to hold every edit the plan made"
+    fi
+    run_plan "$fixture"
+    expect_refusal_naming "nothing to release" "$released"
+
+    # Work that lands after the tag is not part of the release.
+    touch_project "$fixture" Jinaga.Tool
+    if ! read_plan=$(cd "$fixture" && bash .github/scripts/read-release-plan.sh "$released" 2>&1); then
+        fail "reading the plan of $released failed: $read_plan"
+    elif [ "$read_plan" != "$cut_plan" ]; then
+        fail "the tag carries a plan other than the one it was cut from: $read_plan"
+    fi
+
+    # The tagged commit already declares the planned versions, so it is packed
+    # as it stands, with no plan applied to it.
+    git -C "$fixture" checkout -q --detach "$released"
+    packed=$workdir/republished
+    printf '%s\n' "$read_plan" > "$workdir/read-plan.txt"
+    if (cd "$fixture" && bash .github/scripts/pack-planned-packages.sh \
+            "$workdir/read-plan.txt" "$packed") > "$workdir/pack.log" 2>&1; then
+        expect_packed "$packed" Jinaga 3.0.0
+        expect_not_packed "$packed" Jinaga.Tool
+        expect_dependency "$packed/Jinaga.UnitTest.3.0.0.nupkg" Jinaga "[3.0.0]"
+    else
+        fail "packing $released again failed: $(tail -n 20 "$workdir/pack.log")"
+    fi
+
+    # A second release on the same day takes the next index.
+    git -C "$fixture" checkout -q main
+    run_plan "$fixture"
+    printf '%s\n' "$plan_out" > "$workdir/next-plan.txt"
+    (cd "$fixture" && bash .github/scripts/apply-release-plan.sh "$workdir/next-plan.txt") > /dev/null
+    next=$(cd "$fixture" && bash .github/scripts/commit-release.sh "$workdir/next-plan.txt")
+    if [ "${next%.*}" = "${released%.*}" ] && [ "${next#*.}" != 2 ]; then
+        fail "expected the second release of the day to be index 2, got $next"
+    fi
+fi
+
+if begin "a-tag-that-carries-no-plan-is-refused"; then
+    fixture=$(new_fixture no-plan)
+
+    # The arguments are a tag, and what the refusal has to say.
+    expect_unreadable() {
+        local out status
+        set +e
+        out=$(cd "$fixture" && bash .github/scripts/read-release-plan.sh "$1" 2>&1)
+        status=$?
+        set -e
+        if [ "$status" -eq 0 ] || ! printf '%s\n' "$out" | grep -qF "$2"; then
+            fail "expected $1 to be refused with \"$2\", got: $out"
+        fi
+    }
+    expect_unreadable "$TAG" "carries no release plan"
+    expect_unreadable 20260102.1 "there is no tag"
+    expect_unreadable main "not of the form"
 fi
 
 echo

@@ -65,7 +65,7 @@ tags. So `build-test.yml` runs them and nothing runs them before a push.
 ## Releasing to NuGet
 
 A release is cut by dispatching the `Release` workflow, `.github/workflows/release.yml`.
-It takes two inputs:
+It takes three inputs:
 
 - **`levels`** — an optional string of `Package=level` pairs, such as
   `Jinaga=minor Jinaga.Tool=major`. A changed package defaults to **patch**, so
@@ -73,6 +73,8 @@ It takes two inputs:
   is not a packable project, a level that is not `patch`, `minor` or `major`,
   and a level asked for a package that nothing releases are each refused by
   name.
+- **`republish`** — the tag of a release whose publish failed. See
+  [When a publish fails](#when-a-publish-fails).
 - **`dry-run`** — checked by default. A dry run prints the plan and stops,
   having written, tagged and published nothing. Uncheck it to cut the release.
 
@@ -118,9 +120,10 @@ cut or a package is pushed.
 Having planned, the workflow writes each new `<VersionPrefix>`, deletes the
 suppression file of each package releasing at major, commits, and tags the
 commit `YYYYMMDD.N`: the date it runs, with `N` one higher than the highest
-index already on that date. It pushes the commit and the tag to the branch it
-was dispatched on, creates a GitHub release for the tag with generated notes,
-and packs and publishes only the packages in the plan.
+index already on that date. It packs only the packages in the plan and logs in to
+nuget.org, and only then pushes the commit and the tag, together, to the branch
+it was dispatched on. Then it publishes the packages and creates a GitHub release
+for the tag with generated notes.
 
 The workflow is the only thing that creates a `YYYYMMDD.N` tag. The planner reads
 what changed since the latest one, so a tag made by hand publishes nothing and
@@ -134,6 +137,25 @@ and the range is visible in the `.nuspec` inside the `.nupkg` rather than in any
 project file. A preview's bound on a package the same run publishes carries that
 run's suffix, so the preview depends on previews; a bound on a package the plan
 leaves alone stays at the released version the plan gives it.
+
+### When a publish fails
+
+A run that fails before its push step leaves nothing behind. Fix the cause and
+dispatch the release again.
+
+A run that fails after it has pushed the tag cannot be planned again, because
+nothing has changed since that tag. Dispatch the workflow with `republish` set to
+the tag instead:
+
+```bash
+gh workflow run release.yml --ref main -f republish=20261217.1 -f dry-run=false
+```
+
+The tag's message carries the plan it was cut from. The workflow checks out the
+tag, packs that plan, publishes the packages that nuget.org does not have yet,
+and creates the GitHub release if it is missing. A tag that carries no plan is
+refused by `.github/scripts/read-release-plan.sh`, which covers every release cut
+before the tag carried one.
 
 ### Release Servicing Branches
 
