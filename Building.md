@@ -58,8 +58,9 @@ That suppression file is how a pull request declares an intended break. The
 release reads it as the signal to bump the project's major, and deletes it in
 the release that ships it.
 
-Both version scripts read the `YYYYMMDD.N` release tags, which a shallow clone
-lacks, so `build-test.yml` runs them and nothing runs them before a push.
+Both scripts read history a shallow clone lacks: `check-declared-versions.sh`
+reads the merge base, and `validate-package-apis.sh` the `YYYYMMDD.N` release
+tags. So `build-test.yml` runs them and nothing runs them before a push.
 
 ## Releasing to NuGet
 
@@ -120,6 +121,10 @@ commit `YYYYMMDD.N`: the date it runs, with `N` one higher than the highest
 index already on that date. It pushes the commit and the tag to the branch it
 was dispatched on, creates a GitHub release for the tag with generated notes,
 and packs and publishes only the packages in the plan.
+
+The workflow is the only thing that creates a `YYYYMMDD.N` tag. The planner reads
+what changed since the latest one, so a tag made by hand publishes nothing and
+hides every change before it from the next release.
 
 The dependency ranges reach each package through
 `.github/scripts/pack-planned-packages.sh`, the one step both feeds pack with:

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Shared helpers for the two versioning checks in build-test.yml.
+# Shared helpers for the release planner, the scripts that carry out its plan,
+# and the package API validation in build-test.yml.
 #
 # Nothing here hard-codes a project list. The packable set is read out of the
 # project files that declare it, and the validated subset out of the property
@@ -88,8 +89,6 @@ latest_release_tag() {
         || true
 }
 
-# The highest stable version of a package on nuget.org, which is the record of
-# what has shipped. Prerelease versions are excluded.
 # The highest stable version of a package on nuget.org, which is the record of
 # what has shipped. Prerelease versions are excluded.
 #

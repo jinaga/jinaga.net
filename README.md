@@ -389,16 +389,24 @@ After that, the MS SQL Server implementation will support enterprise solutions t
 
 ## Release
 
-Each packable project declares its own version as a `<VersionPrefix>` in its
-`.csproj`. See [Versioning](Building.md#versioning).
-To release a new version of the Jinaga.NET library, create a new release in the format `yyyymmdd.i`.
-For example, `20240917.1`.
-All of the packages are versioned separately.
-A package whose version has not changed is skipped on publish.
-The packages will be published to [NuGet](https://www.nuget.org/packages/Jinaga/).
+Each package is versioned separately, by the `<VersionPrefix>` in its `.csproj`.
+The `Release` workflow sets those versions, so do not edit one by hand.
+It also creates the `YYYYMMDD.N` tag and the GitHub release, and publishes the changed packages to [NuGet](https://www.nuget.org/packages/Jinaga/).
+Do not create the tag or the release yourself: that publishes nothing, and the next release would skip every change made before the tag.
 
-To accomplish this from the command line, use the following `gh` command.
+Print the plan first.
+A dry run is the default, and writes nothing.
 
-```powershell
-gh release create 20240917.1 --generate-notes
+```bash
+gh workflow run release.yml --ref main
 ```
+
+Then cut the release.
+
+```bash
+gh workflow run release.yml --ref main -f dry-run=false
+```
+
+A changed package releases as a patch unless a rule raises it.
+To ask for a higher level, add `-f levels="Jinaga=minor"` to both commands.
+See [Versioning](Building.md#versioning) and [Releasing to NuGet](Building.md#releasing-to-nuget) for the rules.
