@@ -346,7 +346,8 @@ For a specification with two givens, use the overload that takes both.
   `UploadContent` and `ReadContent` throw `InvalidOperationException` for a fact whose type is not in `options.Content`.
 - **The replicator's refusal throws `ContentRefusedException`.**
   Its `Code` is the code the replicator sent.
-  When reading, a specification the distribution rules do not share is `forbidden`, and so is an object that has not been uploaded, so a refusal does not reveal whether the object exists.
+  When reading, a specification the distribution rules do not share with you is `forbidden`, whether or not the object has been uploaded, so that refusal does not reveal whether the object exists.
+  If the rules do share it, an object that has not been uploaded yet is `not_uploaded`, and you can try again later.
 
 ## Running a Replicator
 
