@@ -555,7 +555,11 @@ namespace Jinaga
         /// </remarks>
         /// <typeparam name="TFact">The type of the fact that names the object</typeparam>
         /// <param name="fact">The fact that names the object</param>
-        /// <param name="content">The object's bytes, read as they are sent rather than buffered whole</param>
+        /// <param name="content">
+        /// The object's bytes, read as they are sent rather than buffered whole. The caller owns
+        /// this stream and disposes it: the call leaves it open, and leaves it read to the end of
+        /// the object, so that the caller can rewind it and read it again.
+        /// </param>
         /// <param name="cancellationToken">To cancel the operation</param>
         /// <exception cref="InvalidOperationException">
         /// If the fact's type was not declared to carry an object in

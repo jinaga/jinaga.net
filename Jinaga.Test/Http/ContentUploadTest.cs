@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using Jinaga.Http;
@@ -169,6 +171,82 @@ public class ContentUploadTest
         harness.Bodies.Should().HaveCount(1);
     }
 
+    /// <summary>
+    /// A refused connection is the failure <see cref="RetryConfiguration"/> exists for, so the
+    /// attempt that connects has to carry the whole object. The caller's stream is still the
+    /// only copy of it, so it has to be readable when the second attempt rewinds it.
+    /// </summary>
+    [Fact]
+    public async Task UploadContent_SendsTheWholeObjectAgain_WhenTheConnectionWasRefused()
+    {
+        var harness = GivenHarness(
+            (request, index) => index == 0
+                ? throw new HttpRequestException(
+                    "the connection was refused",
+                    new SocketException((int)SocketError.ConnectionRefused))
+                : Response(HttpStatusCode.Created, "{\"code\":\"stored\"}"),
+            new RetryConfiguration { InitialDelay = TimeSpan.FromMilliseconds(1) });
+
+        await harness.WebClient.UploadContent(
+            FactType, HashWithDelimiters, new MemoryStream(ObjectBytes), "image/jpeg", CancellationToken.None);
+
+        harness.Bodies.Should().HaveCount(2);
+        harness.Bodies[1].Should().Equal(ObjectBytes);
+    }
+
+    /// <summary>
+    /// The caller owns the stream it hands over. It opened the stream, it hashed the object
+    /// through it before saving the fact, and it may read or dispose it afterwards on its own
+    /// terms.
+    /// </summary>
+    [Fact]
+    public async Task UploadContent_LeavesTheCallersStreamOpen_WhenTheReplicatorStoresTheObject()
+    {
+        var harness = GivenHarness(Always(HttpStatusCode.Created, "{\"code\":\"stored\"}"));
+        var content = new MemoryStream(ObjectBytes);
+
+        await harness.WebClient.UploadContent(
+            FactType, HashWithDelimiters, content, "image/jpeg", CancellationToken.None);
+
+        content.CanRead.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// A refusal is the case where the caller most needs the stream: it reports the object it
+    /// could not store, or tries again against another replicator.
+    /// </summary>
+    [Fact]
+    public async Task UploadContent_LeavesTheCallersStreamOpen_WhenTheReplicatorRefusesTheObject()
+    {
+        var harness = GivenHarness(Always(HttpStatusCode.Forbidden, "{\"code\":\"forbidden\"}"));
+        var content = new MemoryStream(ObjectBytes);
+
+        Func<Task> upload = () => harness.WebClient.UploadContent(
+            FactType, HashWithDelimiters, content, "image/jpeg", CancellationToken.None);
+
+        await upload.Should().ThrowAsync<ContentRefusedException>();
+        content.CanRead.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// The request declares how many bytes it carries, counted from the position the stream held
+    /// when the call began, so a replicator reading a streamed body knows where the object ends.
+    /// Only the content that carries the stream can declare that, so this holds whatever content
+    /// the connection sends the stream through.
+    /// </summary>
+    [Fact]
+    public async Task UploadContent_DeclaresTheLengthFromThePositionTheStreamHeld()
+    {
+        var harness = GivenHarness(Always(HttpStatusCode.Created, "{\"code\":\"stored\"}"));
+        var content = new MemoryStream(ObjectBytes) { Position = 4 };
+
+        await harness.WebClient.UploadContent(
+            FactType, HashWithDelimiters, content, "image/jpeg", CancellationToken.None);
+
+        harness.ContentLengths.Should().Equal(new long?[] { ObjectBytes.Length - 4 });
+        harness.Bodies[0].Should().Equal(ObjectBytes.Skip(4));
+    }
+
     private static Func<HttpRequestMessage, int, HttpResponseMessage> Always(
         HttpStatusCode status, string body, string contentType = "application/json") =>
         (request, index) => Response(status, body, contentType);
@@ -180,15 +258,24 @@ public class ContentUploadTest
             Content = new StringContent(body, Encoding.UTF8, contentType)
         };
 
-    private static Harness GivenHarness(Func<HttpRequestMessage, int, HttpResponseMessage> respond)
+    /// <param name="retryConfiguration">
+    /// Retries are off unless a test asks for them, because a test that drives a refusal would
+    /// otherwise wait out the backoff before it saw one.
+    /// </param>
+    private static Harness GivenHarness(
+        Func<HttpRequestMessage, int, HttpResponseMessage> respond,
+        RetryConfiguration? retryConfiguration = null)
     {
         var harness = new Harness();
         harness.Handler = new FakeHttpMessageHandler((request, index) =>
         {
             if (request.Content != null)
             {
-                harness.Bodies.Add(request.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult());
+                // The length is read before the body, because reading the body buffers it and
+                // a buffered content declares the length of what it buffered.
+                harness.ContentLengths.Add(request.Content.Headers.ContentLength);
                 harness.MediaTypes.Add(request.Content.Headers.ContentType?.MediaType ?? "");
+                harness.Bodies.Add(request.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult());
             }
             return respond(request, index);
         });
@@ -203,7 +290,7 @@ public class ContentUploadTest
                 return Task.FromResult(JinagaAuthenticationState.Authenticated);
             },
             state => { },
-            new RetryConfiguration { Enabled = false });
+            retryConfiguration ?? new RetryConfiguration { Enabled = false });
         harness.WebClient = new WebClient(connection);
         return harness;
     }
@@ -215,6 +302,7 @@ public class ContentUploadTest
         public int ReauthenticateCount { get; set; }
         public List<byte[]> Bodies { get; } = new List<byte[]>();
         public List<string> MediaTypes { get; } = new List<string>();
+        public List<long?> ContentLengths { get; } = new List<long?>();
     }
 
     /// <summary>

@@ -61,7 +61,7 @@ namespace Jinaga.Http
 
         /// <summary>
         /// Puts the object of a content-bearing fact, which the replicator stores under the
-        /// fact's type and hash.
+        /// fact's type and hash. The caller owns the stream and disposes it.
         /// </summary>
         public Task UploadContent(string factType, string hash, Stream content, string mediaType, CancellationToken cancellationToken)
         {

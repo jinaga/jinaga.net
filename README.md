@@ -313,6 +313,9 @@ await j.UploadContent(photo, file);
 It streams the bytes rather than buffering them.
 If the stream can seek, it is rewound and sent again when a request has to be retried.
 
+You own the stream and dispose it, as the `using` above does.
+`UploadContent` leaves it open, whether the replicator stored the object or refused it, so you can rewind it and read it again.
+
 ### Read an Object
 
 To read an object, pass a specification that leads from a fact you hold to the fact that names the object.
