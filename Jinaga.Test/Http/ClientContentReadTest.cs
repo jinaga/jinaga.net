@@ -67,7 +67,7 @@ public class ClientContentReadTest
             select thumbnail);
 
     private static ContentRules DeclarePhoto(ContentRules rules) => rules
-        .Type<Photo>(photo => photo.contentHash, 10485760, new[] { "image/jpeg", "image/png" }, photo => photo.mediaType);
+        .Type<Photo>(photo => photo.contentHash, 10485760, photo => photo.mediaType, "image/jpeg", "image/png");
 
     /// <summary>
     /// The proof that reaches the replicator is the one a feeds request for the same
