@@ -1,0 +1,7 @@
+{
+    "provider": "photo-album-demo",
+    "issuer": "photo-album-demo",
+    "audience": "photo-album",
+    "key_id": "demo",
+    "key": "photo-album-demo-key-published-in-the-repository"
+}

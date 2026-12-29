@@ -253,6 +253,8 @@ record Album(User creator, string name) {}
 record Photo(Album album, string contentHash, string mediaType) {}
 ```
 
+The [Photo Album](Documentation/Examples/PhotoAlbum/README.md) example runs all of this against a replicator in Docker.
+
 ### Declare the Content-Bearing Types
 
 Declare each type that carries an object, with the field holding its hash and the largest object allowed in bytes.

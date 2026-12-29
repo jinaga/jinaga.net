@@ -1,0 +1,48 @@
+authorization {
+    any Jinaga.User
+    (album: Photos.Album) {
+        creator: Jinaga.User [
+            creator = album->creator: Jinaga.User
+        ]
+    } => creator
+    (membership: Photos.Album.Member) {
+        creator: Jinaga.User [
+            creator = membership->album: Photos.Album->creator: Jinaga.User
+        ]
+    } => creator
+    (photo: Photos.Photo) {
+        album: Photos.Album [
+            album = photo->album: Photos.Album
+        ]
+        membership: Photos.Album.Member [
+            membership->album: Photos.Album = album
+        ]
+        user: Jinaga.User [
+            user = membership->member: Jinaga.User
+        ]
+    } => user
+}
+
+distribution {
+    share (album: Photos.Album) {
+        photo: Photos.Photo [
+            photo->album: Photos.Album = album
+        ]
+    } => photo
+    with (album: Photos.Album) {
+        membership: Photos.Album.Member [
+            membership->album: Photos.Album = album
+        ]
+        user: Jinaga.User [
+            user = membership->member: Jinaga.User
+        ]
+    } => user
+}
+
+content {
+    Photos.Photo {
+        hash contentHash
+        maxBytes 10485760
+        mediaType field mediaType in "image/jpeg", "image/png", "image/webp"
+    }
+}

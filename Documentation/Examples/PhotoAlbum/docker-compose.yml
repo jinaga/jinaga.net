@@ -1,0 +1,15 @@
+services:
+  replicator:
+    image: jinaga/jinaga-replicator:5.0.0
+    ports:
+      # This machine only, because the demo's signing key is published in this repository.
+      - "127.0.0.1:${PHOTO_ALBUM_PORT:-8080}:8080"
+    volumes:
+      - ./policies:/var/lib/replicator/policies:ro
+      - ./authentication:/var/lib/replicator/authentication:ro
+    healthcheck:
+      # /ready answers only after the policy has loaded.
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/ready"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
