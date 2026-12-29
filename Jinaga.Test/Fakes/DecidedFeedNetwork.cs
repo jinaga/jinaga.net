@@ -63,6 +63,30 @@ namespace Jinaga.Test.Fakes
         }
 
         /// <summary>
+        /// Changes what the replicator decides about a feed it has already answered for, as it
+        /// does once a fact grants the caller access. The feed keeps its place in the list, so
+        /// later declarations answer with the same feed and the new decision.
+        /// </summary>
+        public void Redecide(string feed, DistributionDecision decision, DistributionDenialCode? code = null)
+        {
+            lock (gate)
+            {
+                int index = decisions.FindIndex(decision_ => decision_.Feed == feed);
+                if (index < 0)
+                {
+                    throw new InvalidOperationException($"No decision has been declared for {feed}.");
+                }
+                decisions[index] = new FeedDecision
+                {
+                    Feed = feed,
+                    Decision = decision,
+                    Code = code,
+                    Reason = $"Fake network: {decision}."
+                };
+            }
+        }
+
+        /// <summary>
         /// Every stream opened on this feed reports the error rather than staying open, as a
         /// replicator that refuses the connection does.
         /// </summary>
