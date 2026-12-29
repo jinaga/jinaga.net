@@ -1,14 +1,34 @@
-﻿using Jinaga.Storage;
+﻿using Jinaga.Facts;
+using Jinaga.Serialization;
+using Jinaga.Services;
+using Jinaga.Storage;
 using Jinaga.Test.Fakes;
 using Jinaga.Test.Model;
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Xunit.Abstractions;
 
 namespace Jinaga.Test.Observers;
 public class SubscribeFromNetworkTest
 {
+    /// <summary>
+    /// Every wait on <see cref="IObserver.Loaded"/> is bounded, so a load that never
+    /// completes fails the test rather than hanging the run.
+    /// </summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// The offices of a company, which the fake declares as whatever feeds the test chose.
+    /// </summary>
+    private static readonly Specification<Company, Office> OfficesInCompany = Given<Company>.Match((company, facts) =>
+        from office in facts.OfType<Office>()
+        where office.company == company
+        select office
+    );
+
     private ITestOutputHelper output;
 
     public SubscribeFromNetworkTest(ITestOutputHelper output)
@@ -136,10 +156,222 @@ public class SubscribeFromNetworkTest
         }
     }
 
-    private static JinagaClient GivenJinagaClient(FakeNetwork network)
+    [Fact]
+    public async Task Subscribe_FeedTheReplicatorPermitsOnlyWhileAConditionHolds_Loads()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        try
+        {
+            // The replicator holds the stream open and sends nothing, because a later fact
+            // can grant access. There is no first response to wait for.
+            await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+            await observer.Loaded.WaitAsync(Patience);
+        }
+        finally
+        {
+            observer.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task Subscribe_FactDeliveredOnAPendingFeedAfterTheLoad_ReachesTheAddedHandler()
+    {
+        var contoso = new Company("contoso");
+        var dallas = new City("Dallas");
+        var dallasOffice = new Office(contoso, dallas);
+
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+        network.ResponseGraph = GraphOf(contoso, dallas, dallasOffice);
+
+        var j = GivenJinagaClient(network);
+        var added = new TaskCompletionSource<Office>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var observer = j.Subscribe(OfficesInCompany, contoso, office => added.TrySetResult(office));
+
+        try
+        {
+            await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+            await observer.Loaded.WaitAsync(Patience);
+            int declarations = network.FeedsCallCount;
+
+            // The same stream, still open, delivers the fact a later grant made readable.
+            await network.Deliver("offices", ImmutableList.Create(ReferenceOf(dallasOffice)), "bookmark-1");
+
+            (await added.Task.WaitAsync(Patience)).Should().Be(dallasOffice);
+            // No second declaration: the stream the load passed over is the one that delivered.
+            network.FeedsCallCount.Should().Be(declarations);
+        }
+        finally
+        {
+            observer.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task Subscribe_AuthorizedFeedBesideAPendingOne_LoadsOnTheAuthorizedFeedsFirstResponse()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized)
+            .Declare("photos", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        try
+        {
+            await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+            await network.StreamsOpenedOn("photos", 1).WaitAsync(Patience);
+
+            // The authorized feed has not answered, so the load is still waiting on it.
+            observer.Loaded.IsCompleted.Should().BeFalse();
+
+            await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+
+            await observer.Loaded.WaitAsync(Patience);
+        }
+        finally
+        {
+            observer.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task Subscribe_ErrorOnAPendingFeedBeforeItsFirstResponse_LeavesTheLoadAndOpensTheStreamAgain()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized)
+            .Declare("photos", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        try
+        {
+            await network.StreamsOpenedOn("photos", 1).WaitAsync(Patience);
+
+            // Neither feed has answered, so the load is still waiting.
+            observer.Loaded.IsCompleted.Should().BeFalse();
+            network.Fail("photos", new InvalidOperationException("Simulated dropped connection"));
+
+            // A stream nobody waits for has nobody to fault, so the error takes the path a
+            // later error takes: the stream is opened again.
+            await network.StreamsOpenedOn("photos", 2).WaitAsync(Patience);
+
+            await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+            await observer.Loaded.WaitAsync(Patience);
+        }
+        finally
+        {
+            observer.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task Subscribe_ErrorOnAnAuthorizedFeedBeforeItsFirstResponse_FaultsTheLoad()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+        network.FailEveryStreamOn("offices", new InvalidOperationException("Simulated refusal"));
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        try
+        {
+            Func<Task> load = () => observer.Loaded.WaitAsync(Patience);
+            await load.Should().ThrowAsync<InvalidOperationException>()
+                .WithMessage("Simulated refusal");
+        }
+        finally
+        {
+            observer.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task Stop_ClosesThePendingFeedsStream()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        await observer.Loaded.WaitAsync(Patience);
+
+        var stream = network.StreamsOn("offices").Should().ContainSingle().Subject;
+        stream.CancellationToken.IsCancellationRequested.Should().BeFalse();
+
+        observer.Stop();
+
+        stream.CancellationToken.IsCancellationRequested.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Subscribe_ReportsEachDecisionOnceForTheCall()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized)
+            .Declare("photos", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var diagnostics = new List<DistributionDiagnostic>();
+        j.OnDistributionDiagnostic += diagnostic =>
+        {
+            lock (diagnostics)
+            {
+                diagnostics.Add(diagnostic);
+            }
+        };
+
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        try
+        {
+            await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+            await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+            await observer.Loaded.WaitAsync(Patience);
+
+            lock (diagnostics)
+            {
+                diagnostics.Select(diagnostic => (diagnostic.Feed, diagnostic.Decision))
+                    .Should().Equal(
+                        ("offices", DistributionDecision.Authorized),
+                        ("photos", DistributionDecision.Reactive));
+            }
+        }
+        finally
+        {
+            observer.Stop();
+        }
+    }
+
+    private static JinagaClient GivenJinagaClient(INetwork network)
     {
         var options = new JinagaClientOptions();
         return new JinagaClient(new MemoryStore(), network, [], NullLoggerFactory.Instance, options);
+    }
+
+    private static FactGraph GraphOf(params object[] facts)
+    {
+        var collector = new Collector(SerializerCache.Empty, new ConditionalWeakTable<object, FactGraph>());
+        foreach (var fact in facts)
+        {
+            collector.Serialize(fact);
+        }
+        return collector.Graph;
+    }
+
+    private static FactReference ReferenceOf(object fact)
+    {
+        var collector = new Collector(SerializerCache.Empty, new ConditionalWeakTable<object, FactGraph>());
+        return collector.Serialize(fact);
     }
 
     private class OfficeViewModel

@@ -55,10 +55,23 @@ namespace Jinaga.Managers
             return Interlocked.Decrement(ref refCount) == 0;
         }
 
-        public async Task Start()
+        /// <summary>
+        /// Opens the feed's stream, and waits for its first response when one is expected.
+        /// </summary>
+        /// <param name="waitForFirstResponse">
+        /// Whether a first response is expected. A replicator that permits a feed only while a
+        /// condition holds answers the declaration, then holds the stream open and sends
+        /// nothing until a fact satisfies the condition, so that stream has no first response
+        /// to wait for. It also has nobody to fault: an error before its first response takes
+        /// the path a later error takes, reconnecting with backoff and declaring the feed again
+        /// if the replicator has forgotten it.
+        /// </param>
+        public async Task Start(bool waitForFirstResponse = true)
         {
             bookmark = await store.LoadBookmark(feed);
-            resolved = false;
+            // A stream whose first response nobody waits for starts out resolved, so that both
+            // its first response and an error on it take the paths a later one takes.
+            resolved = !waitForFirstResponse;
 
             taskCompletionSource = new TaskCompletionSource<bool>();
 
@@ -83,7 +96,10 @@ namespace Jinaga.Managers
             }, null, TimeSpan.Zero, TimeSpan.FromMinutes(4));
 
             // Wait for the connection to be established.
-            await taskCompletionSource.Task.ConfigureAwait(false);
+            if (waitForFirstResponse)
+            {
+                await taskCompletionSource.Task.ConfigureAwait(false);
+            }
         }
 
         public void Stop()
