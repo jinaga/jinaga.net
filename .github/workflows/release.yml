@@ -2,14 +2,22 @@ name: "Release"
 
 # A release is one decision, taken here. plan-release.sh derives each package's
 # new version from what changed since the latest release tag and the levels this
-# dispatch asked for; this workflow writes them, tags the commit, creates the
-# GitHub release, and publishes only the packages in the plan. A pull request
+# dispatch asked for; this workflow writes them, tags the commit, publishes only
+# the packages in the plan, and creates the GitHub release. A pull request
 # writes no version, and check-declared-versions.sh refuses one that does.
+#
+# A release whose publish failed is finished by dispatching again with republish
+# set to its tag, because planning again would find nothing changed since it.
 on:
   workflow_dispatch:
     inputs:
       levels:
         description: 'Optional Package=level pairs, such as "Jinaga=minor Jinaga.Tool=major". A changed package defaults to patch.'
+        required: false
+        default: ''
+        type: string
+      republish:
+        description: 'Optional tag of a release whose publish failed, such as 20261217.1. Publishes that release again instead of cutting a new one.'
         required: false
         default: ''
         type: string
@@ -40,6 +48,7 @@ jobs:
 
     env:
       LEVELS: ${{ inputs.levels }}
+      REPUBLISH: ${{ inputs.republish }}
       DRY_RUN: ${{ inputs['dry-run'] }}
 
     steps:
@@ -61,53 +70,53 @@ jobs:
           8.0.x
           10.0.x
 
-    # Every refusal lives in the planner, so a plan that breaks a rule stops the
-    # release before anything has been written, tagged or published.
+    # Every refusal lives in these two scripts, so a plan that breaks a rule, or a
+    # tag that carries no plan, stops the run before anything has been written,
+    # tagged or published.
     - name: Plan the release
+      if: env.REPUBLISH == ''
       run: |
         bash .github/scripts/plan-release.sh "$LEVELS" > "$PLAN_FILE"
         echo "Release plan:"
         cat "$PLAN_FILE"
 
+    # The tag carries the plan it was cut from. The commit it names already holds
+    # the planned versions, so this path writes, commits and tags nothing.
+    - name: Read the plan of the release to publish again
+      if: env.REPUBLISH != ''
+      run: |
+        if [ -n "$LEVELS" ]; then
+          echo "levels has no meaning with republish: the tag already carries its plan." >&2
+          exit 1
+        fi
+        bash .github/scripts/read-release-plan.sh "$REPUBLISH" > "$PLAN_FILE"
+        echo "Plan of $REPUBLISH:"
+        cat "$PLAN_FILE"
+        git checkout --quiet --detach "refs/tags/$REPUBLISH"
+        echo "RELEASE_TAG=$REPUBLISH" >> "$GITHUB_ENV"
+
     - name: Dry run, stopping here
       if: env.DRY_RUN == 'true'
       run: |
         echo "This was a dry run. Nothing was written, tagged, released or published."
-        echo "Dispatch again with dry-run unchecked to cut the release above."
+        echo "Dispatch again with dry-run unchecked to carry out the plan above."
 
     - name: Write the plan
-      if: env.DRY_RUN != 'true'
+      if: env.DRY_RUN != 'true' && env.REPUBLISH == ''
       run: bash .github/scripts/apply-release-plan.sh "$PLAN_FILE"
 
-    - name: Commit, tag, and create the release
-      if: env.DRY_RUN != 'true'
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    # In this checkout alone. The commit comes before the pack so that each
+    # package records the commit it was released from, and the push comes after
+    # it, so a release that does not pack leaves nothing behind.
+    - name: Commit and tag
+      if: env.DRY_RUN != 'true' && env.REPUBLISH == ''
       run: |
         set -euo pipefail
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-        day=$(date -u +%Y%m%d)
-        # N is one higher than the highest index already on this date, or 1.
-        highest=$(git tag --list "$day.*" \
-            | grep -E '^[0-9]{8}\.[0-9]+$' \
-            | sed "s/^$day\.//" \
-            | sort -n \
-            | tail -n 1 || true)
-        tag="$day.$(( ${highest:-0} + 1 ))"
+        tag=$(bash .github/scripts/commit-release.sh "$PLAN_FILE")
         echo "Releasing as $tag."
-
-        # --update stages the version edits and the deleted suppression files,
-        # and nothing else.
-        git add --update
-        git commit -m "Release $tag"
-        git tag "$tag"
-        # The branch this was dispatched on, so a servicing release lands on its
-        # own vx.y branch.
-        git push origin "HEAD:$GITHUB_REF_NAME"
-        git push origin "refs/tags/$tag"
-        gh release create "$tag" --generate-notes
+        echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
 
     - name: Restore dependencies
       if: env.DRY_RUN != 'true'
@@ -121,8 +130,9 @@ jobs:
 
     # Trusted publishing: exchange a GitHub OIDC token for an API key that is
     # valid for one hour and usable once. Requires a policy on nuget.org naming
-    # this repository and this workflow file. Keep this step next to the push;
-    # the key expires an hour after it is issued.
+    # this repository and this workflow file. Keep this step just before the
+    # pushes: the key expires an hour after it is issued, and a refused login
+    # stops the release before the tag leaves this checkout.
     - name: NuGet login
       if: env.DRY_RUN != 'true'
       uses: NuGet/login@v1
@@ -130,6 +140,25 @@ jobs:
       with:
         user: michaellperry
 
+    # Both refs or neither, on the branch this was dispatched on, so a servicing
+    # release lands on its own branch.
+    - name: Push the commit and the tag
+      if: env.DRY_RUN != 'true' && env.REPUBLISH == ''
+      run: git push --atomic origin "HEAD:$GITHUB_REF_NAME" "refs/tags/$RELEASE_TAG"
+
+    # From here on the tag is public. If a step below fails, dispatch again with
+    # republish set to the tag; what already reached the feed is skipped.
     - name: Publish NuGet packages
       if: env.DRY_RUN != 'true'
       run: dotnet nuget push ./packages/*.nupkg ./packages/*.snupkg -k ${{ steps.nuget-login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json --skip-duplicate
+
+    - name: Create the GitHub release
+      if: env.DRY_RUN != 'true'
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+          echo "The GitHub release $RELEASE_TAG already exists."
+        else
+          gh release create "$RELEASE_TAG" --verify-tag --generate-notes
+        fi
