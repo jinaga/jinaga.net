@@ -29,9 +29,21 @@ namespace Jinaga.Observers
                 await ReadFromStore(cancellationToken).ConfigureAwait(false));
             loadedTask = Task.Run(async () =>
             {
-                bool cached = await cachedTask.ConfigureAwait(false);
-                await FetchFromNetwork(cached, keepAlive, cancellationToken).ConfigureAwait(false);
+                // The record of an earlier load is read before the fetch records this
+                // one, so Cached reports the state the observer started in.
+                await cachedTask.ConfigureAwait(false);
+                await FetchFromNetwork(keepAlive, cancellationToken).ConfigureAwait(false);
             });
+        }
+
+        /// <summary>
+        /// Whether a load of this specification and given has completed on this store
+        /// before, which is what the store's most-recently-used date records.
+        /// </summary>
+        protected override async Task<bool> HasLoadedBefore()
+        {
+            DateTime? mruDate = await factManager.GetMruDate(specificationHash).ConfigureAwait(false);
+            return mruDate != null;
         }
 
         public override async Task Refresh(CancellationToken? cancellationToken = null)
@@ -43,46 +55,55 @@ namespace Jinaga.Observers
             
             if (cancellationToken != null)
             {
-                await FetchFromNetwork(true, false, cancellationToken.Value).ConfigureAwait(false);
+                await FetchFromNetwork(false, cancellationToken.Value).ConfigureAwait(false);
             }
             else
             {
                 using var source = new CancellationTokenSource();
-                await FetchFromNetwork(true, false, source.Token).ConfigureAwait(false);
+                await FetchFromNetwork(false, source.Token).ConfigureAwait(false);
             }
         }
 
-        private async Task FetchFromNetwork(bool cached, bool keepAlive, CancellationToken cancellationToken)
+        /// <summary>
+        /// Fetches from the replicator and records the load, so that the next observer of
+        /// this specification and given reports <see cref="IObserver.Cached"/> as true.
+        /// </summary>
+        /// <remarks>
+        /// The store has already been read, by <see cref="ObserverLocal.ReadFromStore"/>,
+        /// and the inverse listeners it registered deliver whatever the fetch saves, so
+        /// there is nothing to read again here.
+        ///
+        /// The load is recorded only when the replicator answered every feed
+        /// <see cref="DistributionDecision.Authorized"/>. A feed answered
+        /// <see cref="DistributionDecision.Reactive"/> or
+        /// <see cref="DistributionDecision.Denied"/> sent none of its facts, so an empty
+        /// result behind one is not this specification's answer. A fetch that faults
+        /// records nothing either, so the next load reports false.
+        /// </remarks>
+        private async Task FetchFromNetwork(bool keepAlive, CancellationToken cancellationToken)
         {
-            if (!cached)
+            bool allAuthorized = await Fetch(cancellationToken, keepAlive).ConfigureAwait(false);
+            if (allAuthorized)
             {
-                // Fetch from the network first,
-                // then read from local storage.
-                await Fetch(cancellationToken, keepAlive).ConfigureAwait(false);
-                await Read(cancellationToken).ConfigureAwait(false);
+                await factManager.SetMruDate(specificationHash, DateTime.UtcNow).ConfigureAwait(false);
             }
-            else
-            {
-                // Already read from local storage.
-                // Fetch from the network to update the cache.
-                await Fetch(cancellationToken, keepAlive).ConfigureAwait(false);
-            }
-            await factManager.SetMruDate(specificationHash, DateTime.UtcNow).ConfigureAwait(false);
         }
 
-        private async Task Fetch(CancellationToken cancellationToken, bool keepAlive)
+        /// <returns>Whether the replicator answered every feed authorized</returns>
+        private async Task<bool> Fetch(CancellationToken cancellationToken, bool keepAlive)
         {
             if (keepAlive)
             {
-                var feeds = await factManager.Subscribe(givenTuple, specification, cancellationToken);
+                var (feeds, allAuthorized) = await factManager.Subscribe(givenTuple, specification, cancellationToken);
                 lock (this)
                 {
                     this.feeds = feeds;
                 }
+                return allAuthorized;
             }
             else
             {
-                await factManager.Fetch(givenTuple, specification, DistributionOperation.Watch, cancellationToken);
+                return await factManager.Fetch(givenTuple, specification, DistributionOperation.Watch, cancellationToken);
             }
         }
     }

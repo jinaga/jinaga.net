@@ -434,7 +434,8 @@ namespace Jinaga.Managers
             additions.Add(reference);
         }
 
-        public async Task Fetch(FactReferenceTuple givenTuple, Specification specification, DistributionOperation operation, Action<DistributionDiagnostic>? collectDiagnostic, bool throwOnStructuralDenial, CancellationToken cancellationToken)
+        /// <returns>Whether the replicator answered every feed of the specification authorized</returns>
+        public async Task<bool> Fetch(FactReferenceTuple givenTuple, Specification specification, DistributionOperation operation, Action<DistributionDiagnostic>? collectDiagnostic, bool throwOnStructuralDenial, CancellationToken cancellationToken)
         {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             SetLoadStatus(true, null);
@@ -450,8 +451,7 @@ namespace Jinaga.Managers
             {
                 try
                 {
-                    await FetchInternal(givenTuple, specification, operation, report, throwOnStructuralDenial, stopwatch, cancellationToken).ConfigureAwait(false);
-                    return;
+                    return await FetchInternal(givenTuple, specification, operation, report, throwOnStructuralDenial, stopwatch, cancellationToken).ConfigureAwait(false);
                 }
                 catch (DistributionDeniedException ex)
                 {
@@ -478,7 +478,8 @@ namespace Jinaga.Managers
             }
         }
 
-        private async Task FetchInternal(FactReferenceTuple givenTuple, Specification specification, DistributionOperation operation, Action<Specification, ImmutableList<FeedDecision>> report, bool throwOnStructuralDenial, Stopwatch stopwatch, CancellationToken cancellationToken)
+        /// <returns>Whether the replicator answered every feed of the specification authorized</returns>
+        private async Task<bool> FetchInternal(FactReferenceTuple givenTuple, Specification specification, DistributionOperation operation, Action<Specification, ImmutableList<FeedDecision>> report, bool throwOnStructuralDenial, Stopwatch stopwatch, CancellationToken cancellationToken)
         {
             var reducedSpecification = specification.Reduce();
             var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken).ConfigureAwait(false);
@@ -512,6 +513,7 @@ namespace Jinaga.Managers
                 await Task.WhenAll(tasks).ConfigureAwait(false);
                 logger.LogInformation("Fetch completed after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
                 SetLoadStatus(false, null);
+                return AllAuthorized(decisions);
             }
             catch
             {
@@ -521,7 +523,8 @@ namespace Jinaga.Managers
             }
         }
 
-        public async Task<ImmutableList<string>> Subscribe(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
+        /// <returns>The feeds subscribed to, and whether the replicator answered every one authorized</returns>
+        public async Task<(ImmutableList<string> feeds, bool allAuthorized)> Subscribe(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
         {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -554,7 +557,8 @@ namespace Jinaga.Managers
             }
         }
 
-        private async Task<ImmutableList<string>> SubscribeInternal(FactReferenceTuple givenTuple, Specification specification, Action<Specification, ImmutableList<FeedDecision>> report, Stopwatch stopwatch, CancellationToken cancellationToken)
+        /// <returns>The feeds subscribed to, and whether the replicator answered every one authorized</returns>
+        private async Task<(ImmutableList<string> feeds, bool allAuthorized)> SubscribeInternal(FactReferenceTuple givenTuple, Specification specification, Action<Specification, ImmutableList<FeedDecision>> report, Stopwatch stopwatch, CancellationToken cancellationToken)
         {
             var reducedSpecification = specification.Reduce();
             var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken).ConfigureAwait(false);
@@ -610,7 +614,18 @@ namespace Jinaga.Managers
                 this.Unsubscribe(feeds);
                 throw e;
             }
-            return feeds;
+            return (feeds, AllAuthorized(decisions));
+        }
+
+        /// <summary>
+        /// Whether the replicator answered every feed of a specification
+        /// <see cref="DistributionDecision.Authorized"/>, so that the facts it sent are
+        /// the whole of what this user may read. A feed answered anything else sent none
+        /// of its facts, so an empty result behind one is not the specification's answer.
+        /// </summary>
+        private static bool AllAuthorized(ImmutableList<FeedDecision> decisions)
+        {
+            return decisions.All(decision => decision.Decision == DistributionDecision.Authorized);
         }
 
         public void Unsubscribe(ImmutableList<string> feeds)

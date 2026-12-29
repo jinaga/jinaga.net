@@ -89,25 +89,33 @@ namespace Jinaga.Observers
             return cachedTask ?? Task.CompletedTask;
         }
 
+        /// <summary>
+        /// Whether a load of this specification and given has completed on this store
+        /// before. An observer with nothing to load answers the question from the store
+        /// alone, so this is true for one.
+        /// </summary>
+        protected virtual Task<bool> HasLoadedBefore()
+        {
+            return Task.FromResult(true);
+        }
+
+        /// <summary>
+        /// Reads the rows the store holds now, and reports whether a load of this
+        /// specification and given has completed on this store before.
+        /// </summary>
+        /// <remarks>
+        /// The record of an earlier load is read before the rows, because the rows are
+        /// read either way: the store is what presents local data quickly, even for a
+        /// specification this device has never loaded. The record is read before the
+        /// fetch writes it, so a first load reports false and the next one true.
+        /// </remarks>
         protected async Task<bool> ReadFromStore(CancellationToken cancellationToken)
         {
-            // Always read from local store first.
-            // This has the positive effect of presenting local data quickly
-            // even when the specification is different.
-
-            // Perhaps we can search the MRU for related specifications.
-            // Or perhaps we can apply a timeout downstream to load from
-            // local storage after expired or error.
-
-            //DateTime? mruDate = await factManager.GetMruDate(specificationHash).ConfigureAwait(false);
-            //if (mruDate == null)
-            //{
-            //    return false;
-            //}
+            bool loadedBefore = await HasLoadedBefore().ConfigureAwait(false);
 
             // Read from local storage.
             await Read(cancellationToken).ConfigureAwait(false);
-            return true;
+            return loadedBefore;
         }
 
         public void OnAdded(FactReferenceTuple anchor, string path, Func<object, Task<Func<Task>>> added)
