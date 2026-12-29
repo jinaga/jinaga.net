@@ -87,8 +87,9 @@ on `pull_request` with no `branches:` filter, so every layer of a stack gets
 check runs from its own pull request event. It also has `workflow_dispatch` as
 the escape hatch for a stacked pull request whose checks never fired.
 
-Three workflows live in `.github/workflows/`, and the other two (`nuget.yml`,
-`release.yml`) are release and publish jobs that do not gate a pull request.
+Four workflows live in `.github/workflows/`, and the other three do not gate a
+pull request: `nuget.yml` and `release.yml` are release and publish jobs, and
+`strip-ready-on-close.yml` tidies issue labels.
 Address the workflow by this file name rather than by a display name.
 
 ## After the pull request

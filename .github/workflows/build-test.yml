@@ -21,9 +21,9 @@ jobs:
       with:
         fetch-depth: "0"
 
-    # Both version scripts read the release tags, which the checkout above
-    # brings with fetch-depth 0 and a shallow clone lacks. That is why they run
-    # here and not before a push.
+    # This reads the merge base, and the API validation below reads the release
+    # tags. The checkout above brings both with fetch-depth 0 and a shallow clone
+    # lacks them, which is why the two run here and not before a push.
     - name: Check declared versions
       run: bash .github/scripts/check-declared-versions.sh
 

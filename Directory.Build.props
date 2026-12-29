@@ -2,9 +2,9 @@
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!--
     Versions are declared per packable project as <VersionPrefix>. Nothing here
-    derives a version from git history, so a shallow clone builds. This file is
-    kept, though it carries no properties, so that MSBuild stops searching for a
-    Directory.Build.props above the repository root.
+    derives a version from git history, so a shallow clone builds. This file
+    carries only the package validation properties below, and it also stops
+    MSBuild searching for a Directory.Build.props above the repository root.
   -->
   <!--
     .github/scripts/validate-package-apis.sh derives a baseline version per
