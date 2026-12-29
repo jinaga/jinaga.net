@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
+<Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:Jinaga.ContentRules.Type``1(System.Linq.Expressions.Expression{System.Func{``0,System.String}},System.Int64,System.Collections.Generic.IEnumerable{System.String},System.Linq.Expressions.Expression{System.Func{``0,System.String}})</Target>
+    <Left>lib/netstandard2.1/Jinaga.dll</Left>
+    <Right>lib/netstandard2.1/Jinaga.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+</Suppressions>

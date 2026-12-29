@@ -33,8 +33,7 @@ public class ToolEndToEndTest
             Photos.Photo {
                 hash contentHash
                 maxBytes 10485760
-                mediaTypes "image/jpeg", "image/png", "image/webp"
-                mediaType mediaType
+                mediaType field mediaType in "image/jpeg", "image/png", "image/webp"
             }
         }
         """;

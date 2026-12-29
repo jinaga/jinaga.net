@@ -48,6 +48,6 @@ public static class JinagaConfig
         .Type<Photo>(
             photo => photo.contentHash,
             10485760,
-            new[] { "image/jpeg", "image/png", "image/webp" },
-            photo => photo.mediaType);
+            photo => photo.mediaType,
+            "image/jpeg", "image/png", "image/webp");
 }

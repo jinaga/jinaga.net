@@ -255,7 +255,16 @@ record Photo(Album album, string contentHash, string mediaType) {}
 
 ### Declare the Content-Bearing Types
 
-Declare each type that carries an object, with the field holding its hash, the largest object allowed in bytes, the media types allowed, and optionally the field holding its media type.
+Declare each type that carries an object, with the field holding its hash and the largest object allowed in bytes.
+State the media type in one of four ways, one overload each:
+
+| Declaration | The object's media type | Which facts are admitted |
+|---|---|---|
+| `.Type<Blob>(blob => blob.contentHash, 1024)` | `application/octet-stream` | any |
+| `.Type<Report>(report => report.contentHash, 1048576, "application/pdf")` | that constant | any |
+| `.Type<Attachment>(attachment => attachment.contentHash, 52428800, attachment => attachment.mediaType)` | the fact's field | any whose field holds a well-formed media type |
+| `.Type<Photo>(photo => photo.contentHash, 10485760, photo => photo.mediaType, "image/jpeg", "image/png")` | the fact's field | those whose field holds one of the listed types |
+
 Declare them once, in `JinagaConfig`, and give the same builder to the client:
 
 ```C#
@@ -267,8 +276,8 @@ public static class JinagaConfig
         .Type<Photo>(
             photo => photo.contentHash,
             10485760,
-            new[] { "image/jpeg", "image/png" },
-            photo => photo.mediaType);
+            photo => photo.mediaType,
+            "image/jpeg", "image/png");
 }
 ```
 
@@ -283,6 +292,8 @@ var j = JinagaClient.Create(options =>
 `Jinaga.Tool` reads `JinagaConfig.Content`.
 `print content` prints the content section of the policy, and `print policy` and `deploy policy` add it after the purge section.
 A media type must be a plain `type/subtype`, such as `image/jpeg`: a wildcard or a parameter throws `ArgumentException` where the declaration is built, because the replicator would refuse the policy.
+So does listing the same media type twice.
+The list overload takes two media types and any number after them, so a list of one, which the constant form states better, and an empty list, which admits nothing, do not compile.
 
 ### Upload an Object
 

@@ -587,20 +587,17 @@ namespace Jinaga
         }
 
         /// <summary>
-        /// The media type to send an object as: what the declared field holds, else
-        /// <see cref="ContentResult.UnknownMediaType"/>.
+        /// The media type to send an object as, which the declaration's own media-type value
+        /// resolves: the constant it states, what the field it names holds, or
+        /// <see cref="ContentResult.UnknownMediaType"/> where it states neither.
         /// </summary>
         private static string MediaTypeOf(FactGraph graph, Facts.FactReference reference, ContentDeclaration declaration)
         {
-            if (declaration.MediaTypeField == null)
-            {
-                return ContentResult.UnknownMediaType;
-            }
-
-            var value = graph.GetFact(reference).GetFieldValue(declaration.MediaTypeField);
-            return value is Facts.FieldValueString text && !string.IsNullOrEmpty(text.StringValue)
-                ? text.StringValue
-                : ContentResult.UnknownMediaType;
+            var fact = graph.GetFact(reference);
+            return declaration.MediaType.Resolve(fieldName =>
+                fact.GetFieldValue(fieldName) is Facts.FieldValueString text
+                    ? text.StringValue
+                    : null);
         }
 
         /// <summary>

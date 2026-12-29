@@ -33,13 +33,21 @@ public class ClientContentUploadTest
     /// thumbnail undeclared so that one client can show both answers.
     /// </summary>
     private static ContentRules DeclarePhoto(ContentRules rules) => rules
-        .Type<Photo>(photo => photo.contentHash, 10485760, new[] { "image/jpeg", "image/png" }, photo => photo.mediaType);
+        .Type<Photo>(photo => photo.contentHash, 10485760, photo => photo.mediaType, "image/jpeg", "image/png");
 
     /// <summary>
-    /// Declares the thumbnail with no media type field, which is the case that sends the default.
+    /// Declares the thumbnail stating no media type, which is the case that sends the default.
     /// </summary>
     private static ContentRules DeclareThumbnail(ContentRules rules) => rules
-        .Type<Thumbnail>(thumbnail => thumbnail.contentHash, 65536, new[] { "image/jpeg" });
+        .Type<Thumbnail>(thumbnail => thumbnail.contentHash, 65536);
+
+    /// <summary>
+    /// Declares the caption with a constant media type, which the fact does not carry, so the
+    /// Content-Type can only have come from the declaration.
+    /// </summary>
+    private static ContentRules DeclareCaption(ContentRules rules) => rules
+        .Type<Caption>(caption => caption.contentHash, 1048576, "application/pdf")
+        .Type<Photo>(photo => photo.contentHash, 10485760, photo => photo.mediaType);
 
     [Fact]
     public async Task UploadContent_PutsTheObjectAfterTheFactItself()
@@ -68,7 +76,7 @@ public class ClientContentUploadTest
     }
 
     [Fact]
-    public async Task UploadContent_SendsTheObjectAsAnOctetStream_WhenTheDeclarationNamesNoMediaTypeField()
+    public async Task UploadContent_SendsTheObjectAsAnOctetStream_WhenTheDeclarationStatesNoMediaType()
     {
         var harness = GivenHarness(DeclareThumbnail);
         var photo = await GivenPhoto(harness.Client, "image/png");
@@ -77,6 +85,40 @@ public class ClientContentUploadTest
         await harness.Client.UploadContent(thumbnail, new MemoryStream(ObjectBytes), CancellationToken.None);
 
         harness.PutMediaType.Should().Be("application/octet-stream");
+    }
+
+    /// <summary>
+    /// A constant declaration states the media type itself. The caption fact carries no media
+    /// type field at all, so the only value that could reach the header is the declared
+    /// constant; before the media-type clause replaced the <c>mediaTypes</c> line, no
+    /// declaration could state one and the object went as application/octet-stream.
+    /// </summary>
+    [Fact]
+    public async Task UploadContent_SendsTheDeclaredConstant_WhenTheDeclarationStatesOne()
+    {
+        var harness = GivenHarness(DeclareCaption);
+        var photo = await GivenPhoto(harness.Client, "image/png");
+        var caption = await harness.Client.Fact(new Caption(photo, "---CAPTION HASH---"));
+
+        await harness.Client.UploadContent(caption, new MemoryStream(ObjectBytes), CancellationToken.None);
+
+        harness.PutMediaType.Should().Be("application/pdf");
+        harness.PutBody.Should().Equal(ObjectBytes);
+    }
+
+    /// <summary>
+    /// The constant belongs to the type that declared it, so a photo uploaded by the same
+    /// client still goes as the media type its own fact names.
+    /// </summary>
+    [Fact]
+    public async Task UploadContent_SendsTheFactsMediaType_ForAnotherTypeOfTheSameClient()
+    {
+        var harness = GivenHarness(DeclareCaption);
+        var photo = await GivenPhoto(harness.Client, "image/png");
+
+        await harness.Client.UploadContent(photo, new MemoryStream(ObjectBytes), CancellationToken.None);
+
+        harness.PutMediaType.Should().Be("image/png");
     }
 
     [Fact]
