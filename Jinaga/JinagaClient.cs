@@ -634,8 +634,9 @@ namespace Jinaga
         /// </exception>
         /// <exception cref="ContentRefusedException">
         /// If the replicator refused the request, carrying the refusal code it sent. A proof the
-        /// distribution rules do not share is <c>forbidden</c>, which is also the answer when
-        /// nothing is stored.
+        /// distribution rules do not share with the user is <c>forbidden</c>, whether or not the
+        /// object is stored. If they do share it and the object has not been uploaded yet, the code
+        /// is <c>not_uploaded</c>.
         /// </exception>
         public async Task<ContentResult> ReadContent<TGiven, TFact>(
             Specification<TGiven, TFact> proof,
