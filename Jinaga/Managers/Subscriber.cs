@@ -22,7 +22,23 @@ namespace Jinaga.Managers
         private int refCount = 0;
         private string bookmark = string.Empty;
         private bool resolved = false;
-        private TaskCompletionSource<bool>? taskCompletionSource;
+
+        /// <summary>
+        /// Settled by the stream's first response, or by an error that had a caller to fault.
+        /// It exists from construction, so that a caller which arrives while another is still
+        /// starting the feed waits for the same first response rather than for nothing.
+        /// </summary>
+        private readonly TaskCompletionSource<bool> taskCompletionSource =
+            new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>
+        /// Whether an error before the first response has a caller to fault. A feed the
+        /// replicator permits only while a condition holds is opened for a caller that does
+        /// not wait for a first response, so an error on it reconnects instead of faulting
+        /// somebody who is not there. A later caller that does wait sets this, through
+        /// <see cref="FirstResponse"/>.
+        /// </summary>
+        private bool faultBeforeFirstResponse = true;
         private CancellationTokenSource? cancellationTokenSource;
         private Timer? timer;
         private int reconnectAttempt = 0;
@@ -69,36 +85,57 @@ namespace Jinaga.Managers
         public async Task Start(bool waitForFirstResponse = true)
         {
             bookmark = await store.LoadBookmark(feed);
-            // A stream whose first response nobody waits for starts out resolved, so that both
-            // its first response and an error on it take the paths a later one takes.
-            resolved = !waitForFirstResponse;
+            faultBeforeFirstResponse = waitForFirstResponse;
 
-            taskCompletionSource = new TaskCompletionSource<bool>();
+            // Open the connection before returning, rather than leaving it to the first tick
+            // of the refresh timer. A caller that does not wait for a first response would
+            // otherwise return before the stream exists, so the feed would not yet be
+            // subscribed when the load completed, and a Stop that followed would find no
+            // token to cancel and leave the stream the queued tick then opened.
+            Connect();
 
-            // Initialize the connection immediately.
             // Refresh the connection every 4 minutes.
             timer = new Timer(_ =>
             {
-                if (cancellationTokenSource != null)
-                {
-                    logger.LogInformation("Refreshing connection to feed");
-                }
-                try
-                {
-                    cancellationTokenSource?.Cancel();
-                    cancellationTokenSource = new CancellationTokenSource();
-                    ConnectToFeed(taskCompletionSource, cancellationTokenSource.Token);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "Error connecting to feed");
-                }
-            }, null, TimeSpan.Zero, TimeSpan.FromMinutes(4));
+                logger.LogInformation("Refreshing connection to feed");
+                Connect();
+            }, null, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(4));
 
             // Wait for the connection to be established.
             if (waitForFirstResponse)
             {
                 await taskCompletionSource.Task.ConfigureAwait(false);
+            }
+        }
+
+        /// <summary>
+        /// Waits for the stream's first response, for a caller that needs one from a feed
+        /// another caller has already started.
+        /// </summary>
+        /// <remarks>
+        /// The replicator decides per request, so a feed it answered <c>Reactive</c> for one
+        /// caller it can answer <c>Authorized</c> for the next, once a fact has granted
+        /// access. That feed's stream is already open and is not opened again, so this is how
+        /// the later caller waits for the response the earlier one did not: the same first
+        /// response, not the next one. From here an error before it has a caller to fault.
+        /// </remarks>
+        public Task FirstResponse()
+        {
+            faultBeforeFirstResponse = true;
+            return taskCompletionSource.Task;
+        }
+
+        private void Connect()
+        {
+            try
+            {
+                cancellationTokenSource?.Cancel();
+                cancellationTokenSource = new CancellationTokenSource();
+                ConnectToFeed(taskCompletionSource, cancellationTokenSource.Token);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error connecting to feed");
             }
         }
 
@@ -139,17 +176,20 @@ namespace Jinaga.Managers
                     bookmark = newBookmark;
                 }
 
+                // The first response settles the wait whether or not anybody was waiting when
+                // the stream opened, so that a caller which starts waiting later is answered
+                // by the response that has already arrived.
                 if (!resolved)
                 {
                     resolved = true;
-                    taskCompletionSource.SetResult(true);
+                    taskCompletionSource.TrySetResult(true);
                 }
             }, ex =>
             {
-                if (!resolved)
+                if (!resolved && faultBeforeFirstResponse)
                 {
                     resolved = true;
-                    taskCompletionSource.SetException(ex);
+                    taskCompletionSource.TrySetException(ex);
                 }
                 else if (ex is FeedNotFoundException && registerFeedAgain != null)
                 {

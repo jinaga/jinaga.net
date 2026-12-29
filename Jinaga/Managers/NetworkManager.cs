@@ -590,10 +590,19 @@ namespace Jinaga.Managers
 
             var tasks = subscribers.Select(async entry =>
             {
+                bool waitForFirstResponse = !feedsWithoutAFirstResponse.Contains(entry.feed);
                 if (entry.subscriber.AddRef())
                 {
-                    await entry.subscriber.Start(
-                        waitForFirstResponse: !feedsWithoutAFirstResponse.Contains(entry.feed));
+                    await entry.subscriber.Start(waitForFirstResponse).ConfigureAwait(false);
+                }
+                else if (waitForFirstResponse)
+                {
+                    // Another caller already opened this feed's stream, and the replicator
+                    // decides per request: it can have answered that caller Reactive and this
+                    // one Authorized, once a fact granted access. The stream is not opened
+                    // again, so this caller waits for the first response of the one that is
+                    // open rather than reporting a load the feed has not answered.
+                    await entry.subscriber.FirstResponse().ConfigureAwait(false);
                 }
             });
 

@@ -302,15 +302,59 @@ public class SubscribeFromNetworkTest
         var j = GivenJinagaClient(network);
         var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
 
-        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
         await observer.Loaded.WaitAsync(Patience);
 
+        // The feed is subscribed by the time the load completes, rather than on a tick that
+        // has not run yet, so the stop that follows has a stream to close.
         var stream = network.StreamsOn("offices").Should().ContainSingle().Subject;
         stream.CancellationToken.IsCancellationRequested.Should().BeFalse();
 
         observer.Stop();
 
         stream.CancellationToken.IsCancellationRequested.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Subscribe_AuthorizedWhereAnotherCallerOpenedTheFeedAsPending_WaitsForItsFirstResponse()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var pending = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        try
+        {
+            await pending.Loaded.WaitAsync(Patience);
+
+            // A fact has since granted access, so the replicator answers the same feed
+            // Authorized. The replicator decides per request, and the stream it opened for
+            // the first caller is still open, so it is not opened again.
+            network.Redecide("offices", DistributionDecision.Authorized);
+            var granted = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+            try
+            {
+                // This caller was authorized, so its load waits for the response that the
+                // first caller did not wait for. Nothing will deliver until the test does,
+                // so a load that completes inside the window completed on nothing.
+                var settled = await Task.WhenAny(granted.Loaded, Task.Delay(TimeSpan.FromSeconds(1)));
+                settled.Should().NotBeSameAs(granted.Loaded);
+                network.StreamsOn("offices").Should().ContainSingle();
+
+                await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+
+                await granted.Loaded.WaitAsync(Patience);
+            }
+            finally
+            {
+                granted.Stop();
+            }
+        }
+        finally
+        {
+            pending.Stop();
+        }
     }
 
     [Fact]
