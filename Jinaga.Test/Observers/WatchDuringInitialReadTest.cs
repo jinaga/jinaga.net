@@ -101,6 +101,46 @@ public class WatchDuringInitialReadTest
     }
 
     [Fact]
+    public async Task Stop_DirectlyAfterWatch_CallsNoHandlerForAFactSavedLater()
+    {
+        var j = JinagaTest.Create();
+        var school = await j.Fact(new School(Guid.NewGuid()));
+        var observed = new ObservedCourses();
+        var watch = observed.Watch(j, school);
+
+        watch.Stop();
+
+        // The background work has ended, so whatever it registered is registered by now.
+        await watch.Cached;
+        await watch.Loaded;
+        await j.Fact(new Course(school, "Math 101"));
+
+        observed.AddedCalls.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Stop_WhileTheInitialReadIsBlocked_CallsNoHandler()
+    {
+        var store = new GatedReadStore(new MemoryStore());
+        var j = CreateClient(store);
+        var school = await j.Fact(new School(Guid.NewGuid()));
+        await j.Fact(new Course(school, "Math 101"));
+
+        var observed = new ObservedCourses();
+        var watch = observed.Watch(j, school);
+        await store.FirstReadHeld;
+
+        // The held result set has a row, which is delivered to nobody once the watch stops.
+        watch.Stop();
+        store.ReleaseRead();
+        await watch.Cached;
+        await watch.Loaded;
+        await j.Fact(new Course(school, "History 201"));
+
+        observed.AddedCalls.Should().Be(0);
+    }
+
+    [Fact]
     public async Task Watch_NoConcurrentSaves_CallsTheAddedHandlerOncePerRow()
     {
         var j = JinagaTest.Create();

@@ -461,6 +461,13 @@ namespace Jinaga.Managers
                     SetLoadStatus(false, ex);
                     throw;
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // The caller gave up. That is not a failure to report, or to try again.
+                    logger.LogInformation("Fetch cancelled after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
+                    SetLoadStatus(false, null);
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     retryCount--;
@@ -482,7 +489,8 @@ namespace Jinaga.Managers
         private async Task<bool> FetchInternal(FactReferenceTuple givenTuple, Specification specification, DistributionOperation operation, Action<Specification, ImmutableList<FeedDecision>> report, bool throwOnStructuralDenial, Stopwatch stopwatch, CancellationToken cancellationToken)
         {
             var reducedSpecification = specification.Reduce();
-            var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken).ConfigureAwait(false);
+            var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken)
+                .OrCancelled(cancellationToken).ConfigureAwait(false);
             report(reducedSpecification, decisions);
             if (throwOnStructuralDenial)
             {
@@ -541,6 +549,12 @@ namespace Jinaga.Managers
                 {
                     return await SubscribeInternal(givenTuple, specification, report, stopwatch, cancellationToken).ConfigureAwait(false);
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // The caller gave up. That is not a failure to report, or to try again.
+                    logger.LogInformation("Subscribe cancelled after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     retryCount--;
@@ -561,11 +575,16 @@ namespace Jinaga.Managers
         private async Task<(ImmutableList<string> feeds, bool allAuthorized)> SubscribeInternal(FactReferenceTuple givenTuple, Specification specification, Action<Specification, ImmutableList<FeedDecision>> report, Stopwatch stopwatch, CancellationToken cancellationToken)
         {
             var reducedSpecification = specification.Reduce();
-            var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken).ConfigureAwait(false);
+            var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken)
+                .OrCancelled(cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
             report(reducedSpecification, decisions);
             logger.LogInformation("Subscribe to {0} feeds.", feeds.Count);
 
-            List<(string feed, Subscriber subscriber)> subscribers;
+            // The reference is taken under the lock that finds the subscriber. Otherwise its
+            // last caller could release it in between, and this caller would hold a reference
+            // to a subscriber that nobody can find to release.
+            List<(string feed, Subscriber subscriber, bool first)> subscribers;
             lock (this)
             {
                 subscribers = feeds.Select(feed =>
@@ -576,7 +595,7 @@ namespace Jinaga.Managers
                             cancellationToken => RegisterFeedsAgain(givenTuple, reducedSpecification, cancellationToken));
                         this.subscribers = this.subscribers.Add(feed, subscriber);
                     }
-                    return (feed, subscriber);
+                    return (feed, subscriber, subscriber.AddRef());
                 }).ToList();
             }
 
@@ -595,9 +614,9 @@ namespace Jinaga.Managers
             var tasks = subscribers.Select(async entry =>
             {
                 bool waitForFirstResponse = !feedsWithoutAFirstResponse.Contains(entry.feed);
-                if (entry.subscriber.AddRef())
+                if (entry.first)
                 {
-                    await entry.subscriber.Start(waitForFirstResponse).ConfigureAwait(false);
+                    await entry.subscriber.Start(waitForFirstResponse, cancellationToken).ConfigureAwait(false);
                 }
                 else if (waitForFirstResponse)
                 {
@@ -606,7 +625,7 @@ namespace Jinaga.Managers
                     // one Authorized, once a fact granted access. The stream is not opened
                     // again, so this caller waits for the first response of the one that is
                     // open rather than reporting a load the feed has not answered.
-                    await entry.subscriber.FirstResponse().ConfigureAwait(false);
+                    await entry.subscriber.FirstResponse(cancellationToken).ConfigureAwait(false);
                 }
             });
 
@@ -614,6 +633,13 @@ namespace Jinaga.Managers
             {
                 await Task.WhenAll(tasks);
                 logger.LogInformation("Subscribe initialized after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Only this caller stopped waiting. Its feeds are still declared, and any other
+                // caller of them still holds a reference of its own.
+                this.Unsubscribe(feeds);
+                throw;
             }
             catch (Exception e)
             {

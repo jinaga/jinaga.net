@@ -37,6 +37,12 @@ namespace Jinaga
         /// Stop updating results.
         /// Call this when unloading a view model.
         /// </summary>
+        /// <remarks>
+        /// Can be called at any time, including while results are loading, and more than once.
+        /// No added handler is called for a row after this returns, though one that is already
+        /// running is not interrupted. If results were still loading, <see cref="Cached"/> and
+        /// <see cref="Loaded"/> complete without a fault.
+        /// </remarks>
         void Stop();
     }
 }

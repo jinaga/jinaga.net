@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using Xunit.Abstractions;
 
 namespace Jinaga.Test.Observers;
@@ -311,6 +312,144 @@ public class SubscribeFromNetworkTest
 
         observer.Stop();
 
+        stream.CancellationToken.IsCancellationRequested.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Stop_DirectlyAfterSubscribe_CallsNoHandlerForAFactSavedLater()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var contoso = new Company("contoso");
+        int added = 0;
+        var observer = j.Subscribe(OfficesInCompany, contoso, office => { Interlocked.Increment(ref added); });
+
+        observer.Stop();
+
+        // The background work has ended, so whatever it registered is registered by now.
+        await observer.Cached.WaitAsync(Patience);
+        await observer.Loaded.WaitAsync(Patience);
+        await j.Fact(new Office(contoso, new City("Dallas")));
+
+        added.Should().Be(0);
+        network.StreamsOn("offices").Should().NotContain(stream => !stream.CancellationToken.IsCancellationRequested);
+    }
+
+    [Fact]
+    public async Task Stop_WhileTheFeedsAreBeingDeclared_LeavesNoStreamOpen()
+    {
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded)
+            .HoldDeclarationsUntil(release.Task);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        await network.Declared.WaitAsync(Patience);
+
+        observer.Stop();
+        release.SetResult(true);
+
+        await observer.Cached.WaitAsync(Patience);
+        await observer.Loaded.WaitAsync(Patience);
+        network.StreamsOn("offices").Should().NotContain(stream => !stream.CancellationToken.IsCancellationRequested);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Stop_WhileADeclarationIsNeverAnswered_CompletesTheLoad(bool keepAlive)
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized)
+            .HoldDeclarationsUntil(new TaskCompletionSource<bool>().Task);
+
+        var j = GivenJinagaClient(network);
+        var observer = keepAlive
+            ? j.Subscribe(OfficesInCompany, new Company("contoso"), office => { })
+            : j.Watch(OfficesInCompany, new Company("contoso"), office => { });
+        await network.Declared.WaitAsync(Patience);
+
+        observer.Stop();
+
+        await observer.Cached.WaitAsync(Patience);
+        await observer.Loaded.WaitAsync(Patience);
+    }
+
+    [Fact]
+    public async Task Stop_WhileWaitingForTheFirstResponse_ClosesTheStreamAndCompletesTheLoad()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+
+        observer.Stop();
+
+        await observer.Cached.WaitAsync(Patience);
+        await observer.Loaded.WaitAsync(Patience);
+        network.StreamsOn("offices").Should().ContainSingle()
+            .Which.CancellationToken.IsCancellationRequested.Should().BeTrue();
+
+        // The load did not complete, so the next observer is not told that it did.
+        var next = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        (await next.Cached.WaitAsync(Patience)).Should().BeFalse();
+        next.Stop();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Stop_OneOfTwoObserversWaitingOnASharedFeed_LeavesTheOtherWaiting(bool stopTheOneThatOpenedTheStream)
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var opener = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        var joiner = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        // Give the second caller time to start waiting on the stream the first one opened.
+        await Task.WhenAny(joiner.Loaded, Task.Delay(TimeSpan.FromMilliseconds(500)));
+
+        var (stopped, remaining) = stopTheOneThatOpenedTheStream ? (opener, joiner) : (joiner, opener);
+        stopped.Stop();
+        await stopped.Loaded.WaitAsync(Patience);
+
+        var stream = network.StreamsOn("offices").Should().ContainSingle().Subject;
+        stream.CancellationToken.IsCancellationRequested.Should().BeFalse();
+        remaining.Loaded.IsCompleted.Should().BeFalse();
+
+        await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+        await remaining.Loaded.WaitAsync(Patience);
+        stream.CancellationToken.IsCancellationRequested.Should().BeFalse();
+
+        remaining.Stop();
+        stream.CancellationToken.IsCancellationRequested.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Stop_Twice_ReleasesASharedFeedOnce()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var first = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        var second = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        await first.Loaded.WaitAsync(Patience);
+        await second.Loaded.WaitAsync(Patience);
+        var stream = network.StreamsOn("offices").Should().ContainSingle().Subject;
+
+        first.Stop();
+        first.Stop();
+        stream.CancellationToken.IsCancellationRequested.Should().BeFalse();
+
+        second.Stop();
         stream.CancellationToken.IsCancellationRequested.Should().BeTrue();
     }
 

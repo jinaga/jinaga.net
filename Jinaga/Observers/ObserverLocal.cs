@@ -35,7 +35,15 @@ namespace Jinaga.Observers
             ImmutableList<AddedHandler>.Empty;
         private ImmutableDictionary<FactReferenceTuple, RowState> rowStates =
             ImmutableDictionary<FactReferenceTuple, RowState>.Empty;
-        protected ImmutableList<string> feeds = ImmutableList<string>.Empty;
+        private ImmutableList<string> feeds = ImmutableList<string>.Empty;
+
+        /// <summary>
+        /// Whether <see cref="Stop"/> has been called. It is set once, under the lock, together
+        /// with taking everything the observer holds at that moment. A task that acquires
+        /// something for the observer hands it over under the same lock, and releases it
+        /// itself if it finds the observer stopped.
+        /// </summary>
+        private bool stopped = false;
 
         /// <summary>
         /// The number of the most recent read. Every read that decides rows -- the initial
@@ -111,10 +119,18 @@ namespace Jinaga.Observers
         /// </remarks>
         protected async Task<bool> ReadFromStore(CancellationToken cancellationToken)
         {
-            bool loadedBefore = await HasLoadedBefore().ConfigureAwait(false);
+            bool loadedBefore = false;
+            try
+            {
+                loadedBefore = await HasLoadedBefore().ConfigureAwait(false);
 
-            // Read from local storage.
-            await Read(cancellationToken).ConfigureAwait(false);
+                // Read from local storage.
+                await Read(cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (IsStopped)
+            {
+                logger.LogInformation(ex, "Observer stopped while reading {Specification}", specification.ToDescriptiveString());
+            }
             return loadedBefore;
         }
 
@@ -170,11 +186,59 @@ namespace Jinaga.Observers
             return subset;
         }
 
+        protected bool IsStopped
+        {
+            get { lock (this) { return stopped; } }
+        }
+
+        /// <summary>
+        /// Takes responsibility for releasing the feeds, unless the observer has stopped.
+        /// </summary>
+        /// <returns>False if the observer has stopped, so the caller must release them</returns>
+        protected bool TryHoldFeeds(ImmutableList<string> feeds)
+        {
+            lock (this)
+            {
+                if (stopped)
+                {
+                    return false;
+                }
+                this.feeds = feeds;
+                return true;
+            }
+        }
+
         public void Stop()
         {
+            ImmutableList<InverseListener> listeners;
+            ImmutableList<FactListener> givenListeners;
+            ImmutableList<string> feeds;
+            lock (this)
+            {
+                if (stopped)
+                {
+                    return;
+                }
+                stopped = true;
+                listeners = this.listeners;
+                givenListeners = this.givenListeners;
+                feeds = this.feeds;
+                this.listeners = ImmutableList<InverseListener>.Empty;
+                this.givenListeners = ImmutableList<FactListener>.Empty;
+                this.feeds = ImmutableList<string>.Empty;
+            }
+
             logger.LogInformation("Observer stopping for {Specification}", specification.ToDescriptiveString());
 
+            // The source is not disposed, because the background tasks can still be using its
+            // token. It has no timer, so there is nothing to dispose of.
             cancelInitialize.Cancel();
+            RemoveListeners(listeners, givenListeners);
+            factManager.Unsubscribe(feeds);
+        }
+
+        private void RemoveListeners(ImmutableList<InverseListener> listeners, ImmutableList<FactListener> givenListeners)
+        {
             foreach (var listener in listeners)
             {
                 factManager.RemoveInverseListener(listener);
@@ -183,9 +247,6 @@ namespace Jinaga.Observers
             {
                 factManager.RemoveFactListener(givenListener);
             }
-            cancelInitialize.Dispose();
-            factManager.Unsubscribe(feeds);
-            feeds = ImmutableList<string>.Empty;
         }
 
         protected async Task Read(CancellationToken cancellationToken)
@@ -319,8 +380,16 @@ namespace Jinaga.Observers
                     async (CancellationToken cancellationToken) =>
                         await OnGivenSaved(cancellationToken).ConfigureAwait(false)));
             }
-            this.listeners = listeners;
-            this.givenListeners = givenListeners;
+            lock (this)
+            {
+                if (!stopped)
+                {
+                    this.listeners = listeners;
+                    this.givenListeners = givenListeners;
+                    return;
+                }
+            }
+            RemoveListeners(listeners, givenListeners);
         }
 
         /// <summary>
@@ -629,11 +698,19 @@ namespace Jinaga.Observers
         /// read overrides an earlier read's removal still waiting on a running
         /// handler, and a held row remembers this read so that an earlier read's
         /// removal arriving late leaves it alone.
+        ///
+        /// Once the observer has stopped, no row is taken, so a read or a notification that
+        /// was under way when it stopped delivers nothing more.
         /// </summary>
         private bool ClaimRow(FactReferenceTuple resultTuple, long read)
         {
             lock (this)
             {
+                if (stopped)
+                {
+                    return false;
+                }
+
                 if (!rowStates.TryGetValue(resultTuple, out var state))
                 {
                     rowStates = rowStates.Add(resultTuple, new RowInFlight(read, removalRead: null));
