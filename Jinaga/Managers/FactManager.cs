@@ -198,13 +198,15 @@ namespace Jinaga.Managers
                 .ConfigureAwait(false);
         }
 
-        public async Task Fetch(FactReferenceTuple givenTuple, Specification specification, DistributionOperation operation, CancellationToken cancellationToken)
+        /// <returns>Whether the replicator answered every feed authorized</returns>
+        public async Task<bool> Fetch(FactReferenceTuple givenTuple, Specification specification, DistributionOperation operation, CancellationToken cancellationToken)
         {
             VerifyNotUnloaded();
-            await networkManager.Fetch(givenTuple, specification, operation, null, false, cancellationToken).ConfigureAwait(false);
+            return await networkManager.Fetch(givenTuple, specification, operation, null, false, cancellationToken).ConfigureAwait(false);
         }
 
-        public async Task<ImmutableList<string>> Subscribe(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
+        /// <returns>The feeds subscribed to, and whether the replicator answered every one authorized</returns>
+        public async Task<(ImmutableList<string> feeds, bool allAuthorized)> Subscribe(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
         {
             VerifyNotUnloaded();
             return await networkManager.Subscribe(givenTuple, specification, cancellationToken).ConfigureAwait(false);

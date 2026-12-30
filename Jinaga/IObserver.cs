@@ -10,8 +10,17 @@ namespace Jinaga
     public interface IObserver
     {
         /// <summary>
-        /// True if the results were loaded from local storage.
+        /// True if a load of this specification and given has completed on this device
+        /// before, so the results are this specification's answer. False if none has, so an
+        /// empty result means not yet loaded rather than nothing to show.
         /// </summary>
+        /// <remarks>
+        /// Completes once the rows in local storage have been delivered, whichever value it
+        /// has, so facts the device already holds appear before the replicator answers.
+        /// A load in which the replicator did not authorize every feed is not recorded, and
+        /// neither is one that faults. Neither removes the record of an earlier load, so
+        /// once a load has been recorded this stays true on this device.
+        /// </remarks>
         Task<bool> Cached { get; }
         /// <summary>
         /// Resolved when results are loaded from the remote replicator.
