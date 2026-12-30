@@ -561,7 +561,7 @@ namespace Jinaga.Managers
             report(reducedSpecification, decisions);
             logger.LogInformation("Subscribe to {0} feeds.", feeds.Count);
 
-            List<Subscriber> subscribers;
+            List<(string feed, Subscriber subscriber)> subscribers;
             lock (this)
             {
                 subscribers = feeds.Select(feed =>
@@ -572,15 +572,37 @@ namespace Jinaga.Managers
                             cancellationToken => RegisterFeedsAgain(givenTuple, reducedSpecification, cancellationToken));
                         this.subscribers = this.subscribers.Add(feed, subscriber);
                     }
-                    return subscriber;
+                    return (feed, subscriber);
                 }).ToList();
             }
 
-            var tasks = subscribers.Select(async subscriber =>
+            // The replicator's decision already says whether a first response will come. A feed
+            // it permits only while a condition holds, or refuses, is opened exactly as an
+            // authorized one is, because the replicator holds that stream open and a later fact
+            // can grant access, and it delivers when one does. But it has no first response
+            // until then, so waiting for one waits for somebody to grant access. A replicator
+            // that reports no decisions leaves this empty, so every feed is waited for, as it
+            // was before decisions existed.
+            var feedsWithoutAFirstResponse = decisions
+                .Where(decision => decision.Decision != DistributionDecision.Authorized)
+                .Select(decision => decision.Feed)
+                .ToImmutableHashSet();
+
+            var tasks = subscribers.Select(async entry =>
             {
-                if (subscriber.AddRef())
+                bool waitForFirstResponse = !feedsWithoutAFirstResponse.Contains(entry.feed);
+                if (entry.subscriber.AddRef())
                 {
-                    await subscriber.Start();
+                    await entry.subscriber.Start(waitForFirstResponse).ConfigureAwait(false);
+                }
+                else if (waitForFirstResponse)
+                {
+                    // Another caller already opened this feed's stream, and the replicator
+                    // decides per request: it can have answered that caller Reactive and this
+                    // one Authorized, once a fact granted access. The stream is not opened
+                    // again, so this caller waits for the first response of the one that is
+                    // open rather than reporting a load the feed has not answered.
+                    await entry.subscriber.FirstResponse().ConfigureAwait(false);
                 }
             });
 
