@@ -64,7 +64,10 @@ namespace Jinaga.Services
         /// </remarks>
         /// <param name="factType">The type of the fact the object belongs to</param>
         /// <param name="hash">The hash of that fact, unencoded</param>
-        /// <param name="content">The object's bytes, read as they are sent</param>
+        /// <param name="content">
+        /// The object's bytes, read as they are sent. The caller owns this stream and disposes
+        /// it; an implementation leaves it open.
+        /// </param>
         /// <param name="mediaType">The media type to send the object as</param>
         /// <param name="cancellationToken">To cancel the operation</param>
         Task UploadContent(string factType, string hash, Stream content, string mediaType, CancellationToken cancellationToken)

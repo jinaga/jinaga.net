@@ -169,6 +169,10 @@ namespace Jinaga.Http
         /// when the call began, because the first attempt has read it to the end. A stream that
         /// cannot seek has nothing to rewind, so a second attempt stops rather than putting a
         /// truncated body under the hash of the whole object.
+        ///
+        /// The caller owns the stream and disposes it. This leaves it open, so that the attempt
+        /// after a failed connection has an object to send and the caller can read what it
+        /// handed over.
         /// </remarks>
         public Task PutStream(string path, Stream content, string mediaType, CancellationToken cancellationToken)
         {
@@ -187,9 +191,10 @@ namespace Jinaga.Http
                     }
 
                     var httpRequest = new HttpRequestMessage(HttpMethod.Put, path);
-                    // The framework's stream content reads the stream as it sends it, so an
-                    // object larger than memory is never buffered whole.
-                    var body = new System.Net.Http.StreamContent(content);
+                    // This content reads the stream as it sends it, so an object larger than
+                    // memory is never buffered whole, and leaves it open, because the request is
+                    // disposed when its attempt ends and the stream is the caller's.
+                    var body = new CallerOwnedStreamContent(content, start.HasValue ? content.Length - start.Value : (long?)null, cancellationToken);
                     body.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
                     httpRequest.Content = body;
                     return httpRequest;

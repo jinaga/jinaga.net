@@ -47,6 +47,9 @@ namespace Jinaga.Http
         /// stops the second attempt with an <see cref="InvalidOperationException"/> rather than
         /// sending a truncated body.
         ///
+        /// The caller owns the stream and disposes it. An implementation leaves it open, because
+        /// a retry has to read it again and the caller may read it after the call returns.
+        ///
         /// A status outside the 2xx range throws a <see cref="ContentRefusedException"/> carrying
         /// the replicator's refusal code, rather than the exception a request for facts would
         /// yield: the codes a content request is refused with are their own vocabulary.
