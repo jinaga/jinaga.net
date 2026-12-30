@@ -24,21 +24,28 @@ namespace Jinaga.Managers
         private bool resolved = false;
 
         /// <summary>
-        /// Settled by the stream's first response, or by an error that had a caller to fault.
+        /// Guards <see cref="resolved"/>, <see cref="firstResponse"/> and
+        /// <see cref="hasWaiter"/>, which callers and the stream's callbacks change together.
+        /// </summary>
+        private readonly object firstResponseGate = new object();
+
+        /// <summary>
+        /// Settled by the stream's first response. An error before it faults the callers
+        /// waiting at that moment and replaces this, so that a later caller waits for the
+        /// response of the stream that is opened next rather than for an error that is over.
         /// It exists from construction, so that a caller which arrives while another is still
         /// starting the feed waits for the same first response rather than for nothing.
         /// </summary>
-        private readonly TaskCompletionSource<bool> taskCompletionSource =
+        private TaskCompletionSource<bool> firstResponse =
             new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         /// <summary>
         /// Whether an error before the first response has a caller to fault. A feed the
         /// replicator permits only while a condition holds is opened for a caller that does
-        /// not wait for a first response, so an error on it reconnects instead of faulting
-        /// somebody who is not there. A later caller that does wait sets this, through
-        /// <see cref="FirstResponse"/>.
+        /// not wait for a first response, so an error on it has nobody to fault. A caller
+        /// that does wait sets this, through <see cref="FirstResponse"/>.
         /// </summary>
-        private bool faultBeforeFirstResponse = true;
+        private bool hasWaiter = false;
         private CancellationTokenSource? cancellationTokenSource;
         private Timer? timer;
         private int reconnectAttempt = 0;
@@ -85,7 +92,10 @@ namespace Jinaga.Managers
         public async Task Start(bool waitForFirstResponse = true)
         {
             bookmark = await store.LoadBookmark(feed);
-            faultBeforeFirstResponse = waitForFirstResponse;
+
+            // Start waiting before the stream opens, because the stream can report an error
+            // before Connect returns, and that error belongs to this caller.
+            var response = waitForFirstResponse ? FirstResponse() : Task.CompletedTask;
 
             // Open the connection before returning, rather than leaving it to the first tick
             // of the refresh timer. A caller that does not wait for a first response would
@@ -102,10 +112,7 @@ namespace Jinaga.Managers
             }, null, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(4));
 
             // Wait for the connection to be established.
-            if (waitForFirstResponse)
-            {
-                await taskCompletionSource.Task.ConfigureAwait(false);
-            }
+            await response.ConfigureAwait(false);
         }
 
         /// <summary>
@@ -121,8 +128,11 @@ namespace Jinaga.Managers
         /// </remarks>
         public Task FirstResponse()
         {
-            faultBeforeFirstResponse = true;
-            return taskCompletionSource.Task;
+            lock (firstResponseGate)
+            {
+                hasWaiter = true;
+                return firstResponse.Task;
+            }
         }
 
         private void Connect()
@@ -131,7 +141,7 @@ namespace Jinaga.Managers
             {
                 cancellationTokenSource?.Cancel();
                 cancellationTokenSource = new CancellationTokenSource();
-                ConnectToFeed(taskCompletionSource, cancellationTokenSource.Token);
+                ConnectToFeed(cancellationTokenSource.Token);
             }
             catch (Exception ex)
             {
@@ -147,7 +157,7 @@ namespace Jinaga.Managers
             cancellationTokenSource = null;
         }
 
-        private void ConnectToFeed(TaskCompletionSource<bool> taskCompletionSource, CancellationToken cancellationToken)
+        private void ConnectToFeed(CancellationToken cancellationToken)
         {
             network.StreamFeed(feed, bookmark, cancellationToken, async (factReferences, newBookmark) =>
             {
@@ -179,17 +189,22 @@ namespace Jinaga.Managers
                 // The first response settles the wait whether or not anybody was waiting when
                 // the stream opened, so that a caller which starts waiting later is answered
                 // by the response that has already arrived.
-                if (!resolved)
+                lock (firstResponseGate)
                 {
                     resolved = true;
-                    taskCompletionSource.TrySetResult(true);
+                    firstResponse.TrySetResult(true);
                 }
             }, ex =>
             {
-                if (!resolved && faultBeforeFirstResponse)
+                if (FaultWaiters(ex))
                 {
-                    resolved = true;
-                    taskCompletionSource.TrySetException(ex);
+                    // The feed can have other callers, who did not wait and are still
+                    // subscribed, so the stream is opened again for them. When the callers
+                    // that faulted were the only ones, they stop this subscriber, and that
+                    // cancels the reconnect. If the replicator has forgotten the feed, the
+                    // reconnect reports it again, and with nobody waiting it is declared then.
+                    logger.LogWarning(ex, "Error on feed stream before its first response. Scheduling reconnect.");
+                    ScheduleReconnect(cancellationToken);
                 }
                 else if (ex is FeedNotFoundException && registerFeedAgain != null)
                 {
@@ -197,20 +212,42 @@ namespace Jinaga.Managers
                     // hash cannot succeed however long we back off. Ask the owner of the feed
                     // to declare it again, which restores the same hash.
                     logger.LogWarning(ex, "The replicator does not know this feed. Registering it again.");
-                    RegisterAgainAndReconnect(taskCompletionSource, cancellationToken);
+                    RegisterAgainAndReconnect(cancellationToken);
                 }
                 else
                 {
-                    // The initial connection already succeeded, so this is a mid-stream failure
-                    // (e.g. a dropped connection). Rather than waiting for the ~4 minute refresh
+                    // Nobody is waiting for a first response, so this is a dropped connection on
+                    // a stream that callers still hold. Rather than waiting for the ~4 minute refresh
                     // timer, reconnect promptly with an exponential backoff.
-                    logger.LogWarning(ex, "Error on feed stream after connection established. Scheduling reconnect.");
-                    ScheduleReconnect(taskCompletionSource, cancellationToken);
+                    logger.LogWarning(ex, "Error on feed stream. Scheduling reconnect.");
+                    ScheduleReconnect(cancellationToken);
                 }
             });
         }
 
-        private void RegisterAgainAndReconnect(TaskCompletionSource<bool> taskCompletionSource, CancellationToken cancellationToken)
+        /// <summary>
+        /// Faults the callers waiting for the first response, if it has not arrived and there
+        /// are any, and leaves a new wait for the callers that come after them.
+        /// </summary>
+        /// <returns>Whether there was a caller to fault</returns>
+        private bool FaultWaiters(Exception ex)
+        {
+            lock (firstResponseGate)
+            {
+                if (resolved || !hasWaiter)
+                {
+                    return false;
+                }
+
+                var faulted = firstResponse;
+                firstResponse = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                hasWaiter = false;
+                faulted.TrySetException(ex);
+                return true;
+            }
+        }
+
+        private void RegisterAgainAndReconnect(CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
@@ -255,11 +292,11 @@ namespace Jinaga.Managers
                 // Reconnect through the same backoff as any other failure. The feed's hash is
                 // a function of its definition, so the declaration restored the same hash and
                 // the stream resumes from the bookmark it stopped at.
-                ScheduleReconnect(taskCompletionSource, cancellationToken);
+                ScheduleReconnect(cancellationToken);
             });
         }
 
-        private void ScheduleReconnect(TaskCompletionSource<bool> taskCompletionSource, CancellationToken cancellationToken)
+        private void ScheduleReconnect(CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
             {
@@ -276,7 +313,7 @@ namespace Jinaga.Managers
                     await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
                     if (!cancellationToken.IsCancellationRequested)
                     {
-                        ConnectToFeed(taskCompletionSource, cancellationToken);
+                        ConnectToFeed(cancellationToken);
                     }
                 }
                 catch (TaskCanceledException)

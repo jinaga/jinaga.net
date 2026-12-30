@@ -358,6 +358,80 @@ public class SubscribeFromNetworkTest
     }
 
     [Fact]
+    public async Task Subscribe_StreamDropsWhileAnAuthorizedCallerWaitsOnAPendingFeed_OpensTheStreamAgain()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var pending = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        await pending.Loaded.WaitAsync(Patience);
+        network.Redecide("offices", DistributionDecision.Authorized);
+        var granted = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        try
+        {
+            // Give the second caller time to start waiting on the stream the first one opened.
+            await Task.WhenAny(granted.Loaded, Task.Delay(TimeSpan.FromMilliseconds(500)));
+            network.Fail("offices", new InvalidOperationException("Simulated dropped connection"));
+
+            // The first caller is still subscribed, so faulting the second one's wait does not
+            // end the stream. Both are served by the one that opens next.
+            await network.StreamsOpenedOn("offices", 2).WaitAsync(Patience);
+            await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+            await granted.Loaded.WaitAsync(Patience);
+        }
+        finally
+        {
+            granted.Stop();
+            pending.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task Subscribe_AfterAnEarlierCallerFaultedOnASharedFeed_LoadsOnTheNextResponse()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded);
+
+        var j = GivenJinagaClient(network);
+        var pending = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        await pending.Loaded.WaitAsync(Patience);
+        network.Redecide("offices", DistributionDecision.Authorized);
+        var faulted = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        try
+        {
+            // Drop every stream until the second caller has used its retry and faulted.
+            await Task.WhenAny(faulted.Loaded, Task.Delay(TimeSpan.FromMilliseconds(500)));
+            network.Fail("offices", new InvalidOperationException("Simulated dropped connection"));
+            await network.StreamsOpenedOn("offices", 2).WaitAsync(Patience);
+            network.Fail("offices", new InvalidOperationException("Simulated dropped connection"));
+            Func<Task> load = () => faulted.Loaded.WaitAsync(Patience);
+            await load.Should().ThrowAsync<InvalidOperationException>()
+                .WithMessage("Simulated dropped connection");
+
+            // The next stream answers, so a caller that arrives now has nothing to fault on.
+            await network.StreamsOpenedOn("offices", 3).WaitAsync(Patience);
+            await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+            var next = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+            try
+            {
+                await next.Loaded.WaitAsync(Patience);
+            }
+            finally
+            {
+                next.Stop();
+            }
+        }
+        finally
+        {
+            faulted.Stop();
+            pending.Stop();
+        }
+    }
+
+    [Fact]
     public async Task Subscribe_ReportsEachDecisionOnceForTheCall()
     {
         var network = new DecidedFeedNetwork()
