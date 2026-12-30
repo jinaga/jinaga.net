@@ -18,8 +18,8 @@ namespace Jinaga
         /// Completes once the rows in local storage have been delivered, whichever value it
         /// has, so facts the device already holds appear before the replicator answers.
         /// A load in which the replicator did not authorize every feed is not recorded, and
-        /// neither is one that faults, so the next observer of the same specification and
-        /// given reports false again.
+        /// neither is one that faults. Neither removes the record of an earlier load, so
+        /// once a load has been recorded this stays true on this device.
         /// </remarks>
         Task<bool> Cached { get; }
         /// <summary>
