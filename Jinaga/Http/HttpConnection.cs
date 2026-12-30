@@ -194,7 +194,7 @@ namespace Jinaga.Http
                     // This content reads the stream as it sends it, so an object larger than
                     // memory is never buffered whole, and leaves it open, because the request is
                     // disposed when its attempt ends and the stream is the caller's.
-                    var body = new CallerOwnedStreamContent(content, start.HasValue ? content.Length - start.Value : (long?)null);
+                    var body = new CallerOwnedStreamContent(content, start.HasValue ? content.Length - start.Value : (long?)null, cancellationToken);
                     body.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
                     httpRequest.Content = body;
                     return httpRequest;

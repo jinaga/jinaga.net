@@ -247,6 +247,35 @@ public class ContentUploadTest
         harness.Bodies[0].Should().Equal(ObjectBytes.Skip(4));
     }
 
+    /// <summary>
+    /// The caller's stream can be slow, such as one that is itself a download. Cancelling the
+    /// upload has to stop a read that is still waiting for bytes, because the call does not
+    /// return until that read ends.
+    /// </summary>
+    [Fact]
+    public async Task UploadContent_StopsReadingTheCallersStream_WhenTheUploadIsCancelled()
+    {
+        var content = new StalledStream();
+        using var cancellation = new CancellationTokenSource();
+        var harness = GivenHarness(Always(HttpStatusCode.Created, "{\"code\":\"stored\"}"));
+
+        // The handler reads the body where it stands, so the upload runs on another thread.
+        var upload = Task.Run(() => harness.WebClient.UploadContent(
+            FactType, HashWithDelimiters, content, "image/jpeg", cancellation.Token));
+        try
+        {
+            await content.ReadStarted.WaitAsync(TimeSpan.FromSeconds(10));
+            cancellation.Cancel();
+
+            Func<Task> cancelled = () => upload.WaitAsync(TimeSpan.FromSeconds(10));
+            await cancelled.Should().ThrowAsync<OperationCanceledException>();
+        }
+        finally
+        {
+            content.Release();
+        }
+    }
+
     private static Func<HttpRequestMessage, int, HttpResponseMessage> Always(
         HttpStatusCode status, string body, string contentType = "application/json") =>
         (request, index) => Response(status, body, contentType);
@@ -293,6 +322,25 @@ public class ContentUploadTest
             retryConfiguration ?? new RetryConfiguration { Enabled = false });
         harness.WebClient = new WebClient(connection);
         return harness;
+    }
+
+    /// <summary>
+    /// A stream whose read waits for bytes that do not come, until it is cancelled or released.
+    /// </summary>
+    private class StalledStream : MemoryStream
+    {
+        private readonly TaskCompletionSource readStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task ReadStarted => readStarted.Task;
+
+        public void Release() => released.TrySetResult();
+
+        public override async Task CopyToAsync(Stream destination, int bufferSize, CancellationToken cancellationToken)
+        {
+            readStarted.TrySetResult();
+            await released.Task.WaitAsync(cancellationToken);
+        }
     }
 
     private sealed class Harness

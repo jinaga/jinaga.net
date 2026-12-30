@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Jinaga.Http
@@ -24,21 +25,28 @@ namespace Jinaga.Http
     {
         private readonly Stream stream;
         private readonly long? length;
+        private readonly CancellationToken cancellationToken;
 
         /// <param name="stream">The stream to read, which this content does not dispose.</param>
         /// <param name="length">
         /// How many bytes the body carries, where the caller can count them, which is what the
         /// request declares as its <c>Content-Length</c>. Null sends the body without one.
         /// </param>
-        public CallerOwnedStreamContent(Stream stream, long? length)
+        /// <param name="cancellationToken">
+        /// The caller's token, which stops a read of the stream that is still waiting for bytes.
+        /// The serialization overload that receives a token is not in the framework this library
+        /// targets, so the content carries the token itself.
+        /// </param>
+        public CallerOwnedStreamContent(Stream stream, long? length, CancellationToken cancellationToken)
         {
             this.stream = stream;
             this.length = length;
+            this.cancellationToken = cancellationToken;
         }
 
         protected override Task SerializeToStreamAsync(Stream destination, TransportContext context)
         {
-            return stream.CopyToAsync(destination);
+            return stream.CopyToAsync(destination, cancellationToken);
         }
 
         protected override bool TryComputeLength(out long computedLength)
