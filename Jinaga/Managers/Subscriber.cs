@@ -25,7 +25,7 @@ namespace Jinaga.Managers
 
         /// <summary>
         /// Guards <see cref="resolved"/>, <see cref="firstResponse"/> and
-        /// <see cref="hasWaiter"/>, which callers and the stream's callbacks change together.
+        /// <see cref="waiters"/>, which callers and the stream's callbacks change together.
         /// </summary>
         private readonly object firstResponseGate = new object();
 
@@ -40,12 +40,20 @@ namespace Jinaga.Managers
             new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         /// <summary>
-        /// Whether an error before the first response has a caller to fault. A feed the
+        /// How many callers an error before the first response would fault. A feed the
         /// replicator permits only while a condition holds is opened for a caller that does
         /// not wait for a first response, so an error on it has nobody to fault. A caller
-        /// that does wait sets this, through <see cref="FirstResponse"/>.
+        /// that does wait is counted by <see cref="FirstResponse"/>, until it stops waiting.
         /// </summary>
-        private bool hasWaiter = false;
+        private int waiters = 0;
+
+        /// <summary>
+        /// Guards <see cref="stopped"/>, <see cref="cancellationTokenSource"/> and
+        /// <see cref="timer"/>, so that a refresh which is under way when the subscriber stops
+        /// leaves no connection behind it.
+        /// </summary>
+        private readonly object connectionGate = new object();
+        private bool stopped = false;
         private CancellationTokenSource? cancellationTokenSource;
         private Timer? timer;
         private int reconnectAttempt = 0;
@@ -53,10 +61,12 @@ namespace Jinaga.Managers
 
         private readonly TimeSpan reconnectInitialDelay;
         private readonly TimeSpan reconnectMaxDelay;
+        private readonly TimeSpan refreshInterval;
 
         public Subscriber(string feed, INetwork network, IStore store, ILogger logger, Func<FactGraph, CancellationToken, Task> saveAndNotify,
             Func<CancellationToken, Task>? registerFeedAgain = null,
-            TimeSpan? reconnectInitialDelay = null, TimeSpan? reconnectMaxDelay = null)
+            TimeSpan? reconnectInitialDelay = null, TimeSpan? reconnectMaxDelay = null,
+            TimeSpan? refreshInterval = null)
         {
             this.feed = feed;
             this.network = network;
@@ -66,6 +76,7 @@ namespace Jinaga.Managers
             this.registerFeedAgain = registerFeedAgain;
             this.reconnectInitialDelay = reconnectInitialDelay ?? TimeSpan.FromSeconds(1);
             this.reconnectMaxDelay = reconnectMaxDelay ?? TimeSpan.FromSeconds(30);
+            this.refreshInterval = refreshInterval ?? TimeSpan.FromMinutes(4);
         }
 
         public bool AddRef()
@@ -89,13 +100,17 @@ namespace Jinaga.Managers
         /// the path a later error takes, reconnecting with backoff and declaring the feed again
         /// if the replicator has forgotten it.
         /// </param>
-        public async Task Start(bool waitForFirstResponse = true)
+        /// <param name="cancellationToken">
+        /// Ends this caller's wait. The stream is opened all the same, because another caller
+        /// may already be counting on this one to open it. Releasing the feed closes it.
+        /// </param>
+        public async Task Start(bool waitForFirstResponse = true, CancellationToken cancellationToken = default)
         {
             bookmark = await store.LoadBookmark(feed);
 
             // Start waiting before the stream opens, because the stream can report an error
             // before Connect returns, and that error belongs to this caller.
-            var response = waitForFirstResponse ? FirstResponse() : Task.CompletedTask;
+            var response = waitForFirstResponse ? FirstResponse(cancellationToken) : Task.CompletedTask;
 
             // Open the connection before returning, rather than leaving it to the first tick
             // of the refresh timer. A caller that does not wait for a first response would
@@ -104,12 +119,18 @@ namespace Jinaga.Managers
             // token to cancel and leave the stream the queued tick then opened.
             Connect();
 
-            // Refresh the connection every 4 minutes.
-            timer = new Timer(_ =>
+            // Refresh the connection, every 4 minutes by default.
+            lock (connectionGate)
             {
-                logger.LogInformation("Refreshing connection to feed");
-                Connect();
-            }, null, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(4));
+                if (!stopped)
+                {
+                    timer = new Timer(_ =>
+                    {
+                        logger.LogInformation("Refreshing connection to feed");
+                        Connect();
+                    }, null, refreshInterval, refreshInterval);
+                }
+            }
 
             // Wait for the connection to be established.
             await response.ConfigureAwait(false);
@@ -126,12 +147,29 @@ namespace Jinaga.Managers
         /// the later caller waits for the response the earlier one did not: the same first
         /// response, not the next one. From here an error before it has a caller to fault.
         /// </remarks>
-        public Task FirstResponse()
+        /// <param name="cancellationToken">Ends this caller's wait, and no other caller's</param>
+        public async Task FirstResponse(CancellationToken cancellationToken = default)
         {
+            TaskCompletionSource<bool> awaited;
             lock (firstResponseGate)
             {
-                hasWaiter = true;
-                return firstResponse.Task;
+                waiters++;
+                awaited = firstResponse;
+            }
+            try
+            {
+                await awaited.Task.OrCancelled(cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                lock (firstResponseGate)
+                {
+                    // An error that faulted these waiters has already counted them out.
+                    if (awaited == firstResponse)
+                    {
+                        waiters--;
+                    }
+                }
             }
         }
 
@@ -139,9 +177,20 @@ namespace Jinaga.Managers
         {
             try
             {
-                cancellationTokenSource?.Cancel();
-                cancellationTokenSource = new CancellationTokenSource();
-                ConnectToFeed(cancellationTokenSource.Token);
+                var next = new CancellationTokenSource();
+                CancellationTokenSource? previous;
+                lock (connectionGate)
+                {
+                    if (stopped)
+                    {
+                        return;
+                    }
+                    previous = cancellationTokenSource;
+                    cancellationTokenSource = next;
+                }
+                // A stop from here on cancels the next connection, even before it is opened.
+                previous?.Cancel();
+                ConnectToFeed(next.Token);
             }
             catch (Exception ex)
             {
@@ -151,10 +200,16 @@ namespace Jinaga.Managers
 
         public void Stop()
         {
-            timer?.Dispose();
-            timer = null;
-            cancellationTokenSource?.Cancel();
-            cancellationTokenSource = null;
+            CancellationTokenSource? current;
+            lock (connectionGate)
+            {
+                stopped = true;
+                timer?.Dispose();
+                timer = null;
+                current = cancellationTokenSource;
+                cancellationTokenSource = null;
+            }
+            current?.Cancel();
         }
 
         private void ConnectToFeed(CancellationToken cancellationToken)
@@ -234,14 +289,14 @@ namespace Jinaga.Managers
         {
             lock (firstResponseGate)
             {
-                if (resolved || !hasWaiter)
+                if (resolved || waiters == 0)
                 {
                     return false;
                 }
 
                 var faulted = firstResponse;
                 firstResponse = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-                hasWaiter = false;
+                waiters = 0;
                 faulted.TrySetException(ex);
                 return true;
             }

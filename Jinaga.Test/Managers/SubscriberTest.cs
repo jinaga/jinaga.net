@@ -4,6 +4,7 @@ using Jinaga.Http;
 using Jinaga.Managers;
 using Jinaga.Projections;
 using Jinaga.Serialization;
+using Jinaga.Services;
 using Jinaga.Storage;
 using Jinaga.Test.Fakes;
 using Jinaga.Test.Model;
@@ -194,10 +195,56 @@ public class SubscriberTest
         Assert.Equal(1, releaseResults.Count(wasLast => wasLast));
     }
 
+    [Fact]
+    public async Task Start_WhenItsCallerHasGivenUp_OpensTheStreamForTheOthers()
+    {
+        var network = new DecidedFeedNetwork();
+        var subscriber = GivenSubscriber(network, new MemoryStore());
+
+        try
+        {
+            // Another caller found the subscriber already claimed, so it opens nothing itself.
+            var other = subscriber.FirstResponse();
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+                subscriber.Start(cancellationToken: new CancellationToken(canceled: true)));
+
+            await network.Deliver("feed-1", ImmutableList<FactReference>.Empty, "bookmark-1");
+            await other.WaitAsync(Patience);
+        }
+        finally
+        {
+            subscriber.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task Stop_WhileTheConnectionIsBeingRefreshed_LeavesNoStreamOpen()
+    {
+        var network = new DecidedFeedNetwork();
+        var subscriber = GivenSubscriber(network, new MemoryStore(), refreshInterval: TimeSpan.FromMilliseconds(50));
+        await subscriber.Start(waitForFirstResponse: false);
+
+        // A refresh closes the old stream before it opens the next, so this stops the
+        // subscriber when the refresh is between the two.
+        var stopped = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        network.StreamsOn("feed-1")[0].CancellationToken.Register(() =>
+        {
+            subscriber.Stop();
+            stopped.SetResult(true);
+        });
+        await stopped.Task.WaitAsync(Patience);
+
+        // Outlast the refresh that was under way, and several more had they been scheduled.
+        await Task.Delay(TimeSpan.FromMilliseconds(300));
+        Assert.All(network.StreamsOn("feed-1"), stream => Assert.True(stream.CancellationToken.IsCancellationRequested));
+    }
+
     private static Subscriber GivenSubscriber(
-        ScriptedStreamNetwork network,
+        INetwork network,
         MemoryStore store,
-        Func<FactGraph, CancellationToken, Task> saveAndNotify = null)
+        Func<FactGraph, CancellationToken, Task> saveAndNotify = null,
+        TimeSpan? refreshInterval = null)
     {
         return new Subscriber(
             "feed-1",
@@ -209,6 +256,7 @@ public class SubscriberTest
             // as NetworkManager does.
             cancellationToken => network.Feeds(FactReferenceTuple.Empty, officesInCompany, cancellationToken),
             reconnectInitialDelay: TimeSpan.FromMilliseconds(20),
-            reconnectMaxDelay: TimeSpan.FromMilliseconds(200));
+            reconnectMaxDelay: TimeSpan.FromMilliseconds(200),
+            refreshInterval: refreshInterval);
     }
 }

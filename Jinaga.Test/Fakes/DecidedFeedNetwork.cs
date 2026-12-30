@@ -25,6 +25,10 @@ namespace Jinaga.Test.Fakes
         private readonly Dictionary<string, Exception> failOnOpen = new Dictionary<string, Exception>();
         private readonly List<(string feed, int threshold, TaskCompletionSource<bool> waiter)> streamWaiters =
             new List<(string, int, TaskCompletionSource<bool>)>();
+        private readonly TaskCompletionSource<bool> declared =
+            new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        private Task answerDeclarations = Task.CompletedTask;
+        private bool observeDeclarationToken = false;
         private int feedsCallCount = 0;
 
 #pragma warning disable CS0067
@@ -42,6 +46,22 @@ namespace Jinaga.Test.Fakes
         public int FeedsCallCount
         {
             get { lock (gate) { return feedsCallCount; } }
+        }
+
+        /// <summary>
+        /// Completes once the specification has been declared.
+        /// </summary>
+        public Task Declared => declared.Task;
+
+        /// <summary>
+        /// Holds the answer to every declaration until the task completes. A network may or may
+        /// not end the hold when the caller's token is cancelled, so the test chooses.
+        /// </summary>
+        public DecidedFeedNetwork HoldDeclarationsUntil(Task release, bool observeToken = false)
+        {
+            answerDeclarations = release;
+            observeDeclarationToken = observeToken;
+            return this;
         }
 
         /// <summary>
@@ -160,14 +180,17 @@ namespace Jinaga.Test.Fakes
             throw new NotImplementedException();
         }
 
-        public Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> Feeds(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
+        public async Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> Feeds(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
         {
+            ImmutableList<FeedDecision> answer;
             lock (gate)
             {
                 feedsCallCount++;
-                var declared = decisions.ToImmutableList();
-                return Task.FromResult((declared.Select(decision => decision.Feed).ToImmutableList(), declared));
+                answer = decisions.ToImmutableList();
             }
+            declared.TrySetResult(true);
+            await answerDeclarations.WaitAsync(observeDeclarationToken ? cancellationToken : CancellationToken.None);
+            return (answer.Select(decision => decision.Feed).ToImmutableList(), answer);
         }
 
         public Task<(ImmutableList<FactReference> references, string bookmark)> FetchFeed(string feed, string bookmark, CancellationToken cancellationToken)

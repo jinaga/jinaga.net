@@ -30,9 +30,9 @@ public class NetworkManagerFeedRegistrationTest
     [Fact]
     public async Task Query_WhenADeclarationIsCancelled_DoesNotLeaveItInTheFeedCache()
     {
-        // A declaration made for a subscriber carries that subscriber's connection token, which
-        // its refresh timer cancels every few minutes. A cancelled task is not a faulted one, so
-        // the feed cache has to recognize it as one it must not serve.
+        // The network can cancel a declaration itself, as a request that times out does. A
+        // cancelled task is not a faulted one, so the feed cache has to recognize it as one it
+        // must not serve.
         var network = new ScriptedStreamNetwork { Feed = "offices", CancelNextDeclaration = true };
         var options = new JinagaClientOptions();
         var j = new JinagaClient(new MemoryStore(), network, [], NullLoggerFactory.Instance, options);

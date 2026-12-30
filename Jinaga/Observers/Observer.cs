@@ -32,7 +32,14 @@ namespace Jinaga.Observers
                 // The record of an earlier load is read before the fetch records this
                 // one, so Cached reports the state the observer started in.
                 await cachedTask.ConfigureAwait(false);
-                await FetchFromNetwork(keepAlive, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    await FetchFromNetwork(keepAlive, cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (IsStopped)
+                {
+                    logger.LogInformation(ex, "Observer stopped while loading {Specification}", specification.ToDescriptiveString());
+                }
             });
         }
 
@@ -95,9 +102,12 @@ namespace Jinaga.Observers
             if (keepAlive)
             {
                 var (feeds, allAuthorized) = await factManager.Subscribe(givenTuple, specification, cancellationToken);
-                lock (this)
+                if (!TryHoldFeeds(feeds))
                 {
-                    this.feeds = feeds;
+                    // The observer stopped while it was subscribing, so Stop has already
+                    // released what it held, and these are left for this task to release.
+                    factManager.Unsubscribe(feeds);
+                    return false;
                 }
                 return allAuthorized;
             }

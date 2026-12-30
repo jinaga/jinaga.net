@@ -461,6 +461,13 @@ namespace Jinaga.Managers
                     SetLoadStatus(false, ex);
                     throw;
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // The caller gave up. That is not a failure to report, or to try again.
+                    logger.LogInformation("Fetch cancelled after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
+                    SetLoadStatus(false, null);
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     retryCount--;
@@ -541,6 +548,12 @@ namespace Jinaga.Managers
                 {
                     return await SubscribeInternal(givenTuple, specification, report, stopwatch, cancellationToken).ConfigureAwait(false);
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // The caller gave up. That is not a failure to report, or to try again.
+                    logger.LogInformation("Subscribe cancelled after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     retryCount--;
@@ -562,10 +575,14 @@ namespace Jinaga.Managers
         {
             var reducedSpecification = specification.Reduce();
             var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
             report(reducedSpecification, decisions);
             logger.LogInformation("Subscribe to {0} feeds.", feeds.Count);
 
-            List<(string feed, Subscriber subscriber)> subscribers;
+            // The reference is taken under the lock that finds the subscriber. Otherwise its
+            // last caller could release it in between, and this caller would hold a reference
+            // to a subscriber that nobody can find to release.
+            List<(string feed, Subscriber subscriber, bool first)> subscribers;
             lock (this)
             {
                 subscribers = feeds.Select(feed =>
@@ -576,7 +593,7 @@ namespace Jinaga.Managers
                             cancellationToken => RegisterFeedsAgain(givenTuple, reducedSpecification, cancellationToken));
                         this.subscribers = this.subscribers.Add(feed, subscriber);
                     }
-                    return (feed, subscriber);
+                    return (feed, subscriber, subscriber.AddRef());
                 }).ToList();
             }
 
@@ -595,9 +612,9 @@ namespace Jinaga.Managers
             var tasks = subscribers.Select(async entry =>
             {
                 bool waitForFirstResponse = !feedsWithoutAFirstResponse.Contains(entry.feed);
-                if (entry.subscriber.AddRef())
+                if (entry.first)
                 {
-                    await entry.subscriber.Start(waitForFirstResponse).ConfigureAwait(false);
+                    await entry.subscriber.Start(waitForFirstResponse, cancellationToken).ConfigureAwait(false);
                 }
                 else if (waitForFirstResponse)
                 {
@@ -606,7 +623,7 @@ namespace Jinaga.Managers
                     // one Authorized, once a fact granted access. The stream is not opened
                     // again, so this caller waits for the first response of the one that is
                     // open rather than reporting a load the feed has not answered.
-                    await entry.subscriber.FirstResponse().ConfigureAwait(false);
+                    await entry.subscriber.FirstResponse(cancellationToken).ConfigureAwait(false);
                 }
             });
 
@@ -614,6 +631,13 @@ namespace Jinaga.Managers
             {
                 await Task.WhenAll(tasks);
                 logger.LogInformation("Subscribe initialized after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Only this caller stopped waiting. Its feeds are still declared, and any other
+                // caller of them still holds a reference of its own.
+                this.Unsubscribe(feeds);
+                throw;
             }
             catch (Exception e)
             {
@@ -819,24 +843,37 @@ namespace Jinaga.Managers
             }
         }
 
+        /// <summary>
+        /// Waits for the feeds of a specification, declaring them if no settled declaration is
+        /// cached.
+        /// </summary>
+        /// <remarks>
+        /// Every caller of the same specification and given shares one declaration, so it is not
+        /// made with the token of the caller that happened to come first. The token ends this
+        /// caller's wait, and leaves the declaration for the others.
+        /// </remarks>
         private Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> GetFeedsFromCache(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
+        {
+            return GetDeclaration(givenTuple, specification).OrCancelled(cancellationToken);
+        }
+
+        private Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> GetDeclaration(FactReferenceTuple givenTuple, Specification specification)
         {
             lock (this)
             {
                 var hash = IdentityUtilities.ComputeSpecificationHash(specification, givenTuple);
                 if (feedsCache.TryGetValue(hash, out var cached))
                 {
-                    // A cancelled declaration is not a faulted one, and a declaration made for a
-                    // subscriber carries that subscriber's connection token, which its refresh
-                    // timer cancels every few minutes. Serving either back would hand every later
-                    // caller the same failure.
+                    // A cancelled declaration is not a faulted one, and the network can cancel one
+                    // itself, as a request that times out does. Serving either back would hand
+                    // every later caller the same failure.
                     if (!cached.IsFaulted && !cached.IsCanceled && !IsUnsettled(cached))
                     {
                         return cached;
                     }
                     feedsCache = feedsCache.Remove(hash);
                 }
-                var feeds = network.Feeds(givenTuple, specification, cancellationToken);
+                var feeds = network.Feeds(givenTuple, specification, CancellationToken.None);
                 feedsCache = feedsCache.Add(hash, feeds);
                 return feeds;
             }
