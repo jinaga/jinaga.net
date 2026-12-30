@@ -433,6 +433,30 @@ public class SubscribeFromNetworkTest
     }
 
     [Fact]
+    public async Task Stop_OneOfTwoObserversSharingADeclaration_LeavesTheDeclarationForTheOther()
+    {
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Reactive, DistributionDenialCode.PrincipalExcluded)
+            .HoldDeclarationsUntil(release.Task, observeToken: true);
+
+        var j = GivenJinagaClient(network);
+        var declarer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        await network.Declared.WaitAsync(Patience);
+        var sharer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        // Give the second caller time to start waiting on the first one's declaration.
+        await Task.WhenAny(sharer.Loaded, Task.Delay(TimeSpan.FromMilliseconds(500)));
+
+        declarer.Stop();
+        await declarer.Loaded.WaitAsync(Patience);
+        release.SetResult(true);
+
+        await sharer.Loaded.WaitAsync(Patience);
+        network.FeedsCallCount.Should().Be(1);
+        sharer.Stop();
+    }
+
+    [Fact]
     public async Task Stop_Twice_ReleasesASharedFeedOnce()
     {
         var network = new DecidedFeedNetwork()

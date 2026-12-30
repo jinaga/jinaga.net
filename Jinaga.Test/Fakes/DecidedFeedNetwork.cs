@@ -28,6 +28,7 @@ namespace Jinaga.Test.Fakes
         private readonly TaskCompletionSource<bool> declared =
             new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         private Task answerDeclarations = Task.CompletedTask;
+        private bool observeDeclarationToken = false;
         private int feedsCallCount = 0;
 
 #pragma warning disable CS0067
@@ -53,12 +54,13 @@ namespace Jinaga.Test.Fakes
         public Task Declared => declared.Task;
 
         /// <summary>
-        /// Holds the answer to every declaration until the task completes. The caller's token
-        /// does not end the hold, as it does not end a request whose response has arrived.
+        /// Holds the answer to every declaration until the task completes. A network may or may
+        /// not end the hold when the caller's token is cancelled, so the test chooses.
         /// </summary>
-        public DecidedFeedNetwork HoldDeclarationsUntil(Task release)
+        public DecidedFeedNetwork HoldDeclarationsUntil(Task release, bool observeToken = false)
         {
             answerDeclarations = release;
+            observeDeclarationToken = observeToken;
             return this;
         }
 
@@ -187,7 +189,7 @@ namespace Jinaga.Test.Fakes
                 answer = decisions.ToImmutableList();
             }
             declared.TrySetResult(true);
-            await answerDeclarations;
+            await answerDeclarations.WaitAsync(observeDeclarationToken ? cancellationToken : CancellationToken.None);
             return (answer.Select(decision => decision.Feed).ToImmutableList(), answer);
         }
 

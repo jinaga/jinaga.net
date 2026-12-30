@@ -39,8 +39,8 @@ namespace Jinaga
         /// </summary>
         /// <remarks>
         /// Can be called at any time, including while results are loading, and more than once.
-        /// No added handler is called for a row after this returns, though one that is already
-        /// running is not interrupted. If results were still loading, <see cref="Cached"/> and
+        /// A fact saved after this returns calls no added handler. A row that another thread is
+        /// already delivering is not interrupted, so its handler can still run. If results were still loading, <see cref="Cached"/> and
         /// <see cref="Loaded"/> complete without a fault.
         /// </remarks>
         void Stop();

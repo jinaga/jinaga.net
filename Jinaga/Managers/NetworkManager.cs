@@ -489,8 +489,7 @@ namespace Jinaga.Managers
         private async Task<bool> FetchInternal(FactReferenceTuple givenTuple, Specification specification, DistributionOperation operation, Action<Specification, ImmutableList<FeedDecision>> report, bool throwOnStructuralDenial, Stopwatch stopwatch, CancellationToken cancellationToken)
         {
             var reducedSpecification = specification.Reduce();
-            var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken)
-                .OrCancelled(cancellationToken).ConfigureAwait(false);
+            var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken).ConfigureAwait(false);
             report(reducedSpecification, decisions);
             if (throwOnStructuralDenial)
             {
@@ -575,8 +574,7 @@ namespace Jinaga.Managers
         private async Task<(ImmutableList<string> feeds, bool allAuthorized)> SubscribeInternal(FactReferenceTuple givenTuple, Specification specification, Action<Specification, ImmutableList<FeedDecision>> report, Stopwatch stopwatch, CancellationToken cancellationToken)
         {
             var reducedSpecification = specification.Reduce();
-            var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken)
-                .OrCancelled(cancellationToken).ConfigureAwait(false);
+            var (feeds, decisions) = await GetFeedsFromCache(givenTuple, reducedSpecification, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             report(reducedSpecification, decisions);
             logger.LogInformation("Subscribe to {0} feeds.", feeds.Count);
@@ -845,24 +843,37 @@ namespace Jinaga.Managers
             }
         }
 
+        /// <summary>
+        /// Waits for the feeds of a specification, declaring them if no settled declaration is
+        /// cached.
+        /// </summary>
+        /// <remarks>
+        /// Every caller of the same specification and given shares one declaration, so it is not
+        /// made with the token of the caller that happened to come first. The token ends this
+        /// caller's wait, and leaves the declaration for the others.
+        /// </remarks>
         private Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> GetFeedsFromCache(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
+        {
+            return GetDeclaration(givenTuple, specification).OrCancelled(cancellationToken);
+        }
+
+        private Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> GetDeclaration(FactReferenceTuple givenTuple, Specification specification)
         {
             lock (this)
             {
                 var hash = IdentityUtilities.ComputeSpecificationHash(specification, givenTuple);
                 if (feedsCache.TryGetValue(hash, out var cached))
                 {
-                    // A cancelled declaration is not a faulted one, and a declaration made for a
-                    // subscriber carries that subscriber's connection token, which its refresh
-                    // timer cancels every few minutes. Serving either back would hand every later
-                    // caller the same failure.
+                    // A cancelled declaration is not a faulted one, and the network can cancel one
+                    // itself, as a request that times out does. Serving either back would hand
+                    // every later caller the same failure.
                     if (!cached.IsFaulted && !cached.IsCanceled && !IsUnsettled(cached))
                     {
                         return cached;
                     }
                     feedsCache = feedsCache.Remove(hash);
                 }
-                var feeds = network.Feeds(givenTuple, specification, cancellationToken);
+                var feeds = network.Feeds(givenTuple, specification, CancellationToken.None);
                 feedsCache = feedsCache.Add(hash, feeds);
                 return feeds;
             }

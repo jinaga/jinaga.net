@@ -700,7 +700,9 @@ namespace Jinaga.Observers
         /// removal arriving late leaves it alone.
         ///
         /// Once the observer has stopped, no row is taken, so a read or a notification that
-        /// was under way when it stopped delivers nothing more.
+        /// was under way when it stopped takes no more rows. A row already taken is still
+        /// delivered: <see cref="Stop"/> does not wait for its handler, because the handler
+        /// may be what called it.
         /// </summary>
         private bool ClaimRow(FactReferenceTuple resultTuple, long read)
         {
