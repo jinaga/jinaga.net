@@ -30,7 +30,9 @@ public class UserProvider
     private long userVersion = 0;
     private ImmutableList<Handler> handlers = ImmutableList<Handler>.Empty;
 
-    // How many handlers the current thread is in the middle of.
+    // How many handlers the current thread is in the middle of, counting those of every
+    // provider. A count for each provider would let a handler of one wait for a handler of
+    // another, and two such handlers could wait for each other.
     [ThreadStatic]
     private static int runningOnThisThread;
 
@@ -59,12 +61,21 @@ public class UserProvider
     /// <summary>
     /// Change the current user. Typically this is called after the user
     /// has been authenticated. Every handler is cleaned up for the previous
-    /// user, and then every handler is called for this one, before this returns.
+    /// user and called for the current one before this returns.
     /// </summary>
     /// <remarks>
     /// The handlers are called on this thread, except that one already running on another
     /// thread is brought up to date there. This waits for that, unless it was itself
     /// called from a handler.
+    ///
+    /// If another thread changes the user at the same time, the handlers are brought up to
+    /// date with the latest user, and may never be called for the one it replaced.
+    ///
+    /// This cleans up every handler before it calls any for the new user. A handler that is
+    /// already running on another thread, or that is added during the cleanup, does not wait
+    /// for that. It can be called for the new user while other handlers are still being
+    /// cleaned up for the previous one, so handlers that share state should not rely on the
+    /// order. Calling <see cref="ClearUser"/> first, and waiting for it to return, avoids this.
     /// </remarks>
     /// <param name="user">The authenticated user</param>
     public void SetUser(User user)
@@ -115,8 +126,8 @@ public class UserProvider
     /// If this handler is running on another thread, this waits for it, and that thread
     /// cleans up. So a handler that waits for the thread that removes it, such as by
     /// dispatching to the UI thread and blocking, will deadlock. This never waits for a
-    /// different handler. When it is called from within a handler it does not wait at all,
-    /// because two handlers could then wait for each other; the cleanup follows as soon as
+    /// different handler. When it is called from within a handler, of this provider or of
+    /// another, it does not wait at all, because two handlers could then wait for each other; the cleanup follows as soon as
     /// the running handler returns.
     /// </remarks>
     /// <param name="handler">The handler that was returned from AddHandler.</param>
@@ -139,7 +150,8 @@ public class UserProvider
             userVersion++;
             handlers = this.handlers;
         }
-        // Clean up after the previous user everywhere before starting for the next.
+        // Clean up after the previous user before starting for the next. A handler that
+        // another thread has claimed, or adds from here on, does not wait for this pass.
         foreach (var handler in handlers)
         {
             LogError(BringUpToDate(handler, clearOnly: true));
