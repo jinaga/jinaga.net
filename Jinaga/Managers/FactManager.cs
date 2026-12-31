@@ -322,15 +322,25 @@ namespace Jinaga.Managers
             return builder.ToImmutable();
         }
 
+        /// <summary>
+        /// Serializes a fact and its predecessors.
+        /// </summary>
+        /// <remarks>
+        /// This takes no lock, so that it never waits for a deserialization on another
+        /// thread. An application hashes facts on its UI thread, and on an STA thread a
+        /// wait for a lock pumps messages, which runs other UI work in the middle of the
+        /// caller. The collector belongs to this call, the caches are immutable, and
+        /// graphByFact is thread-safe.
+        /// </remarks>
         public FactGraph Serialize(object prototype)
         {
-            lock (this)
-            {
-                var collector = new Collector(serializerCache, graphByFact, singleUseKeyPair);
-                collector.Serialize(prototype);
-                serializerCache = collector.SerializerCache;
-                return collector.Graph;
-            }
+            var cacheBefore = Volatile.Read(ref serializerCache);
+            var collector = new Collector(cacheBefore, graphByFact, singleUseKeyPair);
+            collector.Serialize(prototype);
+            // If another thread has replaced the cache, keep the one it wrote. A serializer
+            // that is missing from it is compiled again the next time it is needed.
+            Interlocked.CompareExchange(ref serializerCache, collector.SerializerCache, cacheBefore);
+            return collector.Graph;
         }
 
         public TFact Deserialize<TFact>(FactGraph graph, FactReference reference)
