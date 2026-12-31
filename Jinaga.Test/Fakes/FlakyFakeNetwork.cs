@@ -22,7 +22,7 @@ namespace Jinaga.Test.Fakes
         public int StreamFeedFailureCount { get; private set; } = 0;
 
 #pragma warning disable CS0067
-        public event INetwork.AuthenticationStateChanged OnAuthenticationStateChanged;
+        public event INetwork.AuthenticationStateChanged? OnAuthenticationStateChanged;
 #pragma warning restore CS0067
 
         public FlakyFakeNetwork(ITestOutputHelper output, int failureCount)

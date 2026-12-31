@@ -18,7 +18,7 @@ namespace Jinaga.Test.Fakes
         public int FetchFeedCallCount { get; private set; } = 0;
 
 #pragma warning disable CS0067
-        public event INetwork.AuthenticationStateChanged OnAuthenticationStateChanged;
+        public event INetwork.AuthenticationStateChanged? OnAuthenticationStateChanged;
 #pragma warning restore CS0067
 
         public Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> Feeds(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)

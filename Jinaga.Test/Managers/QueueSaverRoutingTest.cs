@@ -1,6 +1,4 @@
-﻿#nullable enable
-
-using Jinaga.Facts;
+﻿using Jinaga.Facts;
 using Jinaga.Products;
 using Jinaga.Projections;
 using Jinaga.Services;

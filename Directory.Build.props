@@ -3,9 +3,21 @@
   <!--
     Versions are declared per packable project as <VersionPrefix>. Nothing here
     derives a version from git history, so a shallow clone builds. This file
-    carries only the package validation properties below, and it also stops
-    MSBuild searching for a Directory.Build.props above the repository root.
+    carries the compiler settings and the package validation properties below,
+    and it also stops MSBuild searching for a Directory.Build.props above the
+    repository root.
   -->
+  <!--
+    Every project checks nullable reference types and treats a warning as an
+    error. The exceptions are NuGet's vulnerability audits. A new advisory, or an
+    audit source that cannot be reached, would otherwise fail the build of a
+    commit that has not changed.
+  -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
   <!--
     .github/scripts/validate-package-apis.sh derives a baseline version per
     project and hands it over through these two environment variables.

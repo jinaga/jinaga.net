@@ -1,5 +1,3 @@
-#nullable enable
-
 using Jinaga.Cryptography;
 using Jinaga.Facts;
 using Jinaga.Projections;

@@ -243,7 +243,7 @@ public class SubscriberTest
     private static Subscriber GivenSubscriber(
         INetwork network,
         MemoryStore store,
-        Func<FactGraph, CancellationToken, Task> saveAndNotify = null,
+        Func<FactGraph, CancellationToken, Task>? saveAndNotify = null,
         TimeSpan? refreshInterval = null)
     {
         return new Subscriber(

@@ -145,8 +145,8 @@ public class WatchFromNetworkTest
 
     private class OfficeViewModel
     {
-        public Office Office;
-        public string Name;
+        public Office Office = null!;
+        public string Name = null!;
     }
 
     private class CompanyViewModel

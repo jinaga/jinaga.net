@@ -143,7 +143,7 @@ public class SerializeConcurrencyTest
     internal class HeldFact
     {
         [ThreadStatic]
-        public static Action WhileConstructing;
+        public static Action? WhileConstructing;
 
         public HeldFact(string identifier)
         {

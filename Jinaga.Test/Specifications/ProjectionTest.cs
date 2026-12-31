@@ -98,8 +98,8 @@ namespace Jinaga.Test.Specifications.Specifications
 
     record PassengerProjection(Passenger passenger, IObservableCollection<PassengerName> names)
     {
-        public string Name => names.Select(name => name.value).FirstOrDefault();
+        public string? Name => names.Select(name => name.value).FirstOrDefault();
 
-        public string PassengerID { get; internal set; }
+        public string? PassengerID { get; internal set; }
     }
 }

@@ -32,7 +32,7 @@ namespace Jinaga.Test.Fakes
         private int feedsCallCount = 0;
 
 #pragma warning disable CS0067
-        public event INetwork.AuthenticationStateChanged OnAuthenticationStateChanged;
+        public event INetwork.AuthenticationStateChanged? OnAuthenticationStateChanged;
 #pragma warning restore CS0067
 
         /// <summary>
@@ -200,7 +200,7 @@ namespace Jinaga.Test.Fakes
 
         public void StreamFeed(string feed, string bookmark, CancellationToken cancellationToken, Func<ImmutableList<FactReference>, string, Task> onResponse, Action<Exception> onError)
         {
-            Exception failure;
+            Exception? failure;
             lock (gate)
             {
                 streams.Add(new OpenStream(feed, bookmark, cancellationToken, onResponse, onError));

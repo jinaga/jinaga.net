@@ -17,7 +17,7 @@ namespace Jinaga.Test.Fakes
         public int SaveCallCount { get; private set; } = 0;
 
 #pragma warning disable CS0067 // Event is never used; required to satisfy INetwork
-        public event INetwork.AuthenticationStateChanged OnAuthenticationStateChanged;
+        public event INetwork.AuthenticationStateChanged? OnAuthenticationStateChanged;
 #pragma warning restore CS0067
 
         public Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> Feeds(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
