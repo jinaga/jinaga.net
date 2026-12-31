@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -38,6 +39,8 @@ namespace Jinaga.Managers
         private int fetchCount = 0;
         private LoadBatch? currentBatch = null;
         private JinagaStatus status = JinagaStatus.Default;
+        private ImmutableQueue<JinagaStatus> undeliveredStatuses = ImmutableQueue<JinagaStatus>.Empty;
+        private bool deliveringStatuses = false;
 
         public event JinagaStatusChanged? OnStatusChanged;
         public event DistributionDiagnosticHandler? OnDistributionDiagnostic;
@@ -914,29 +917,67 @@ namespace Jinaga.Managers
 
         private void SetLoadStatus(bool isLoading, Exception? lastLoadError)
         {
-            lock (this)
-            {
-                status = status.WithLoadStatus(isLoading, lastLoadError);
-                OnStatusChanged?.Invoke(status);
-            }
+            ChangeStatus(status => status.WithLoadStatus(isLoading, lastLoadError));
         }
 
         private void SetSaveStatus(bool isSaving, Exception? lastSaveError, int queueLength, int heldLength)
         {
-            lock (this)
-            {
-                status = status.WithSaveStatus(isSaving, lastSaveError, queueLength, heldLength);
-                OnStatusChanged?.Invoke(status);
-            }
+            ChangeStatus(status => status.WithSaveStatus(isSaving, lastSaveError, queueLength, heldLength));
         }
 
         private void SetAuthenticationState(JinagaAuthenticationState authenticationState)
         {
+            ChangeStatus(status => status.WithAuthenticationState(authenticationState));
+        }
+
+        /// <summary>
+        /// Changes the status, and reports it to the application's handlers.
+        /// </summary>
+        /// <remarks>
+        /// The handlers are application code, so they run outside the lock: otherwise every
+        /// caller that needs the lock would wait for them, and on an STA thread that wait
+        /// runs other UI work in the middle of the caller. They still receive one status at a
+        /// time, in the order of the changes. A change made while a handler is running is
+        /// queued, and the thread that is running the handler delivers it next.
+        /// </remarks>
+        private void ChangeStatus(Func<JinagaStatus, JinagaStatus> change)
+        {
             lock (this)
             {
-                status = status.WithAuthenticationState(authenticationState);
-                OnStatusChanged?.Invoke(status);
+                status = change(status);
+                undeliveredStatuses = undeliveredStatuses.Enqueue(status);
+                if (deliveringStatuses)
+                {
+                    return;
+                }
+                deliveringStatuses = true;
             }
+
+            ExceptionDispatchInfo? thrown = null;
+            while (true)
+            {
+                JinagaStatus next;
+                lock (this)
+                {
+                    if (undeliveredStatuses.IsEmpty)
+                    {
+                        deliveringStatuses = false;
+                        break;
+                    }
+                    undeliveredStatuses = undeliveredStatuses.Dequeue(out next);
+                }
+                try
+                {
+                    OnStatusChanged?.Invoke(next);
+                }
+                catch (Exception ex)
+                {
+                    // Deliver the rest, which other threads are relying on this one to do,
+                    // before the caller sees the exception.
+                    thrown ??= ExceptionDispatchInfo.Capture(ex);
+                }
+            }
+            thrown?.Throw();
         }
     }
 }
