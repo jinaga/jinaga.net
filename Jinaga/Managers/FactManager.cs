@@ -343,17 +343,31 @@ namespace Jinaga.Managers
             return collector.Graph;
         }
 
+        /// <summary>
+        /// Deserializes a fact and its predecessors.
+        /// </summary>
+        /// <remarks>
+        /// This takes no lock, for the reason <see cref="Serialize"/> takes none. It also runs
+        /// the constructors of the application's types, so a lock would make one thread wait
+        /// for application code on another. The emitter belongs to this call.
+        /// </remarks>
         public TFact Deserialize<TFact>(FactGraph graph, FactReference reference)
         {
-            lock (this)
-            {
-                var emitter = new Emitter(graph, deserializerCache, graphByFact);
-                var fact = emitter.Deserialize<TFact>(reference);
-                deserializerCache = emitter.DeserializerCache;
-                return fact;
-            }
+            var cacheBefore = Volatile.Read(ref deserializerCache);
+            var emitter = new Emitter(graph, cacheBefore, graphByFact);
+            var fact = emitter.Deserialize<TFact>(reference);
+            // As in Serialize, a deserializer that loses this race is compiled again.
+            Interlocked.CompareExchange(ref deserializerCache, emitter.DeserializerCache, cacheBefore);
+            return fact;
         }
 
+        /// <summary>
+        /// Deserializes the projection of each product.
+        /// </summary>
+        /// <remarks>
+        /// This takes no lock, as in <see cref="Deserialize"/>. A projection that registers
+        /// handlers with the watch context does so under the observer's own lock.
+        /// </remarks>
         public ImmutableList<ProjectedResult> DeserializeProductsFromGraph(
             FactGraph graph,
             Projection projection,
@@ -364,13 +378,11 @@ namespace Jinaga.Managers
             ImmutableDictionary<FactReference, DateTime>? datesLearned = null,
             ImmutableDictionary<FactReference, ImmutableList<string>>? signingSavers = null)
         {
-            lock (this)
-            {
-                var emitter = new Emitter(graph, deserializerCache, graphByFact, watchContext, datesLearned, signingSavers);
-                ImmutableList<ProjectedResult> results = Deserializer.Deserialize(emitter, projection, type, products, path);
-                deserializerCache = emitter.DeserializerCache;
-                return results;
-            }
+            var cacheBefore = Volatile.Read(ref deserializerCache);
+            var emitter = new Emitter(graph, cacheBefore, graphByFact, watchContext, datesLearned, signingSavers);
+            ImmutableList<ProjectedResult> results = Deserializer.Deserialize(emitter, projection, type, products, path);
+            Interlocked.CompareExchange(ref deserializerCache, emitter.DeserializerCache, cacheBefore);
+            return results;
         }
 
         public IObserver StartObserver(FactReferenceTuple givenTuple, Specification specification, Func<object, Task<Func<Task>>> onAdded, bool keepAlive)
