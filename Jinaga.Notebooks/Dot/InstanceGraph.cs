@@ -199,7 +199,7 @@ internal sealed class InstanceGraph
         }
     }
 
-    private static IEnumerable<object> GetFacts(object projection, int depth)
+    private static IEnumerable<object> GetFacts(object? projection, int depth)
     {
         if (depth < 0)
         {

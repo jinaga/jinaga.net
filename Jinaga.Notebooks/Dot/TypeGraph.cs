@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Jinaga.Repository;
 using System;
 using System.Collections.Generic;
@@ -162,7 +163,7 @@ internal sealed class TypeGraph
         return string.Join("\n", lines.Add("}"));
     }
 
-    private static string Fill(Marking marking)
+    private static string? Fill(Marking marking)
     {
         switch (marking)
         {
@@ -255,7 +256,7 @@ internal sealed class TypeGraph
             && SuccessorsOf(deleted).Length == 0;
     }
 
-    private bool TryRestoredDeletion(Type fact, Type deleted, out Type restored)
+    private bool TryRestoredDeletion(Type fact, Type deleted, [NotNullWhen(true)] out Type? restored)
     {
         restored = null;
         if (!IsMarkerOf(deleted, fact, ".Deleted") || !SolePredecessor(deleted, fact))

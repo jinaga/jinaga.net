@@ -33,7 +33,7 @@ public static class DataFrameExtensions
             var propertyType = prop.PropertyType;
             if (propertyType == typeof(string))
             {
-                var values = items.Select(item => (string)prop.GetValue(item)).ToList();
+                var values = items.Select(item => (string?)prop.GetValue(item)).ToList();
                 dataFrame.Columns.Add(new StringDataFrameColumn(prop.Name, values));
             }
             else if (propertyType == typeof(int) || propertyType == typeof(int?))

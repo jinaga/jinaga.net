@@ -251,11 +251,11 @@ namespace Jinaga.Store.SQLite.Database.Migrations
 
             // Produce a graph for each bookmark.
             var graphs = new List<QueuedGraph>();
-            FactGraphBuilder graphBuilder = null;
+            FactGraphBuilder? graphBuilder = null;
             int lastBookmark = 0;
             foreach (var fact in factsFromDb)
             {
-                if (lastBookmark != fact.bookmark)
+                if (graphBuilder == null || lastBookmark != fact.bookmark)
                 {
                     if (graphBuilder != null)
                     {

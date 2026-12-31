@@ -14,7 +14,7 @@ namespace Jinaga.Store.SQLite
         /// <summary>
         /// The path to the SQLite database, or null for in-memory operation.
         /// </summary>
-        public string SQLitePath { get; set; }
+        public string? SQLitePath { get; set; }
     }
 
     public static class JinagaSQLiteClient

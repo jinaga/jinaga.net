@@ -61,7 +61,7 @@ namespace Jinaga.Store.SQLite
             return Save(graph, queue, null, cancellationToken);
         }
 
-        Task<ImmutableList<Fact>> IStore.Save(FactGraph graph, bool queue, string savedBy, CancellationToken cancellationToken)
+        Task<ImmutableList<Fact>> IStore.Save(FactGraph graph, bool queue, string? savedBy, CancellationToken cancellationToken)
         {
             return Save(graph, queue, savedBy, cancellationToken);
         }
@@ -71,7 +71,7 @@ namespace Jinaga.Store.SQLite
         /// <paramref name="savedBy"/> saved the graph's last fact and every fact
         /// this save adds. A null <paramref name="savedBy"/> records nothing.
         /// </summary>
-        private Task<ImmutableList<Fact>> Save(FactGraph graph, bool queue, string savedBy, CancellationToken cancellationToken)
+        private Task<ImmutableList<Fact>> Save(FactGraph graph, bool queue, string? savedBy, CancellationToken cancellationToken)
         {
             if (graph.FactReferences.IsEmpty)
             {
@@ -111,7 +111,7 @@ namespace Jinaga.Store.SQLite
         /// reports whether this call is the one that inserted it. The caller
         /// owns the transaction, so every fact of the graph commits together.
         /// </summary>
-        private bool SaveFact(Conn conn, FactGraph graph, FactReference factReference, FactEnvelope envelope, bool queue, string savedBy)
+        private bool SaveFact(Conn conn, FactGraph graph, FactReference factReference, FactEnvelope envelope, bool queue, string? savedBy)
         {
             string sql;
             bool factInserted = false;
@@ -634,7 +634,7 @@ namespace Jinaga.Store.SQLite
             // A specification the current schema cannot satisfy returns a
             // null query tree rather than running one, and so does one whose
             // givens this replica does not hold.
-            (SqlQueryTree sqlQueryTree, ResultSetTree resultSets) = connFactory.WithTxn<(SqlQueryTree, ResultSetTree)>(
+            (SqlQueryTree? sqlQueryTree, ResultSetTree? resultSets) = connFactory.WithTxn<(SqlQueryTree?, ResultSetTree?)>(
                     (conn, id) =>
                     {
                         // A replica reads nothing until it holds every given. The check runs
@@ -673,7 +673,7 @@ namespace Jinaga.Store.SQLite
                     true   //exponential backoff
             );
 
-            if (sqlQueryTree == null)
+            if (sqlQueryTree == null || resultSets == null)
             {
                 return Task.FromResult(ImmutableList<Product>.Empty);
             }
@@ -809,14 +809,14 @@ namespace Jinaga.Store.SQLite
         private class FactTypeFromDb
         {
             public int fact_type_id { get; set; }
-            public string name { get; set; }
+            public string name { get; set; } = null!;
         }
 
         private class RoleFromDb
         {
             public int role_id { get; set; }
             public int defining_fact_type_id { get; set; }
-            public string name { get; set; }
+            public string name { get; set; } = null!;
         }
 
 
@@ -1035,7 +1035,7 @@ namespace Jinaga.Store.SQLite
             {
                 foreach (var element in document.RootElement.EnumerateArray())
                 {
-                    var type = element.GetProperty("type").GetString();
+                    var type = element.GetProperty("type").GetString()!;
                     var factElement = element.GetProperty("fact");
                     var fields = DeserializeFields(factElement.GetProperty("fields"));
                     var predecessors = DeserializePredecessors(factElement.GetProperty("predecessors"));
@@ -1043,7 +1043,7 @@ namespace Jinaga.Store.SQLite
 
                     var signatures = element.GetProperty("signatures")
                         .EnumerateArray()
-                        .Select(s => new FactSignature(s.GetProperty("publicKey").GetString(), s.GetProperty("signature").GetString()))
+                        .Select(s => new FactSignature(s.GetProperty("publicKey").GetString()!, s.GetProperty("signature").GetString()!))
                         .ToImmutableList();
 
                     envelopes.Add(new FactEnvelope(fact, signatures));
@@ -1066,7 +1066,7 @@ namespace Jinaga.Store.SQLite
                 switch (field.Value.ValueKind)
                 {
                     case JsonValueKind.String:
-                        fields = fields.Add(new Field(field.Name, new FieldValueString(field.Value.GetString())));
+                        fields = fields.Add(new Field(field.Name, new FieldValueString(field.Value.GetString()!)));
                         break;
                     case JsonValueKind.Number:
                         fields = fields.Add(new Field(field.Name, new FieldValueNumber(field.Value.GetDouble())));
@@ -1091,16 +1091,16 @@ namespace Jinaga.Store.SQLite
                 switch (predecessor.Value.ValueKind)
                 {
                     case JsonValueKind.Object:
-                        var hash = predecessor.Value.GetProperty("hash").GetString();
-                        var type = predecessor.Value.GetProperty("type").GetString();
+                        var hash = predecessor.Value.GetProperty("hash").GetString()!;
+                        var type = predecessor.Value.GetProperty("type").GetString()!;
                         predecessors = predecessors.Add(new PredecessorSingle(predecessor.Name, new FactReference(type, hash)));
                         break;
                     case JsonValueKind.Array:
                         var factReferences = ImmutableList<FactReference>.Empty;
                         foreach (var factReference in predecessor.Value.EnumerateArray())
                         {
-                            hash = factReference.GetProperty("hash").GetString();
-                            type = factReference.GetProperty("type").GetString();
+                            hash = factReference.GetProperty("hash").GetString()!;
+                            type = factReference.GetProperty("type").GetString()!;
                             factReferences = factReferences.Add(new FactReference(type, hash));
                         }
                         predecessors = predecessors.Add(new PredecessorMultiple(predecessor.Name, factReferences));
@@ -1311,7 +1311,7 @@ namespace Jinaga.Store.SQLite
             var firstEdge = queryDescription.Edges.First();
             var predecessorInput = queryDescription.Inputs.Find(input => input.FactIndex == firstEdge.PredecessorFactIndex);
             var successorInput = queryDescription.Inputs.Find(input => input.FactIndex == firstEdge.SuccessorFactIndex);
-            var firstFactIndex = predecessorInput != null ? predecessorInput.FactIndex : successorInput.FactIndex;
+            var firstFactIndex = predecessorInput != null ? predecessorInput.FactIndex : successorInput!.FactIndex;
             var writtenFactIndexes = new HashSet<int> { firstFactIndex };
             var joins = GenerateJoins(queryDescription.Edges, writtenFactIndexes);
             var inputWhereClauses = queryDescription.Inputs
