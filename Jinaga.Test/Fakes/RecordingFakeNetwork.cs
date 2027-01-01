@@ -21,7 +21,7 @@ namespace Jinaga.Test.Fakes
         private int saveCallCount = 0;
 
 #pragma warning disable CS0067 // Event is never used; required to satisfy INetwork
-        public event INetwork.AuthenticationStateChanged OnAuthenticationStateChanged;
+        public event INetwork.AuthenticationStateChanged? OnAuthenticationStateChanged;
 #pragma warning restore CS0067
 
         /// <summary>

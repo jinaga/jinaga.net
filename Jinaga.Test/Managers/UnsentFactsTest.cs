@@ -1,6 +1,4 @@
-﻿#nullable enable
-
-using Jinaga.Projections;
+﻿using Jinaga.Projections;
 using Jinaga.Storage;
 using Jinaga.Test.Fakes;
 using Jinaga.Test.Model;

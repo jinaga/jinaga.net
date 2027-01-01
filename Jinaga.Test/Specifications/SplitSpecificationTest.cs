@@ -340,9 +340,9 @@ public class SplitSpecificationTest
     private static (Specification head, Specification? tail) Split(Specification specification) =>
         WellFormedSpecification.Check(specification, "The specification").SplitBeforeFirstSuccessor();
 
-    private static string Describe(Specification specification)
+    private static string Describe(Specification? specification)
     {
         specification.Should().NotBeNull();
-        return specification.ToDescriptiveString().ReplaceLineEndings("\n");
+        return specification!.ToDescriptiveString().ReplaceLineEndings("\n");
     }
 }

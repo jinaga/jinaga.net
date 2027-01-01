@@ -115,8 +115,8 @@ public class AddedHandlerFaultTest
         Func<Course, Task<Func<Task>>> throwingHandler = (Course added) =>
             throw new InvalidOperationException("the added handler failed for this row");
 
-        IObserver first = null;
-        IObserver second = null;
+        IObserver? first = null;
+        IObserver? second = null;
         try
         {
             first = j.Local.Watch(CoursesInSchool, school,

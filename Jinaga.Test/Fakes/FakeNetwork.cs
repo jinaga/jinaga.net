@@ -11,8 +11,8 @@ using Xunit.Abstractions;
 namespace Jinaga.Test.Fakes;
 internal class FakeFeed
 {
-    public string Name { get; set; }
-    public Fact[] Facts { get; set; }
+    public string Name { get; set; } = null!;
+    public Fact[] Facts { get; set; } = null!;
     public int Delay { get; set; }
 }
 internal class FakeNetwork : INetwork
@@ -25,7 +25,7 @@ internal class FakeNetwork : INetwork
     private string finalBookmark = "done";
 
 #pragma warning disable CS0067
-    public event INetwork.AuthenticationStateChanged OnAuthenticationStateChanged;
+    public event INetwork.AuthenticationStateChanged? OnAuthenticationStateChanged;
 #pragma warning restore CS0067
 
     public FactGraph UploadedGraph { get; private set; } = FactGraph.Empty;
@@ -35,15 +35,15 @@ internal class FakeNetwork : INetwork
     /// <see cref="UploadedUnderUsers"/> for every upload, so it can show which
     /// identity a fact was sent under rather than only that it was sent.
     /// </summary>
-    public Func<User> CurrentUser { get; set; }
+    public Func<User?>? CurrentUser { get; set; }
 
-    private readonly List<User> uploadedUnderUsers = new();
+    private readonly List<User?> uploadedUnderUsers = new();
 
     /// <summary>
     /// The user who was logged in at each upload, in order. An entry is null
     /// where nobody was.
     /// </summary>
-    public IReadOnlyList<User> UploadedUnderUsers => uploadedUnderUsers;
+    public IReadOnlyList<User?> UploadedUnderUsers => uploadedUnderUsers;
     public ImmutableList<Fact> UploadedFacts => UploadedGraph.FactReferences.Select(UploadedGraph.GetFact).ToImmutableList();
 
     /// <summary>
@@ -114,7 +114,7 @@ internal class FakeNetwork : INetwork
         queue.Enqueue(exception);
     }
 
-    private ImmutableList<FeedDecision> reportedDecisions = null;
+    private ImmutableList<FeedDecision>? reportedDecisions = null;
 
     /// <summary>
     /// Reports these decisions instead of authorizing every feed, as a replicator applying

@@ -267,7 +267,7 @@ public record BlogWithNullableGuid(Guid? identifier) {}
 public record CommentV1(BlogV5 blog, string message) {}
 
 [FactType("Comment")]
-public record CommentV2(BlogV5 blog, string message, User author) {}
+public record CommentV2(BlogV5 blog, string message, User? author) {}
 
 [FactType("Price")]
 public record PriceV1(float amount) {}

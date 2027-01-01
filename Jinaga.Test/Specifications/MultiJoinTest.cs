@@ -11,12 +11,12 @@ public class MultiJoinTest
 {
     class SearchRecord
     {
-        public string CourseCode { get; init; }
-        public string CourseName { get; init; }
-        public string Days { get; init; }
-        public string Time { get; init; }
-        public string Instructor { get; init; }
-        public string Location { get; set; }
+        public string CourseCode { get; init; } = null!;
+        public string CourseName { get; init; } = null!;
+        public string Days { get; init; } = null!;
+        public string Time { get; init; } = null!;
+        public string Instructor { get; init; } = null!;
+        public string Location { get; set; } = null!;
     }
 
     [Fact]

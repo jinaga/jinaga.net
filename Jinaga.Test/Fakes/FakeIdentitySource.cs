@@ -1,5 +1,3 @@
-#nullable enable
-
 using Jinaga.Http;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;

@@ -22,13 +22,13 @@ namespace Jinaga.Test.Fakes
         private readonly List<(int threshold, TaskCompletionSource<bool> waiter)> connectWaiters = new();
         private readonly List<(int threshold, TaskCompletionSource<bool> waiter)> feedsWaiters = new();
         private readonly List<string> requestedBookmarks = new();
-        private Action<Exception> currentErrorCallback;
+        private Action<Exception>? currentErrorCallback;
         private int connectCount = 0;
         private int feedsCallCount = 0;
         private bool registered = true;
 
 #pragma warning disable CS0067
-        public event INetwork.AuthenticationStateChanged OnAuthenticationStateChanged;
+        public event INetwork.AuthenticationStateChanged? OnAuthenticationStateChanged;
 #pragma warning restore CS0067
 
         /// <summary>
@@ -77,7 +77,7 @@ namespace Jinaga.Test.Fakes
         /// When set, <see cref="Feeds"/> does not complete until this task does, so a test can
         /// hold a registration in flight while it raises further errors.
         /// </summary>
-        public Task FeedsGate { get; set; }
+        public Task? FeedsGate { get; set; }
 
         /// <summary>
         /// When set, the next declaration is cancelled rather than answered, as one made with a
@@ -101,7 +101,7 @@ namespace Jinaga.Test.Fakes
         /// </summary>
         public void RaiseErrorOnLatestConnection(Exception ex)
         {
-            Action<Exception> onError;
+            Action<Exception>? onError;
             lock (gate)
             {
                 onError = currentErrorCallback;
@@ -151,7 +151,7 @@ namespace Jinaga.Test.Fakes
 
         public async Task<(ImmutableList<string> feeds, ImmutableList<FeedDecision> decisions)> Feeds(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
         {
-            Task feedsGate = FeedsGate;
+            Task? feedsGate = FeedsGate;
             bool cancel;
             lock (gate)
             {

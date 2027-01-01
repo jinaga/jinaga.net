@@ -40,14 +40,14 @@ namespace Jinaga.Store.SQLite
     {
         private class IdentifiedResult
         {
-            public ImmutableList<int> FactIds { get; set; }
-            public Product Product { get; set; }
+            public ImmutableList<int> FactIds { get; set; } = null!;
+            public Product Product { get; set; } = null!;
         }
 
         private class ChildResult
         {
-            public ImmutableList<int> ParentFactIds { get; set; }
-            public ImmutableList<Product> Products { get; set; }
+            public ImmutableList<int> ParentFactIds { get; set; } = null!;
+            public ImmutableList<Product> Products { get; set; } = null!;
         }
 
         public SpecificationSqlQuery SqlQuery { get; }

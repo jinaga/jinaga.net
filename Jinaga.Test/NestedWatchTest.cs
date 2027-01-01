@@ -668,35 +668,35 @@ namespace Jinaga.Test
 
         class OfficeProjection
         {
-            public Office Office { get; set; }
-            public IObservableCollection<OfficeName> Names { get; set; }
-            public IObservableCollection<Headcount> Headcounts { get; set; }
+            public Office Office { get; set; } = null!;
+            public IObservableCollection<OfficeName> Names { get; set; } = null!;
+            public IObservableCollection<Headcount> Headcounts { get; set; } = null!;
         }
 
         class OfficeProjectionWithFields
         {
-            public Office Office { get; set; }
-            public IObservableCollection<string> Names { get; set; }
-            public IObservableCollection<int> Headcounts { get; set; }
+            public Office Office { get; set; } = null!;
+            public IObservableCollection<string> Names { get; set; } = null!;
+            public IObservableCollection<int> Headcounts { get; set; } = null!;
         }
 
         class OfficeProjectionWithQueryable
         {
-            public Office Office { get; set; }
-            public IQueryable<string> Names { get; set; }
-            public IQueryable<int> Headcounts { get; set; }
+            public Office Office { get; set; } = null!;
+            public IQueryable<string> Names { get; set; } = null!;
+            public IQueryable<int> Headcounts { get; set; } = null!;
         }
 
         class ManagerProjection
         {
-            public Manager Manager { get; set; }
-            public IObservableCollection<ManagerName> Names { get; set; }
+            public Manager Manager { get; set; } = null!;
+            public IObservableCollection<ManagerName> Names { get; set; } = null!;
         }
 
         class ManagementProjection
         {
-            public Office Office { get; set; }
-            public IObservableCollection<ManagerProjection> Managers { get; set; }
+            public Office Office { get; set; } = null!;
+            public IObservableCollection<ManagerProjection> Managers { get; set; } = null!;
         }
 
         private static Specification<Office, OfficeName> namesOfOffice = Given<Office>.Match((office, facts) =>

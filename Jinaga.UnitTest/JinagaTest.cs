@@ -1,5 +1,3 @@
-#nullable enable
-
 using Jinaga.Authorization;
 using Jinaga.Facts;
 using Jinaga.Projections;

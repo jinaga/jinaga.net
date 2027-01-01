@@ -8,7 +8,7 @@ namespace Jinaga.Store.SQLite.Database
     {
         bool _dbExist = false;
         string _dbFullName;
-        public static string myLog;
+        public static string myLog = string.Empty;
 
         public ConnectionFactory(string dbFullName)
         {

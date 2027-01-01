@@ -63,7 +63,7 @@ namespace Jinaga.Test.Specifications
             );
         }
     }
-    public record ClientYardData(Client client, string clientName, Yard yard, string yardAddress);
+    public record ClientYardData(Client client, string? clientName, Yard? yard, string? yardAddress);
 
     public static class Transforms
     {

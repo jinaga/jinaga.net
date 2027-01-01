@@ -21,7 +21,7 @@ namespace Jinaga.Test.Fakes
         public FactGraph UploadedGraph => innerNetwork.UploadedGraph;
         public ImmutableList<Fact> UploadedFacts => innerNetwork.UploadedFacts;
 
-        public event INetwork.AuthenticationStateChanged OnAuthenticationStateChanged
+        public event INetwork.AuthenticationStateChanged? OnAuthenticationStateChanged
         {
             add { innerNetwork.OnAuthenticationStateChanged += value; }
             remove { innerNetwork.OnAuthenticationStateChanged -= value; }

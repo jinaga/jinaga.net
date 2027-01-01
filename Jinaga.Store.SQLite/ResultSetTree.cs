@@ -4,11 +4,11 @@ namespace Jinaga.Store.SQLite
 {
     internal class ResultSetFact
     {
-        public string Hash { get; set; }
+        public string Hash { get; set; } = null!;
         public int FactId { get; set; }
-        public string Data { get;set; }
-        public string Type { get; set; }
-        public string Name { get; set; }
+        public string Data { get;set; } = null!;
+        public string Type { get; set; } = null!;
+        public string Name { get; set; } = null!;
     }
 
     internal class ResultSetTree

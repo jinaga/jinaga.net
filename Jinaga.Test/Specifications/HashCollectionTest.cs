@@ -21,8 +21,8 @@ namespace Jinaga.Test.Specifications
 
         private class SiteContentHashesObservable
         {
-            public Site Site { get; set; }
-            public IObservableCollection<string> Hashes { get; set; }
+            public Site Site { get; set; } = null!;
+            public IObservableCollection<string> Hashes { get; set; } = null!;
         }
 
         [Fact]

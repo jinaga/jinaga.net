@@ -2,8 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <nullable>enable</nullable> 
-    <TreatWarningsAsErrors>True</TreatWarningsAsErrors>
 
     <VersionPrefix>3.0.2</VersionPrefix>
     <EnablePackageValidation>true</EnablePackageValidation>

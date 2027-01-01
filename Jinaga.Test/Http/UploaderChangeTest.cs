@@ -1,5 +1,3 @@
-#nullable enable
-
 using Jinaga.Http;
 using Jinaga.Projections;
 using Jinaga.Test.Fakes;

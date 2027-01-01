@@ -387,8 +387,7 @@ namespace Jinaga.Store.SQLite
 
 		public static Sqlite3Statement Prepare2 (Sqlite3DatabaseHandle db, string query)
 		{
-			Sqlite3Statement stmt = default (Sqlite3Statement);
-			var r = Sqlite3.sqlite3_prepare_v2 (db, query, out stmt);
+			var r = Sqlite3.sqlite3_prepare_v2 (db, query, out Sqlite3Statement stmt);
 
 			if (r != 0) {
                 string message = GetErrmsg(db);

@@ -44,8 +44,8 @@ namespace Jinaga.Test
 
         class OfficeProjection
         {
-            public Office Office { get; set; }
-            public IObservableCollection<OfficeName> Names { get; set; }
+            public Office Office { get; set; } = null!;
+            public IObservableCollection<OfficeName> Names { get; set; } = null!;
         }
 
         private static Specification<Office, OfficeName> namesOfOffice = Given<Office>.Match((office, facts) =>

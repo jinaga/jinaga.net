@@ -66,7 +66,7 @@ namespace Jinaga.Test.Facts
             var fact = graph.GetFact(graph.Last);
             var field = fact.Fields.SingleOrDefault(f => f.Name == "value");
             field.Should().NotBeNull();
-            field.Value.Should().BeOfType<FieldValueNumber>().Which
+            field!.Value.Should().BeOfType<FieldValueNumber>().Which
                 .DoubleValue.Should().Be(123.45);
         }
 
@@ -162,7 +162,7 @@ namespace Jinaga.Test.Facts
                 .StringValue.Should().Be("IHS");
             var identifier = fact.Fields.Single(f => f.Name == "identifier");
             identifier.Value.Should().BeOfType<FieldValueString>().Which
-                .StringValue.Should().Be(school.identifier.Value.ToString());
+                .StringValue.Should().Be(school.identifier!.Value.ToString());
         }
 
         [Fact]
