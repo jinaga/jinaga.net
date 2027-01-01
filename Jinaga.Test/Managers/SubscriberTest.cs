@@ -263,36 +263,6 @@ public class SubscriberTest
         Assert.Single(network.StreamsOn("feed-1"));
     }
 
-    [Fact]
-    public async Task FirstResponse_AfterTheFeedIsReleasedByAnUnload_DoesNotWait()
-    {
-        var network = new DecidedFeedNetwork();
-        var subscriber = GivenSubscriber(network, new MemoryStore());
-        await subscriber.Start(waitForFirstResponse: false);
-
-        subscriber.StopAndEndWaits();
-
-        // Nothing can answer a first response once the feed is released, so a caller that
-        // arrives afterwards is refused rather than left waiting.
-        await Assert.ThrowsAsync<OperationCanceledException>(
-            () => subscriber.FirstResponse().WaitAsync(Patience));
-    }
-
-    [Fact]
-    public async Task StopAndEndWaits_WhileACallerWaitsForTheFirstResponse_EndsThatWait()
-    {
-        var network = new DecidedFeedNetwork();
-        var subscriber = GivenSubscriber(network, new MemoryStore());
-        await subscriber.Start(waitForFirstResponse: false);
-
-        var waiting = subscriber.FirstResponse();
-        Assert.False(waiting.IsCompleted);
-
-        subscriber.StopAndEndWaits();
-
-        await Assert.ThrowsAsync<OperationCanceledException>(() => waiting.WaitAsync(Patience));
-    }
-
     private static Subscriber GivenSubscriber(
         INetwork network,
         MemoryStore store,

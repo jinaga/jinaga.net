@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using Xunit.Abstractions;
@@ -724,14 +725,19 @@ public class SubscribeFromNetworkTest
         // The subscription is past the check that refuses a call on an unloaded client, and
         // is waiting on the replicator's answer.
         await j.DisposeAsync();
-        release.SetResult(true);
+        await LoadedShouldBeCancelled(observer);
 
-        await observer.Loaded.WaitAsync(Patience);
+        // The answer that arrives after all opens nothing.
+        release.SetResult(true);
+        await Task.Delay(TimeSpan.FromMilliseconds(200));
         network.StreamsOn("offices").Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task Dispose_WhileALoadWaitsForItsFirstResponse_EndsThatWait()
+    [Theory]
+    [InlineData("answers")]
+    [InlineData("fails")]
+    [InlineData("hangs")]
+    public async Task Dispose_WhileALoadWaitsForItsFirstResponse_CancelsTheLoadWithoutAskingAgain(string afterDispose)
     {
         var network = new DecidedFeedNetwork()
             .Declare("offices", DistributionDecision.Authorized);
@@ -742,11 +748,36 @@ public class SubscribeFromNetworkTest
         await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
         observer.Loaded.IsCompleted.Should().BeFalse();
 
-        // The stream that would answer this load is cancelled here, and no other caller is
-        // left to open one, so the wait has to end rather than outlive the client.
+        // What the replicator would say to a further request must not decide how the load
+        // ends, because a disposed client makes none.
+        network.HoldDeclarationsUntil(afterDispose switch
+        {
+            "answers" => Task.CompletedTask,
+            "fails" => Task.FromException(new HttpRequestException("Simulated lost connection")),
+            _ => new TaskCompletionSource<bool>().Task
+        });
         await j.DisposeAsync();
 
+        await LoadedShouldBeCancelled(observer);
+        network.FeedsCallCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Dispose_AfterTheLoadHasCompleted_LeavesItCompleted()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
         await observer.Loaded.WaitAsync(Patience);
+
+        await j.DisposeAsync();
+
+        observer.Loaded.IsCompletedSuccessfully.Should().BeTrue();
     }
 
     [Fact]
@@ -791,6 +822,17 @@ public class SubscribeFromNetworkTest
         await j.DisposeAsync();
 
         network.UploadedGraph.FactReferences.Should().Contain(ReferenceOf(fabrikam));
+    }
+
+    /// <summary>
+    /// The load ended without an answer, so a caller that awaits it does not go on as if it
+    /// had one. A load that never ends times out here instead.
+    /// </summary>
+    private static async Task LoadedShouldBeCancelled(IObserver observer)
+    {
+        await observer.Awaiting(loading => loading.Loaded.WaitAsync(Patience))
+            .Should().ThrowAsync<OperationCanceledException>();
+        observer.Loaded.IsCanceled.Should().BeTrue();
     }
 
     private static JinagaClient GivenJinagaClient(INetwork network)
