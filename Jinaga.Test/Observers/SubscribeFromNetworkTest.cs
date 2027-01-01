@@ -731,6 +731,25 @@ public class SubscribeFromNetworkTest
     }
 
     [Fact]
+    public async Task Dispose_WhileALoadWaitsForItsFirstResponse_EndsThatWait()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        observer.Loaded.IsCompleted.Should().BeFalse();
+
+        // The stream that would answer this load is cancelled here, and no other caller is
+        // left to open one, so the wait has to end rather than outlive the client.
+        await j.DisposeAsync();
+
+        await observer.Loaded.WaitAsync(Patience);
+    }
+
+    [Fact]
     public async Task Stop_OnAnObserverWhoseClientIsDisposed_DoesNotThrow()
     {
         var network = new DecidedFeedNetwork()

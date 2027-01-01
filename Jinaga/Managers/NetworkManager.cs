@@ -798,7 +798,7 @@ namespace Jinaga.Managers
             }
             foreach (var subscriber in stopping.Values)
             {
-                subscriber.Stop();
+                subscriber.StopAndEndWaits();
             }
         }
 

@@ -240,6 +240,59 @@ public class SubscriberTest
         Assert.All(network.StreamsOn("feed-1"), stream => Assert.True(stream.CancellationToken.IsCancellationRequested));
     }
 
+    [Fact]
+    public async Task Stop_InsideTheRefreshThatFollowsIt_OpensNoFurtherStream()
+    {
+        var network = new DecidedFeedNetwork();
+        var subscriber = GivenSubscriber(network, new MemoryStore(), refreshInterval: TimeSpan.FromMilliseconds(50));
+        await subscriber.Start(waitForFirstResponse: false);
+
+        // A refresh cancels the open connection before it opens the next one, so stopping
+        // from that cancellation lands inside the window: past the check that the subscriber
+        // is not stopped, and before the next stream is opened.
+        var stopped = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        network.StreamsOn("feed-1")[0].CancellationToken.Register(() =>
+        {
+            subscriber.Stop();
+            stopped.SetResult(true);
+        });
+        await stopped.Task.WaitAsync(Patience);
+
+        // Outlast the refresh that was under way, and several more had they been scheduled.
+        await Task.Delay(TimeSpan.FromMilliseconds(300));
+        Assert.Single(network.StreamsOn("feed-1"));
+    }
+
+    [Fact]
+    public async Task FirstResponse_AfterTheFeedIsReleasedByAnUnload_DoesNotWait()
+    {
+        var network = new DecidedFeedNetwork();
+        var subscriber = GivenSubscriber(network, new MemoryStore());
+        await subscriber.Start(waitForFirstResponse: false);
+
+        subscriber.StopAndEndWaits();
+
+        // Nothing can answer a first response once the feed is released, so a caller that
+        // arrives afterwards is refused rather than left waiting.
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            () => subscriber.FirstResponse().WaitAsync(Patience));
+    }
+
+    [Fact]
+    public async Task StopAndEndWaits_WhileACallerWaitsForTheFirstResponse_EndsThatWait()
+    {
+        var network = new DecidedFeedNetwork();
+        var subscriber = GivenSubscriber(network, new MemoryStore());
+        await subscriber.Start(waitForFirstResponse: false);
+
+        var waiting = subscriber.FirstResponse();
+        Assert.False(waiting.IsCompleted);
+
+        subscriber.StopAndEndWaits();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => waiting.WaitAsync(Patience));
+    }
+
     private static Subscriber GivenSubscriber(
         INetwork network,
         MemoryStore store,

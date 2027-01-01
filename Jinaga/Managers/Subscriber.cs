@@ -48,6 +48,12 @@ namespace Jinaga.Managers
         private int waiters = 0;
 
         /// <summary>
+        /// Whether the feed was released because its client was unloaded, which leaves no
+        /// stream to answer a first response and no caller who will open one.
+        /// </summary>
+        private bool abandoned = false;
+
+        /// <summary>
         /// Guards <see cref="stopped"/>, <see cref="cancellationTokenSource"/> and
         /// <see cref="timer"/>, so that a refresh which is under way when the subscriber stops
         /// leaves no connection behind it.
@@ -153,6 +159,10 @@ namespace Jinaga.Managers
             TaskCompletionSource<bool> awaited;
             lock (firstResponseGate)
             {
+                if (abandoned)
+                {
+                    throw new OperationCanceledException(AbandonedMessage);
+                }
                 waiters++;
                 awaited = firstResponse;
             }
@@ -198,6 +208,33 @@ namespace Jinaga.Managers
             }
         }
 
+        /// <summary>
+        /// Stops the subscriber and ends every wait for a first response, for a client that
+        /// is being unloaded.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="Stop"/> on its own leaves a caller waiting on
+        /// <see cref="FirstResponse"/> with nothing that can answer it: the stream is
+        /// cancelled, and no other caller is left to open one. A release ends such a wait
+        /// through the caller's own token, which an unload does not cancel, so the wait is
+        /// ended here instead. A caller that arrives afterwards is refused for the same
+        /// reason, rather than waiting for a response that can never arrive.
+        /// </remarks>
+        public void StopAndEndWaits()
+        {
+            Stop();
+            lock (firstResponseGate)
+            {
+                abandoned = true;
+            }
+            // A caller that arrives from here on is refused above, so this faults the ones
+            // that were already waiting and nobody else.
+            FaultWaiters(new OperationCanceledException(AbandonedMessage));
+        }
+
+        private const string AbandonedMessage =
+            "The feed was released because the client was unloaded.";
+
         public void Stop()
         {
             CancellationTokenSource? current;
@@ -214,6 +251,14 @@ namespace Jinaga.Managers
 
         private void ConnectToFeed(CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                // The connection this token belongs to was cancelled between Connect choosing
+                // it and this call, by a refresh or by a stop. Opening its stream now would
+                // reach the replicator for a connection that is already over.
+                return;
+            }
+
             network.StreamFeed(feed, bookmark, cancellationToken, async (factReferences, newBookmark) =>
             {
                 logger.LogInformation("Subscribe received {count} facts", factReferences.Count);
