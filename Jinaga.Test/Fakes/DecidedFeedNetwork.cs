@@ -27,6 +27,7 @@ namespace Jinaga.Test.Fakes
             new List<(string, int, TaskCompletionSource<bool>)>();
         private readonly TaskCompletionSource<bool> declared =
             new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        private FactGraph uploadedGraph = FactGraph.Empty;
         private Task answerDeclarations = Task.CompletedTask;
         private bool observeDeclarationToken = false;
         private int feedsCallCount = 0;
@@ -39,6 +40,15 @@ namespace Jinaga.Test.Fakes
         /// The graph that answers a load, whatever references the load asks for.
         /// </summary>
         public FactGraph ResponseGraph { get; set; } = FactGraph.Empty;
+
+        /// <summary>
+        /// Everything the client has uploaded, so a test can show that a fact left in the
+        /// outbound queue reached the network.
+        /// </summary>
+        public FactGraph UploadedGraph
+        {
+            get { lock (gate) { return uploadedGraph; } }
+        }
 
         /// <summary>
         /// The number of times the specification has been declared.
@@ -226,6 +236,10 @@ namespace Jinaga.Test.Fakes
 
         public Task Save(FactGraph graph, CancellationToken cancellationToken)
         {
+            lock (gate)
+            {
+                uploadedGraph = uploadedGraph.AddGraph(graph);
+            }
             return Task.CompletedTask;
         }
 

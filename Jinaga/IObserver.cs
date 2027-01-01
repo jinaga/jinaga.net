@@ -25,6 +25,11 @@ namespace Jinaga
         /// <summary>
         /// Resolved when results are loaded from the remote replicator.
         /// </summary>
+        /// <remarks>
+        /// Cancelled if the client is disposed while <see cref="JinagaClient.Subscribe"/> is
+        /// still loading, so awaiting it throws an <see cref="System.OperationCanceledException"/>.
+        /// The load did not finish, so an empty result is not an answer.
+        /// </remarks>
         Task Loaded { get; }
 
         /// <summary>

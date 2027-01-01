@@ -36,6 +36,16 @@ namespace Jinaga.Managers
             ImmutableDictionary<string, Task>.Empty;
         private ImmutableDictionary<string, Subscriber> subscribers =
             ImmutableDictionary<string, Subscriber>.Empty;
+
+        /// <summary>
+        /// Cancelled when the client this manager serves is unloaded, which ends every
+        /// subscription that is still in flight, whatever it is waiting for.
+        /// </summary>
+        /// <remarks>
+        /// It is not disposed, because a subscription can still be linking to its token. It has
+        /// no timer, so there is nothing to dispose of.
+        /// </remarks>
+        private readonly CancellationTokenSource unload = new CancellationTokenSource();
         private int fetchCount = 0;
         private LoadBatch? currentBatch = null;
         private JinagaStatus status = JinagaStatus.Default;
@@ -627,8 +637,16 @@ namespace Jinaga.Managers
         }
 
         /// <returns>The feeds subscribed to, and whether the replicator answered every one authorized</returns>
-        public async Task<(ImmutableList<string> feeds, bool allAuthorized)> Subscribe(FactReferenceTuple givenTuple, Specification specification, CancellationToken cancellationToken)
+        /// <exception cref="OperationCanceledException">
+        /// The caller cancelled its token, or the client was unloaded, before the feeds had
+        /// answered. The caller holds no feed.
+        /// </exception>
+        public async Task<(ImmutableList<string> feeds, bool allAuthorized)> Subscribe(FactReferenceTuple givenTuple, Specification specification, CancellationToken callerToken)
         {
+            // Unloading the client ends the subscription exactly as its caller giving up does.
+            using var ending = CancellationTokenSource.CreateLinkedTokenSource(callerToken, unload.Token);
+            var cancellationToken = ending.Token;
+
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
             // The replicator's decisions are reported once per call, however many times the
@@ -642,11 +660,15 @@ namespace Jinaga.Managers
             {
                 try
                 {
+                    // An attempt that failed just before the subscription ended is not followed
+                    // by another, which would ask the replicator on behalf of nobody.
+                    cancellationToken.ThrowIfCancellationRequested();
                     return await SubscribeInternal(givenTuple, specification, report, stopwatch, cancellationToken).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
-                    // The caller gave up. That is not a failure to report, or to try again.
+                    // The caller gave up, or the client was unloaded. That is not a failure to
+                    // report, or to try again.
                     logger.LogInformation("Subscribe cancelled after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
                     throw;
                 }
@@ -681,6 +703,10 @@ namespace Jinaga.Managers
             List<(string feed, Subscriber subscriber, bool first)> subscribers;
             lock (this)
             {
+                // StopAllFeeds cancels this token before it takes this lock. So a subscription
+                // that gets past here adds its feeds in time for StopAllFeeds to find them, and
+                // any other acquires none.
+                cancellationToken.ThrowIfCancellationRequested();
                 subscribers = feeds.Select(feed =>
                 {
                     if (!this.subscribers.TryGetValue(feed, out var subscriber))
@@ -755,6 +781,39 @@ namespace Jinaga.Managers
         private static bool AllAuthorized(ImmutableList<FeedDecision> decisions)
         {
             return decisions.All(decision => decision.Decision == DistributionDecision.Authorized);
+        }
+
+        /// <summary>
+        /// Stops every feed the client still has open, whatever its reference count: cancels
+        /// the stream and disposes the refresh timer.
+        /// </summary>
+        /// <remarks>
+        /// A feed is otherwise released only by <see cref="Unsubscribe"/>, when the last
+        /// observer that uses it stops. An observer that is still running when its client is
+        /// unloaded never gets there, so its stream and the timer that reopens one every few
+        /// minutes would outlive the client that opened them.
+        ///
+        /// A subscription that is still waiting, for a declaration or for a first response, is
+        /// cancelled. It does not try again, so how it ends does not depend on what the
+        /// replicator would have said to a client that is gone.
+        /// </remarks>
+        public void StopAllFeeds()
+        {
+            unload.Cancel();
+            ImmutableDictionary<string, Subscriber> stopping;
+            lock (this)
+            {
+                stopping = subscribers;
+                subscribers = ImmutableDictionary<string, Subscriber>.Empty;
+            }
+            if (stopping.Count > 0)
+            {
+                logger.LogInformation("Stop {0} feeds that are still open.", stopping.Count);
+            }
+            foreach (var subscriber in stopping.Values)
+            {
+                subscriber.Stop();
+            }
         }
 
         public void Unsubscribe(ImmutableList<string> feeds)

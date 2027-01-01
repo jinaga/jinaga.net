@@ -470,6 +470,10 @@ namespace Jinaga.Managers
             {
                 identitySource.OnCurrentUserChanged -= CurrentUserChanged;
             }
+            // Stop the feeds before the queue is sent, so the client takes in no more facts
+            // while it is being unloaded. An observer that is still running never releases
+            // its feed, so this is the only thing that closes its stream.
+            networkManager.StopAllFeeds();
             await queueProcessor.ProcessQueueNow(default).ConfigureAwait(false);
             await queueProcessor.DisposeAsync().ConfigureAwait(false);
             unloaded = true;

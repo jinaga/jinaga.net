@@ -214,6 +214,14 @@ namespace Jinaga.Managers
 
         private void ConnectToFeed(CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                // The connection this token belongs to was cancelled between Connect choosing
+                // it and this call, by a refresh or by a stop. Opening its stream now would
+                // reach the replicator for a connection that is already over.
+                return;
+            }
+
             network.StreamFeed(feed, bookmark, cancellationToken, async (factReferences, newBookmark) =>
             {
                 logger.LogInformation("Subscribe received {count} facts", factReferences.Count);

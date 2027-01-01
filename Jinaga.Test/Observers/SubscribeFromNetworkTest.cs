@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using Xunit.Abstractions;
@@ -20,6 +21,12 @@ public class SubscribeFromNetworkTest
     /// completes fails the test rather than hanging the run.
     /// </summary>
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// A queue processing delay no test outlasts, so a queued fact stays queued until
+    /// something asks for it to be sent.
+    /// </summary>
+    private const int DelayLongerThanAnyTest = 60000;
 
     /// <summary>
     /// The offices of a company, which the fake declares as whatever feeds the test chose.
@@ -633,10 +640,210 @@ public class SubscribeFromNetworkTest
         }
     }
 
+    [Fact]
+    public async Task Dispose_WithAnObserverStillRunning_CancelsTheStreamTheClientOpened()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+        await observer.Loaded.WaitAsync(Patience);
+
+        // The observer is never stopped, so nothing releases the feed. Disposing the client
+        // is what has to close the stream.
+        await j.DisposeAsync();
+
+        network.StreamsOn("offices").Should().NotBeEmpty().And
+            .OnlyContain(stream => stream.CancellationToken.IsCancellationRequested);
+    }
+
+    [Fact]
+    public async Task Dispose_WithAFeedTwoObserversShare_CancelsItsStream()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var contoso = new Company("contoso");
+        var first = j.Subscribe(OfficesInCompany, contoso, office => { });
+        var second = j.Subscribe(OfficesInCompany, contoso, office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+        await first.Loaded.WaitAsync(Patience);
+        await second.Loaded.WaitAsync(Patience);
+
+        await j.DisposeAsync();
+
+        // Two observers hold the one feed, so releasing either leaves its reference count
+        // above zero. The unload closes the stream whatever the count.
+        network.StreamsOn("offices").Should().ContainSingle().Which
+            .CancellationToken.IsCancellationRequested.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Dispose_ThenAnErrorOnTheStream_OpensNoFurtherStream()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+        await observer.Loaded.WaitAsync(Patience);
+
+        await j.DisposeAsync();
+        int opened = network.StreamsOn("offices").Count;
+
+        // A replicator that drops the connection after the client is gone gets no reconnect.
+        network.Fail("offices", new InvalidOperationException("Simulated dropped connection"));
+
+        // Outlast the one second a first reconnect attempt backs off for, and the attempts
+        // after it had any been scheduled.
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        network.StreamsOn("offices").Count.Should().Be(opened);
+    }
+
+    [Fact]
+    public async Task Dispose_WhileAFeedIsBeingDeclared_OpensNoStreamForIt()
+    {
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized)
+            .HoldDeclarationsUntil(release.Task);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+        await network.Declared.WaitAsync(Patience);
+
+        // The subscription is past the check that refuses a call on an unloaded client, and
+        // is waiting on the replicator's answer.
+        await j.DisposeAsync();
+        await LoadedShouldBeCancelled(observer);
+
+        // The answer that arrives after all opens nothing.
+        release.SetResult(true);
+        await Task.Delay(TimeSpan.FromMilliseconds(200));
+        network.StreamsOn("offices").Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("answers")]
+    [InlineData("fails")]
+    [InlineData("hangs")]
+    public async Task Dispose_WhileALoadWaitsForItsFirstResponse_CancelsTheLoadWithoutAskingAgain(string afterDispose)
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        observer.Loaded.IsCompleted.Should().BeFalse();
+
+        // What the replicator would say to a further request must not decide how the load
+        // ends, because a disposed client makes none.
+        network.HoldDeclarationsUntil(afterDispose switch
+        {
+            "answers" => Task.CompletedTask,
+            "fails" => Task.FromException(new HttpRequestException("Simulated lost connection")),
+            _ => new TaskCompletionSource<bool>().Task
+        });
+        await j.DisposeAsync();
+
+        await LoadedShouldBeCancelled(observer);
+        network.FeedsCallCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Dispose_AfterTheLoadHasCompleted_LeavesItCompleted()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+        await observer.Loaded.WaitAsync(Patience);
+
+        await j.DisposeAsync();
+
+        observer.Loaded.IsCompletedSuccessfully.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Stop_OnAnObserverWhoseClientIsDisposed_DoesNotThrow()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        var j = GivenJinagaClient(network);
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+        await observer.Loaded.WaitAsync(Patience);
+
+        await j.DisposeAsync();
+
+        observer.Invoking(stopping => stopping.Stop()).Should().NotThrow();
+    }
+
+    [Fact]
+    public async Task Dispose_WithAFactStillQueued_UploadsItBeforeItReturns()
+    {
+        var network = new DecidedFeedNetwork()
+            .Declare("offices", DistributionDecision.Authorized);
+
+        // A persistent store queues a fact for the queue processor rather than posting it
+        // as it is saved, and a processing delay longer than the test keeps it queued.
+        var j = GivenJinagaClient(network, new PersistentMemoryStore(), new JinagaClientOptions
+        {
+            QueueProcessingDelay = DelayLongerThanAnyTest
+        });
+        var observer = j.Subscribe(OfficesInCompany, new Company("contoso"), office => { });
+
+        await network.StreamsOpenedOn("offices", 1).WaitAsync(Patience);
+        await network.Deliver("offices", ImmutableList<FactReference>.Empty, "bookmark-1");
+        await observer.Loaded.WaitAsync(Patience);
+
+        var fabrikam = await j.Fact(new Company("fabrikam"));
+        network.UploadedGraph.FactReferences.Should().BeEmpty();
+
+        await j.DisposeAsync();
+
+        network.UploadedGraph.FactReferences.Should().Contain(ReferenceOf(fabrikam));
+    }
+
+    /// <summary>
+    /// The load ended without an answer, so a caller that awaits it does not go on as if it
+    /// had one. A load that never ends times out here instead.
+    /// </summary>
+    private static async Task LoadedShouldBeCancelled(IObserver observer)
+    {
+        await observer.Awaiting(loading => loading.Loaded.WaitAsync(Patience))
+            .Should().ThrowAsync<OperationCanceledException>();
+        observer.Loaded.IsCanceled.Should().BeTrue();
+    }
+
     private static JinagaClient GivenJinagaClient(INetwork network)
     {
         var options = new JinagaClientOptions();
         return new JinagaClient(new MemoryStore(), network, [], NullLoggerFactory.Instance, options);
+    }
+
+    private static JinagaClient GivenJinagaClient(INetwork network, IStore store, JinagaClientOptions options)
+    {
+        return new JinagaClient(store, network, [], NullLoggerFactory.Instance, options);
     }
 
     private static FactGraph GraphOf(params object[] facts)
