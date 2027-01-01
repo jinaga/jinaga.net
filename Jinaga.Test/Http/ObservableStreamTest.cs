@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -201,7 +203,7 @@ public class ObservableStreamTest
     {
         public bool Disposed { get; private set; }
 
-        protected override Task SerializeToStreamAsync(Stream stream, TransportContext context) =>
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
             Task.CompletedTask;
 
         protected override bool TryComputeLength(out long length)
