@@ -42,6 +42,25 @@ namespace Jinaga.Managers
         private ImmutableQueue<JinagaStatus> undeliveredStatuses = ImmutableQueue<JinagaStatus>.Empty;
         private bool deliveringStatuses = false;
 
+        /// <summary>
+        /// Held for the one step that reads the outbound queue, posts a batch and
+        /// acknowledges it.
+        /// </summary>
+        /// <remarks>
+        /// Two paths reach <see cref="Save"/> independently: a fact saved on a store that is
+        /// not persistent posts the queue on the caller's own thread, and the queue processor
+        /// posts it on its loop. Without this, a second caller read the queue while the first
+        /// caller's post was still in flight and posted the same facts again.
+        ///
+        /// A caller that waited reads the queue again rather than joining the pass it waited
+        /// for, because its own fact may have been queued after that pass read the queue.
+        ///
+        /// The step is the read, the post and the acknowledgement, and nothing else. Status is
+        /// reported with no caller in it, so a save never waits for a status handler that
+        /// another save is running.
+        /// </remarks>
+        private readonly SemaphoreSlim savePass = new SemaphoreSlim(1, 1);
+
         public event JinagaStatusChanged? OnStatusChanged;
         public event DistributionDiagnosticHandler? OnDistributionDiagnostic;
 
@@ -86,21 +105,25 @@ namespace Jinaga.Managers
             // that this user is still the one logged in, so a fact cannot leave
             // under the token of a user who logged in while it was being sent.
             var uploader = identitySource?.CurrentUser?.publicKey;
+            // Read before the first pass, so that the application learns a save has started,
+            // and how much is waiting, before the facts go out rather than after. Each pass
+            // reads the queue again for itself, because another caller may have sent some of
+            // it in the meantime.
             var classification = await Classify(uploader, cancellationToken).ConfigureAwait(false);
-            // The one classification this pass reports from, so the queue length and the held
+            // The one classification this report comes from, so the queue length and the held
             // length cannot come from two different readings of the queue.
             int heldLength = classification.Held.Count;
-            var queue = classification.Sendable;
-            if (queue.Facts.Count == 0)
+            int queueLength = classification.Sendable.Facts.Count;
+            if (queueLength == 0)
             {
                 SetSaveStatus(false, null, 0, heldLength);
                 return;
             }
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-            logger.LogInformation("Save started with {0} facts.", queue.Facts.Count);
-            SetSaveStatus(true, null, queue.Facts.Count, heldLength);
+            logger.LogInformation("Save started with {0} facts.", queueLength);
+            SetSaveStatus(true, null, queueLength, heldLength);
 
-            int remaining = queue.Facts.Count;
+            int remaining = queueLength;
             try
             {
                 // Send the facts in batches, so that a queue which has grown
@@ -108,21 +131,19 @@ namespace Jinaga.Managers
                 // still drains. A batch that succeeds is acknowledged, so a
                 // failure part way through leaves the batches that succeeded
                 // out of the queue and the rest in it.
-                foreach (var batch in SplitIntoBatches(queue))
+                //
+                // One batch is one pass of the step that only one caller is in, so the status
+                // between two batches is reported with no caller in it.
+                while (true)
                 {
-                    if (batch.Graph.FactReferences.Count > 0)
+                    var pass = await SendOneBatch(uploader, cancellationToken).ConfigureAwait(false);
+                    heldLength = pass.HeldLength;
+                    remaining = pass.Remaining;
+                    if (remaining == 0)
                     {
-                        // Checked here for an INetwork that does not check each
-                        // attempt itself; HttpNetwork checks again before every one.
-                        UploaderChangedException.ThrowIfChanged(identitySource, uploader);
-                        await network.Save(batch.Graph, uploader, cancellationToken).ConfigureAwait(false);
+                        break;
                     }
-                    await store.AcknowledgeQueue(batch.Facts).ConfigureAwait(false);
-                    remaining -= batch.Count;
-                    if (remaining > 0)
-                    {
-                        SetSaveStatus(true, null, remaining, heldLength);
-                    }
+                    SetSaveStatus(true, null, remaining, heldLength);
                 }
                 logger.LogInformation("Save completed after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
                 SetSaveStatus(false, null, 0, heldLength);
@@ -140,6 +161,78 @@ namespace Jinaga.Managers
                 logger.LogError(ex, "Save failed after {elapsedMilliseconds} ms.", stopwatch.ElapsedMilliseconds);
                 SetSaveStatus(false, ex, remaining, heldLength);
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// Reads the outbound queue, posts its first batch and acknowledges it, with no other
+        /// caller in the same step.
+        /// </summary>
+        /// <remarks>
+        /// The read and the acknowledgement are inside the step with the post between them,
+        /// which is what keeps a fact from being posted twice: a caller that waited reads the
+        /// queue only after the pass it waited for acknowledged what it sent.
+        ///
+        /// A caller cancelled while it waits ends its own wait and leaves the pass in progress
+        /// alone. A pass that throws releases the step with its batch still queued, so the
+        /// caller that waited reads that batch and makes its own attempt.
+        /// </remarks>
+        /// <param name="uploader">Public key of the user the facts are sent under, or null</param>
+        /// <param name="cancellationToken">To cancel the wait and the post</param>
+        /// <returns>What this pass left in the queue, and what is held for another user</returns>
+        private async Task<SavePass> SendOneBatch(string? uploader, CancellationToken cancellationToken)
+        {
+            await savePass.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                var classification = await Classify(uploader, cancellationToken).ConfigureAwait(false);
+                int heldLength = classification.Held.Count;
+                var queue = classification.Sendable;
+                if (queue.Facts.Count == 0)
+                {
+                    // Nothing was waiting, or the pass this caller waited for sent what it
+                    // came to send.
+                    return new SavePass(0, heldLength);
+                }
+                var batch = SplitIntoBatches(queue).First();
+                if (batch.Graph.FactReferences.Count > 0)
+                {
+                    // Checked here for an INetwork that does not check each
+                    // attempt itself; HttpNetwork checks again before every one.
+                    UploaderChangedException.ThrowIfChanged(identitySource, uploader);
+                    await network.Save(batch.Graph, uploader, cancellationToken).ConfigureAwait(false);
+                }
+                await store.AcknowledgeQueue(batch.Facts).ConfigureAwait(false);
+                return new SavePass(queue.Facts.Count - batch.Count, heldLength);
+            }
+            finally
+            {
+                savePass.Release();
+            }
+        }
+
+        /// <summary>
+        /// What one pass over the outbound queue left behind, counted from the one reading of
+        /// the queue that pass made.
+        /// </summary>
+        private readonly struct SavePass
+        {
+            /// <summary>
+            /// The sendable facts still in the queue after this pass's batch. Zero ends the
+            /// save, whether because the batch drained the queue or because there was nothing
+            /// to send.
+            /// </summary>
+            public int Remaining { get; }
+
+            /// <summary>
+            /// The facts held for another user.
+            /// </summary>
+            public int HeldLength { get; }
+
+            public SavePass(int remaining, int heldLength)
+            {
+                Remaining = remaining;
+                HeldLength = heldLength;
             }
         }
 
