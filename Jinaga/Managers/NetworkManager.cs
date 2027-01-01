@@ -36,6 +36,14 @@ namespace Jinaga.Managers
             ImmutableDictionary<string, Task>.Empty;
         private ImmutableDictionary<string, Subscriber> subscribers =
             ImmutableDictionary<string, Subscriber>.Empty;
+
+        /// <summary>
+        /// Whether the client this manager serves has been unloaded. It is set under the
+        /// same lock that finds a subscriber, so a subscription that was in flight at the
+        /// unload acquires no feed: a stream opened after it is exactly the stream
+        /// <see cref="StopAllFeeds"/> exists to close.
+        /// </summary>
+        private bool unloaded = false;
         private int fetchCount = 0;
         private LoadBatch? currentBatch = null;
         private JinagaStatus status = JinagaStatus.Default;
@@ -681,6 +689,14 @@ namespace Jinaga.Managers
             List<(string feed, Subscriber subscriber, bool first)> subscribers;
             lock (this)
             {
+                if (unloaded)
+                {
+                    // The client was unloaded while this subscription was in flight. It holds
+                    // no feed, so the caller has nothing to release and no stream outlives the
+                    // client.
+                    logger.LogInformation("Subscribe abandoned: the client has been unloaded.");
+                    return (ImmutableList<string>.Empty, false);
+                }
                 subscribers = feeds.Select(feed =>
                 {
                     if (!this.subscribers.TryGetValue(feed, out var subscriber))
@@ -755,6 +771,35 @@ namespace Jinaga.Managers
         private static bool AllAuthorized(ImmutableList<FeedDecision> decisions)
         {
             return decisions.All(decision => decision.Decision == DistributionDecision.Authorized);
+        }
+
+        /// <summary>
+        /// Stops every feed the client still has open, whatever its reference count: cancels
+        /// the stream and disposes the refresh timer.
+        /// </summary>
+        /// <remarks>
+        /// A feed is otherwise released only by <see cref="Unsubscribe"/>, when the last
+        /// observer that uses it stops. An observer that is still running when its client is
+        /// unloaded never gets there, so its stream and the timer that reopens one every few
+        /// minutes would outlive the client that opened them.
+        /// </remarks>
+        public void StopAllFeeds()
+        {
+            ImmutableDictionary<string, Subscriber> stopping;
+            lock (this)
+            {
+                unloaded = true;
+                stopping = subscribers;
+                subscribers = ImmutableDictionary<string, Subscriber>.Empty;
+            }
+            if (stopping.Count > 0)
+            {
+                logger.LogInformation("Stop {0} feeds that are still open.", stopping.Count);
+            }
+            foreach (var subscriber in stopping.Values)
+            {
+                subscriber.Stop();
+            }
         }
 
         public void Unsubscribe(ImmutableList<string> feeds)
