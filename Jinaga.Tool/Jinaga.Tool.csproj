@@ -8,7 +8,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>dotnet-jinaga</ToolCommandName>
 
-    <VersionPrefix>1.1.8</VersionPrefix>
+    <VersionPrefix>1.1.9</VersionPrefix>
     <PackageId>Jinaga.Tool</PackageId>
     <Authors>Michael L Perry</Authors>
     <Company>Jinaga LLC</Company>
